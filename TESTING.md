@@ -1,8 +1,18 @@
-# Alpha 2 test record and acceptance plan
+# Messenger alpha 3 test record and acceptance plan
 
 This prerelease is intended for controlled hardware validation. It is not production qualified.
 
-## Completed software checks
+## Alpha 3 software checks
+
+The [alpha 3 prerelease](https://github.com/Seaforged/rnode-studio/releases/tag/v0.1.0-alpha3) uses commit `6991510`. All eight public downloads matched their local SHA-256 hashes. Studio alpha 2 and the 3c2ec00 firmware review archive are unchanged.
+
+| Area | Verified | Still open |
+| --- | --- | --- |
+| Messenger | Twenty local unit tests passed. A separate upstream LXMF peer verified delayed first contact, signed direct and opportunistic text, ticketed replies, expiry and restart. Two simulated radio endpoints exchanged text and a 2,048-byte resource and accepted standby requests. | Independent checks on real Android and Linux radios, including disconnection and physical standby. |
+| Android | Two host test groups covered BLE callbacks and interface logic. Build, lint, APK signature, development certificate continuity and native library alignment checks passed. | Installation, accessibility and foreground delivery on a physical phone through paired BLE and direct RNode Wi-Fi. |
+| Linux | Two builds produced identical DEB and RPM files. Installed clients exchanged messages in both directions over loopback using Tk in Debian 12 and AlmaLinux 9.9 user spaces under WSL. Both packages were removed successfully. | Tests used cached dependencies and a shared kernel. Clean dependency installation, native graphical sessions and RHEL remain open. |
+
+## Alpha 2 baseline
 
 | Area | Evidence | Boundary |
 | --- | --- | --- |
@@ -27,7 +37,7 @@ Two local runs displayed 64 distinct synthetic markers in Chrome in 2.03 and 2.2
 
 An earlier run generated all packets inline on the same busy PC. The receiver held 64 positions after 3.70 seconds, but Chrome did not show all 64 together before expiry. The production five-second freshness rule was unchanged. These results support a software capacity claim only under the tested conditions. The on-air limit remains unknown.
 
-## Development checks after alpha 2
+## Alpha 3 first-contact checks
 
 The first-contact regression starts with only the recipient announced. The reference peer sends one direct packet containing a reply ticket and one opportunistic packet. Before the sender announces, the API must reveal only a pending count. After the announcement, both signed texts must appear once. Replies must pass the reference peer's ticket checks. A separate identity tests expiry followed by a late announcement. The test shortens only that hold to three seconds. See the [interoperability procedure](tests/interop/README.md).
 

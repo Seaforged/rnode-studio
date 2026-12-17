@@ -2,9 +2,11 @@
 
 Configure and inspect RNodes, display opted-in GPS reports, and exchange direct text messages over Reticulum. This independent project includes the browser-based **Studio** configurator, the **Messenger** clients and a **Heltec V4 PA R2** firmware build.
 
-**[Download the hardware test prerelease](https://github.com/Seaforged/rnode-studio/releases/tag/v0.1.0-alpha2)** · [Test status](TESTING.md) · [Licenses](THIRD_PARTY.md)
+**[Download the hardware test prerelease](https://github.com/Seaforged/rnode-studio/releases/tag/v0.1.0-alpha3)** · [Test status](TESTING.md) · [Licenses](THIRD_PARTY.md)
 
 ## Choose a download
+
+Alpha 3 updates Messenger on Android and Linux. The Studio alpha 2 ZIP and the 3c2ec00 firmware review ZIP retain their previous filenames and contents. The messaging fixes require no firmware update.
 
 | Goal | Download | First step |
 | --- | --- | --- |
@@ -24,11 +26,9 @@ Download the matching files and compare their hashes with **SHA256SUMS.txt** fro
 
 Keep both clients open. There is no offline propagation inbox, automatic GPS transmission or Android background delivery service. Each profile keeps an identity and up to 200 recent messages on the device. Protect that data and use a fresh test profile. Never put private identities, device backups, coordinates or personal message logs in a public issue.
 
-### First contact in the development source
+### First contact in Messenger alpha 3
 
-The public alpha 2 downloads can miss a first message if the receiver has yet to learn the sender's identity. Announce both ways before sending. If the text is missing, confirm the recipient is online and resend it once after both announcements.
-
-The development clients send direct LXMF text and accept signed direct and opportunistic text up to 2,048 UTF-8 bytes. If a sender's identity is unknown, the receiver holds the envelope in memory for up to 15 minutes. Ask the **sender** to announce while the receiver stays open. Only verified text enters the inbox. Ordinary Reticulum path requests can elicit an automatic response. Messenger supplies your display name on explicit announcements.
+Messenger sends direct LXMF text and accepts signed direct and opportunistic text up to 2,048 UTF-8 bytes. If a sender's identity is unknown, the receiver holds the envelope in memory for up to 15 minutes. Ask the **sender** to announce while the receiver stays open. Only verified text enters the inbox. Ordinary Reticulum path requests can elicit an automatic response. Messenger supplies your display name on explicit announcements.
 
 The hold queue allows up to eight envelopes per source and 32 in total, each up to 8 KiB. Closing the process clears the queue. Expiry or a full queue can require resending. LXMF can retain a message ID even if the inbox never accepted its text. A protocol receipt alone does not confirm inbox acceptance.
 
