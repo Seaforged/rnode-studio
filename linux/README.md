@@ -9,15 +9,15 @@ Download the DEB or RPM with its matching SHA-256 receipt. In that folder run th
 Debian 12 or newer is a target. The DEB also targets Ubuntu 24.04.
 
 ```sh
-sha256sum -c rnode-messenger_0.1.0~alpha1-1_all.deb.sha256
-sudo apt install ./rnode-messenger_0.1.0~alpha1-1_all.deb
+sha256sum -c rnode-messenger_0.1.0.alpha1-1_all.deb.sha256
+sudo apt install ./rnode-messenger_0.1.0.alpha1-1_all.deb
 ```
 
 For Red Hat Enterprise Linux 9 or newer, use a graphical installation with the Python Tk bindings and Python cryptography packages available from your configured repositories.
 
 ```sh
-sha256sum -c rnode-messenger-0.1.0~alpha1-1.noarch.rpm.sha256
-sudo dnf install ./rnode-messenger-0.1.0~alpha1-1.noarch.rpm
+sha256sum -c rnode-messenger-0.1.0.alpha1-1.noarch.rpm.sha256
+sudo dnf install ./rnode-messenger-0.1.0.alpha1-1.noarch.rpm
 ```
 
 Run `rnode-messenger --check` to check imports. Open **RNode Messenger** in the desktop menu, or run `rnode-messenger` as your ordinary desktop user. A working X11 session or XWayland is required. These packages depend on the distribution's Python 3.9+, Tk and cryptography 3.4.7+. The pinned, platform-independent RNS, LXMF and pySerial modules are private to the app. Neither package has an installer script or invokes pip.
@@ -39,6 +39,8 @@ To use your own RNode interface, place a dedicated, trusted Reticulum configurat
 To remove the desktop application, use `sudo apt remove rnode-messenger` or `sudo dnf remove rnode-messenger`. No hardware settings are modified by installation or removal.
 
 ## Rebuild from the repository
+
+Local package names and versions contain `0.1.0~alpha1`. GitHub changes the tilde in asset names to a dot. The published receipts use the download names shown above. The packages keep their original bytes and internal versions.
 
 Use a Linux build host with Python 3.11 or later, pip, GNU ar (binutils), dpkg-deb and rpmbuild. From the repository root, run as an ordinary user.
 
