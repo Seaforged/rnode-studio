@@ -1,14 +1,50 @@
 """Two fresh LXMF identities over IPv4 loopback. Uses neither shared instances nor actual radios."""
 from contextlib import ExitStack
 import json
+import os
 from pathlib import Path
+import queue
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 
+def guard_test_process():
+    # A protocol worker can crash after handing off the payload. Make that
+    # fatal even if all foreground assertions would otherwise pass.
+    def fatal(args):
+        try:
+            threading.__excepthook__(args)
+        finally:
+            os._exit(71)
+    threading.excepthook = fatal
+
+    if sys.platform == "win32" and time.get_clock_info("time").resolution >= 0.001:
+        # Coarse Python 3.11 wall-clock ticks can give a complete localhost
+        # handshake an RTT of zero. RNS 1.6.2 then divides by zero in the
+        # resource watchdog. Use a high-resolution elapsed clock for these
+        # two modules only, inside the short-lived synthetic peer.
+        import RNS
+        class TestClock:
+            origin = time.time() - time.perf_counter()
+
+            def time(self):
+                return self.origin + time.perf_counter()
+
+            def __getattr__(self, key):
+                return getattr(time, key)
+
+        clock = TestClock()
+        for cls in (RNS.Link, RNS.Resource):
+            module = sys.modules[cls.__module__]
+            assert module.time is time
+            module.time = clock
+
+
 def child(folder, port):
+    guard_test_process()
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "messenger"))
     import messenger
     if "--fast-test" in sys.argv[3:]:
@@ -47,15 +83,33 @@ class Peer:
     def __init__(self, root, port=0, script=__file__, extra=()):
         self.p = subprocess.Popen([sys.executable, "-IBu", script, str(root), str(port), *extra],
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-        self.initial = self.read()
-        assert self.initial["ok"], self.initial
-        self.address = self.initial["address"]
+        self.replies = queue.Queue()
+        self.reader = threading.Thread(target=self._read_lines, daemon=True)
+        self.reader.start()
+        try:
+            self.initial = self.read()
+            assert self.initial["ok"], self.initial
+            self.address = self.initial["address"]
+        except BaseException:
+            self._close()
+            raise
+
+    def _read_lines(self):
+        try:
+            for line in self.p.stdout:
+                if line.startswith(b"RESULT "):
+                    self.replies.put(line[7:])
+        finally:
+            self.replies.put(None)
 
     def read(self):
-        for line in self.p.stdout:
-            if line.startswith(b"RESULT "):
-                return json.loads(line[7:])
-        raise RuntimeError("Peer exited before replying")
+        try:
+            data = self.replies.get(timeout=60)
+        except queue.Empty:
+            raise TimeoutError("Peer did not reply within 60 seconds") from None
+        if data is None:
+            raise RuntimeError("Peer exited before replying")
+        return json.loads(data)
 
     def run(self, *params):
         self.p.stdin.write((json.dumps(params) + "\n").encode())
@@ -66,13 +120,19 @@ class Peer:
         try:
             if self.p.poll() is None:
                 assert self.run("shutdown")["ok"]
-                assert self.p.wait(timeout=10) == 0
+            code = self.p.wait(timeout=10)
+            if code:
+                raise RuntimeError(f"Test peer exited with code {code}")
         finally:
-            if self.p.poll() is None:
-                self.p.kill()
-                self.p.wait()
-            self.p.stdout.close()
-            self.p.stdin.close()
+            self._close()
+
+    def _close(self):
+        if self.p.poll() is None:
+            self.p.kill()
+            self.p.wait()
+        self.reader.join(timeout=5)
+        self.p.stdout.close()
+        self.p.stdin.close()
 
 
 def until(test, seconds=30):

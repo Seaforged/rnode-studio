@@ -27,6 +27,12 @@ Two local runs displayed 64 distinct synthetic markers in Chrome in 2.03 and 2.2
 
 An earlier run generated all packets inline on the same busy PC. The receiver held 64 positions after 3.70 seconds, but Chrome did not show all 64 together before expiry. The production five-second freshness rule was unchanged. These results support a software capacity claim only under the tested conditions. The on-air limit remains unknown.
 
+## Development checks after alpha 2
+
+The first-contact regression starts with only the recipient announced. The reference peer sends one direct packet containing a reply ticket and one opportunistic packet. Before the sender announces, the API must reveal only a pending count. After the announcement, both signed texts must appear once. Replies must pass the reference peer's ticket checks. A separate identity tests expiry followed by a late announcement. The test shortens only that hold to three seconds. See the [interoperability procedure](tests/interop/README.md).
+
+On Windows with Python 3.11, a localhost transfer produced delivery receipts while a Reticulum 1.6.2 resource watchdog divided by a zero round-trip time. The isolated test participants now exit on unhandled worker exceptions. When wall-clock precision is coarse on Windows, the test gives the link and resource modules a clock based on elapsed time. This adjustment applies only to the test processes. The upstream issue remains relevant to an unmodified Windows runtime.
+
 ## Repeat the isolated checks
 
 Use a clean Python 3.11 environment with RNS 1.6.2, LXMF 0.9.4 and their dependencies. Run from the repository root without Python optimization. These scripts use individual temporary profiles. Do not substitute real identity files.

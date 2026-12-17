@@ -35,6 +35,7 @@ def reference():
     assert host == HOST and port and not rns.is_shared_instance and not rns.is_connected_to_shared_instance
     router = LXMF.LXMRouter(storagepath=str(Path.cwd() / "lxmf"), autopeer=False, enforce_stamps=True)
     local = router.register_delivery_identity(RNS.Identity(), display_name="Reference", stamp_cost=8)
+    late = RNS.Destination(RNS.Identity(), RNS.Destination.IN, RNS.Destination.SINGLE, "lxmf", "delivery")
     sink = RNS.Destination(RNS.Identity(), RNS.Destination.IN, RNS.Destination.SINGLE, "lxmf", "delivery")
     inbox, withheld, sent = [], [], {}
     lock = threading.Lock()
@@ -64,27 +65,42 @@ def reference():
         sink.announce()
         return True
 
-    def send(address, text, direct=True):
+    def send(address, text, direct=True, ticket=False, source=local):
         key = RNS.Identity.recall(bytes.fromhex(address))
         dest = RNS.Destination(key, RNS.Destination.OUT, RNS.Destination.SINGLE, "lxmf", "delivery")
         assert dest.hash.hex() == address
         method = M.DIRECT if direct else M.OPPORTUNISTIC
-        msg = M(dest, local, text, desired_method=method, include_ticket=not sent)
+        msg = M(dest, source, text, desired_method=method, include_ticket=ticket)
         router.handle_outbound(msg)
+        # An oversized OPPORTUNISTIC message silently changes to DIRECT upstream.
+        # Require the actual transport and a real signature for every fixture.
+        assert msg.method == method and msg.signature_validated and msg.signature
         sent[msg.hash.hex()] = msg
         return dict(id=msg.hash.hex(), direct=msg.method == M.DIRECT, resource=msg.representation == M.RESOURCE)
 
+    def send_late(address, text):
+        return send(address, text, direct=False, source=late)
+
+    def announce_late():
+        late.announce()
+        return True
+
     def status():
         with lock:
+            # A proof can arrive while the upstream worker still owns the
+            # previous item. Wait for normal queue removal before submitting
+            # another message on the same link.
             return dict(inbox=inbox.copy(), withheld=withheld.copy(),
-                        proved=[key for key, msg in sent.items() if msg.state == M.DELIVERED])
+                        proved=[key for key, msg in sent.items()
+                                if msg.state == M.DELIVERED and msg not in router.pending_outbound])
 
     def stop():
         router.exit_handler()
         RNS.Reticulum.exit_handler()
         return True
 
-    return dict(port=port, address=local.hash.hex(), sink=sink.hash.hex()), dict(
+    return dict(port=port, address=local.hash.hex(), sink=sink.hash.hex(), late=late.hash.hex()), dict(
+        send_late=send_late, announce_late=announce_late,
         known=known, announce=announce, send=send, status=status, stop=stop)
 
 
@@ -93,6 +109,9 @@ def client(port):
     profile = Path.cwd() / "profile"
     info = json.loads(messenger.start(str(profile), HOST, port, "Test client"))
     assert info["ok"]
+    session = messenger._active()
+    assert session.dest.default_app_data is None
+    assert b"Test client" in session.router.get_announce_app_data(session.dest.hash)
     rns = RNS.Reticulum.get_instance()
     assert not rns.is_shared_instance and not rns.is_connected_to_shared_instance
     client_if, = RNS.Transport.interfaces
@@ -101,7 +120,17 @@ def client(port):
     def api(func):
         return lambda *args: json.loads(func(*args))
 
-    return info, dict(known=known, announce=api(messenger.announce), send=api(messenger.send),
+    def recognizes(address):
+        # A missing path alone does not prove that the identity is unknown.
+        return RNS.Identity.recall(bytes.fromhex(address)) is not None
+
+    def shorten_hold():
+        # Only the final expiration control runs with this shorter lifetime.
+        messenger.VERIFY_SECONDS = 3
+        return True
+
+    return info, dict(known=known, recognizes=recognizes, shorten_hold=shorten_hold,
+                      announce=api(messenger.announce), send=api(messenger.send),
                       status=api(messenger.status), stop=api(messenger.shutdown))
 
 
@@ -109,6 +138,12 @@ if __name__ == "__main__":
     channel = sys.stdout
     sys.stdout = sys.stderr
     sys.addaudithook(local_sockets)
+    # No Messenger import in the reference process. Treat uncaught worker
+    # failures as fatal, including ones occurring after an apparent success.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from local_delivery import guard_test_process
+    sys.path.pop(0)
+    guard_test_process()
     import LXMF
     import RNS
     assert (RNS.__version__, LXMF.__version__) == ("1.6.2", "0.9.4")

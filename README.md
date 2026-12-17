@@ -22,7 +22,15 @@ Download the matching files and compare their hashes with **SHA256SUMS.txt** fro
 3. Choose **Announce** on both clients when ready to share the display names and addresses. First-time stamp generation may take several minutes. If a path is missing, wait for the other announcement and retry.
 4. Send a short, non-sensitive message and check the text on the receiving client. Reply in the other direction. A delivery receipt is a protocol acknowledgement. It does not establish that someone read or retained the message.
 
-These clients provide direct LXMF text only. Keep them open. There is no offline propagation inbox, automatic GPS transmission or Android background delivery service. Each profile keeps an identity and up to 200 recent messages on the device. Protect that data and use a fresh test profile. Never put private identities, device backups, coordinates or personal message logs in a public issue.
+Keep both clients open. There is no offline propagation inbox, automatic GPS transmission or Android background delivery service. Each profile keeps an identity and up to 200 recent messages on the device. Protect that data and use a fresh test profile. Never put private identities, device backups, coordinates or personal message logs in a public issue.
+
+### First contact in the development source
+
+The public alpha 2 downloads can miss a first message if the receiver has yet to learn the sender's identity. Announce both ways before sending. If the text is missing, confirm the recipient is online and resend it once after both announcements.
+
+The development clients send direct LXMF text and accept signed direct and opportunistic text up to 2,048 UTF-8 bytes. If a sender's identity is unknown, the receiver holds the envelope in memory for up to 15 minutes. Ask the **sender** to announce while the receiver stays open. Only verified text enters the inbox. Ordinary Reticulum path requests can elicit an automatic response. Messenger supplies your display name on explicit announcements.
+
+The hold queue allows up to eight envelopes per source and 32 in total, each up to 8 KiB. Closing the process clears the queue. Expiry or a full queue can require resending. LXMF can retain a message ID even if the inbox never accepted its text. A protocol receipt alone does not confirm inbox acceptance.
 
 ## Displays, location and relaying
 

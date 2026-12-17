@@ -14,7 +14,7 @@ import threading
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from local_delivery import Peer, deliver, until
+from local_delivery import Peer, deliver, guard_test_process, until
 
 root = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(root / "android/app/src/main/python"), str(root / "messenger")]
@@ -43,6 +43,7 @@ class Fragmented:
 
 
 def child(folder, port, mode):
+    guard_test_process()
     # Reduce proof-of-work only inside these isolated processes.
     r.CONFIG += b"\n[stamps]\ndestination_cost = 8\ndestination_value = 8\n"
     sock = socket.create_connection(("127.0.0.1", int(port)), timeout=5)

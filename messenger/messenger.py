@@ -2,7 +2,7 @@
 
 Initialize from the Python main thread. Both libraries install signal handlers
 and Reticulum cannot be restarted inside a process. All responses are JSON.
-Nothing is announced automatically.
+Messenger announces on request. Reticulum can answer path requests independently.
 """
 import ipaddress
 import json
@@ -16,6 +16,10 @@ from pathlib import Path
 MAX_TEXT = 2048  # UTF-8 bytes
 MAX_HISTORY = 200
 MAX_PENDING = 16
+MAX_UNVERIFIED = 32
+MAX_PER_SOURCE = 8
+MAX_ENVELOPE = 8192
+VERIFY_SECONDS = 15 * 60
 _lock = threading.RLock()
 _actions = threading.RLock()
 _session = None
@@ -114,8 +118,14 @@ class _Inbox:
         self.file = folder / "history.json"
         self.rows = []
         self.seen = []
+        self.arrival_number = 0
+        self.order = {}
         self.storage_error = False
         self.stopped = False
+        self.held = {}
+        self.expired_unverified = 0
+        self.verifying = False
+        self.closing = threading.Event()
         if self.file.exists():
             try:
                 if self.file.stat().st_size > 4_000_000:
@@ -158,34 +168,124 @@ class _Inbox:
         self.storage_error = False
         return True
 
-    def add(self, ident, peer, body, outgoing):
+    def _arrival(self):
+        # Local receipt order survives equal timestamps and wall-clock steps.
+        # Rows loaded from disk always precede this session's arrivals.
+        self.arrival_number += 1
+        return self.arrival_number, int(time.time())
+
+    def add(self, ident, peer, body, outgoing, arrival=None):
         if ident in self.seen or any(row["id"] == ident for row in self.rows):
             return
-        before = self.rows.copy(), self.seen, self.storage_error
-        if len(self.rows) >= MAX_HISTORY:
-            oldest = next(i for i, row in enumerate(self.rows) if row["state"] != "queued")
-            self.rows.pop(oldest)
+        before = self.rows.copy(), self.seen, self.storage_error, self.order.copy()
+        number, timestamp = arrival or self._arrival()
+        self.order[ident] = number
         self.seen = (self.seen + [ident])[-1024:]
         self.rows.append(dict(id=ident, peer=peer.hex(), text=body, outgoing=outgoing,
-                              state="queued" if outgoing else "received", timestamp=int(time.time())))
+                              state="queued" if outgoing else "received", timestamp=timestamp))
+        if arrival is not None:
+            self.rows.sort(key=lambda row: self.order.get(row["id"], 0))
+        if len(self.rows) > MAX_HISTORY:
+            oldest = next(i for i, row in enumerate(self.rows) if row["state"] != "queued")
+            self.order.pop(self.rows.pop(oldest)["id"], None)
         if not self.save() and outgoing:
             # The router has not been called yet. Roll back eviction and
             # deduplication as well as the unsent message itself.
-            self.rows, self.seen, self.storage_error = before
+            self.rows, self.seen, self.storage_error, self.order = before
             raise UserError("Message not sent. Could not save history. Check storage and retry.")
 
     def incoming(self, message):
-        if not message.signature_validated or message.destination_hash != self.dest.hash:
-            return
-        if message.method != self.L.LXMessage.DIRECT or message.source_hash == self.dest.hash:
+        kind = self.L.LXMessage
+        if (message.destination_hash != self.dest.hash or message.source_hash == self.dest.hash
+                or message.method not in (kind.DIRECT, kind.OPPORTUNISTIC)):
             return
         try:
             text = _text(message.content.decode("utf8"), MAX_TEXT, "message")
         except (UserError, UnicodeError, AttributeError):
             return
         with _lock:
-            if not self.stopped:
-                self.add(message.hash.hex(), message.source_hash, text, False)
+            ident = message.hash.hex()
+            if self.stopped or ident in self.seen:
+                return
+            if message.signature_validated:
+                self.held.pop(ident, None)
+                self.add(ident, message.source_hash, text, False)
+            elif getattr(message, "unverified_reason", None) == kind.SOURCE_UNKNOWN:
+                self._hold(ident, message)
+
+    def _hold(self, ident, message):
+        # LXMF has already recorded this ID as delivered. A second submission
+        # to the router won't repeat the callback. Keep only the original
+        # envelope in RAM and consult the local identity cache, without RF.
+        raw, peer = message.packed, message.source_hash
+        if (ident in self.held or not isinstance(raw, bytes) or len(raw) > MAX_ENVELOPE
+                or not raw.startswith(self.dest.hash + peer)):
+            return
+        if (len(self.held) >= MAX_UNVERIFIED
+                or sum(item[1] == peer for item in self.held.values()) >= MAX_PER_SOURCE):
+            self.expired_unverified += 1
+            return
+        self.held[ident] = (time.monotonic() + VERIFY_SECONDS, peer, raw, message.method, self._arrival())
+        if not self.verifying:
+            self.verifying = True
+            try:
+                threading.Thread(target=self._verify_loop, daemon=True, name="LXMF verification").start()
+            except RuntimeError:
+                self.verifying = False
+                self.held.pop(ident)
+                self.expired_unverified += 1
+
+    def _verify_loop(self):
+        # One worker, even during an announce burst. Check immediately to
+        # cover a sender becoming known between unpacking and the callback.
+        while True:
+            with _lock:
+                if self.stopped or not self.held:
+                    self.verifying = False
+                    return
+                batch = list(self.held.items())
+            for ident, item in batch:
+                self._verify_one(ident, item)
+            # Drop references to processed envelopes before sleeping.
+            del batch, item
+            self.closing.wait(1)
+
+    def _verify_one(self, ident, item):
+        deadline, peer, raw, method, arrival = item
+        text = None
+        ticket = None
+        if time.monotonic() < deadline and not self.closing.is_set():
+            try:
+                if self.R.Identity.recall(peer) is None:
+                    return
+                msg = self.L.LXMessage.unpack_from_bytes(raw, original_method=method)
+                if (msg.signature_validated and msg.hash.hex() == ident
+                        and msg.source_hash == peer and msg.destination_hash == self.dest.hash):
+                    text = _text(msg.content.decode("utf8"), MAX_TEXT, "message")
+                    if isinstance(msg.fields, dict):
+                        ticket = msg.fields.get(self.L.FIELD_TICKET)
+            except Exception:
+                # Fail closed. Do not log untrusted envelope data.
+                text = None
+        with _lock:
+            if self.stopped or self.held.get(ident) is not item:
+                return
+            del self.held[ident]
+            if time.monotonic() >= deadline:
+                self.expired_unverified += 1
+            elif text is not None:
+                # The router skipped ticket processing on its first pass
+                # because the signature could not yet be checked.
+                if (type(ticket) is list and len(ticket) >= 2
+                        and type(ticket[0]) in (int, float) and time.time() < ticket[0] < 253402300800
+                        and type(ticket[1]) is bytes and len(ticket[1]) == self.L.LXMessage.TICKET_LENGTH):
+                    try:
+                        self.router.recover_ticket(peer, ticket)
+                    except Exception:
+                        # An optional reply ticket cannot invalidate verified
+                        # text or strand other senders on this worker.
+                        pass
+                self.add(ident, peer, text, False, arrival)
 
     def mark(self, ident, value):
         with _lock:
@@ -201,7 +301,8 @@ class _Inbox:
                 raise UserError("Cannot save history. Check free space and profile permissions.")
             online = any(getattr(it, "online", False) for it in list(self.R.Transport.interfaces))
             return _reply(ok=True, address=self.dest.hash.hex(), name=self.name,
-                          connected=online, messages=self.rows)
+                          connected=online, messages=self.rows, pending_verification=len(self.held),
+                          expired_unverified=self.expired_unverified)
 
 
 def _active():
@@ -212,6 +313,21 @@ def _active():
 
 def _router_class(L, R):
     class DirectRouter(L.LXMRouter):
+        _ticket_guard = threading.Lock()
+
+        def remember_ticket(self, destination_hash, ticket_entry):
+            with self._ticket_guard:
+                return super().remember_ticket(destination_hash, ticket_entry)
+
+        def recover_ticket(self, peer, ticket):
+            # A delayed envelope must never replace a still-usable ticket
+            # from a message already accepted through the normal callback.
+            with self._ticket_guard:
+                if self.get_outbound_ticket(peer) is not None:
+                    return
+                super().remember_ticket(peer, ticket)
+            self.save_available_tickets()
+
         # RNS 1.6.2 sets last_data to zero until the link request is sent.
         # LXMF 0.9.4 can otherwise expire a brand-new link as idle since
         # 1970 while RNS is still preparing its request. Each new link
@@ -281,7 +397,10 @@ def start(storageDir, host, port, displayName):
             inbox.rns = RNS.Reticulum(configdir=str(config), loglevel=RNS.LOG_ERROR)
             inbox.router = _router_class(LXMF, RNS)(storagepath=str(folder / "lxmf"), autopeer=False,
                                                    delivery_limit=8, enforce_stamps=False)
-            inbox.dest = inbox.router.register_delivery_identity(identity, display_name=name)
+            # Keep the name for explicit LXMF announces only. Supplying it to
+            # registration also adds it to automatic path-response app data.
+            inbox.dest = inbox.router.register_delivery_identity(identity, display_name=None)
+            inbox.dest.display_name = name
             inbox.router.register_delivery_callback(inbox.incoming)
             _session = inbox
             return inbox.snapshot()
@@ -353,6 +472,8 @@ def shutdown():
         inbox = _active()
         with _lock:
             inbox.stopped = True
+            inbox.closing.set()
+            inbox.held.clear()
         try:
             inbox.router.exit_handler()
         finally:

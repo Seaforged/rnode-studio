@@ -47,7 +47,7 @@ class ClientTest(unittest.TestCase):
             with m._exclusive(folder):
                 self.assertRaises(m.UserError, m._exclusive, folder)
             inbox = m._Inbox(folder, "test")
-            inbox.L = Object(LXMessage=Object(DIRECT=1))
+            inbox.L = Object(LXMessage=Object(DIRECT=1, OPPORTUNISTIC=2, SOURCE_UNKNOWN=3))
             inbox.dest = Object(hash=bytes(16))
             msg = Object(method=1, signature_validated=False, destination_hash=bytes(16),
                          source_hash=b"a" * 16, hash=b"b" * 32, content=b"hello")
