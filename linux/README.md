@@ -1,0 +1,57 @@
+# RNode Messenger for Linux
+
+An unsigned alpha desktop client for direct Reticulum LXMF text messages. This is a separate application from the browser-based RNode Studio configurator. Use a dedicated test profile. No radio or phone is required to try messaging over a Reticulum TCP server.
+
+## Install
+
+Download the DEB or RPM with its matching SHA-256 receipt. In that folder run the appropriate pair of commands. Compare the digest with the one published for your build. The receipts do not authenticate a publisher.
+
+Debian 12 or newer is a target. The DEB also targets Ubuntu 24.04.
+
+```sh
+sha256sum -c rnode-messenger_0.1.0~alpha1-1_all.deb.sha256
+sudo apt install ./rnode-messenger_0.1.0~alpha1-1_all.deb
+```
+
+For Red Hat Enterprise Linux 9 or newer, use a graphical installation with the Python Tk bindings and Python cryptography packages available from your configured repositories.
+
+```sh
+sha256sum -c rnode-messenger-0.1.0~alpha1-1.noarch.rpm.sha256
+sudo dnf install ./rnode-messenger-0.1.0~alpha1-1.noarch.rpm
+```
+
+Run `rnode-messenger --check` to check imports. Open **RNode Messenger** in the desktop menu, or run `rnode-messenger` as your ordinary desktop user. A working X11 session or XWayland is required. These packages depend on the distribution's Python 3.9+, Tk and cryptography 3.4.7+. The pinned, platform-independent RNS, LXMF and pySerial modules are private to the app. Neither package has an installer script or invokes pip.
+
+## Exchange a message
+
+1. Enter a display name and a trusted Reticulum TCP **server** host and port. A raw RNode Wi-Fi modem endpoint uses a different protocol. The default port field is 4242 and can be edited.
+2. Click **Connect**. A dedicated profile and persistent LXMF address are created on first use. Wait for **Connected**. This reports an online interface. It does not prove a path to a particular person.
+3. Click **Copy**. Exchange your 32-digit LXMF addresses on a channel you trust. Verify the full address before sending. In the two clients, click **Announce** when ready to share the address and display name on your network. Reticulum can spend several minutes generating a stamp on first use. Expect CPU usage to rise during that step.
+4. Paste the other person's LXMF address into **Recipient LXMF address**. Type a message of up to 2,048 UTF-8 bytes and click **Send** or press Ctrl+Enter. Keep both clients open. If a path is missing, ask the peer to announce and try again.
+5. Incoming messages appear in Conversations. The dot denotes incoming history outside the open conversation. Select an entry to see its full address and messages. **Queued** does not confirm receipt. **Delivered** records a delivery acknowledgement. **Unconfirmed** means the app cannot establish final delivery. Direct delivery requires the recipient to be reachable. There is no propagation node or background service here.
+
+## Profile and radio setup
+
+The default profile directory is `~/.local/share/rnode-messenger`. With an absolute XDG_DATA_HOME, the app uses `$XDG_DATA_HOME/rnode-messenger` instead. The profile must belong to your user and have mode 0700. It contains the identity, private keys, transport state and up to 200 recent messages. Local history is plaintext. Protect the directory and back it up privately after closing the client. Avoid sharing profiles between devices. Uninstalling does not remove this data.
+
+To use your own RNode interface, place a dedicated, trusted Reticulum configuration in `reticulum/config` inside this profile before starting the client. Select **Use my local Reticulum profile**. The configuration defines your interfaces and may produce radio traffic. Ensure the authorized radio parameters, antenna and device permissions are correct. Close any other application holding the serial port, including Studio. Use **Connect** only when ready to bring those interfaces online. Restart the client to change profiles or connections.
+
+To remove the desktop application, use `sudo apt remove rnode-messenger` or `sudo dnf remove rnode-messenger`. No hardware settings are modified by installation or removal.
+
+## Rebuild from the repository
+
+Use a Linux build host with Python 3.11 or later, pip, GNU ar (binutils), dpkg-deb and rpmbuild. From the repository root, run as an ordinary user.
+
+```sh
+python3 -m pip download --only-binary=:all: --no-deps --require-hashes -r linux/requirements.txt -d wheels
+python3 -IB linux/package.py wheels out
+python3 -IB linux/check_packages.py wheels out
+```
+
+The only network step is downloading the three pinned wheels. The builder verifies their hashes again. The output directory must be new. The optional SOURCE_DATE_EPOCH controls package timestamps. The verification script additionally needs rpm, rpm2cpio and cpio. It checks exact payloads without installing system-wide.
+
+To run GUI tests in an isolated profile with a display server, use `python3 -B linux/test_desktop.py`. For the real loopback test, install the pinned dependencies in your test environment or pass the extracted application's directory as the first argument. The GUI tests do not access a radio.
+
+## Licensing
+
+Original application code is MIT. Reticulum and LXMF carry the Reticulum License, including its usage restrictions. pySerial carries BSD-3-Clause. See `/usr/share/doc/rnode-messenger/copyright` after installation, or the exact versioned notices in this source directory and the repository LICENSE. The MIT grant covers the original code only.

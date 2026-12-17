@@ -1,0 +1,37 @@
+# Seaforged RNode Studio
+
+Configure and inspect RNodes, display opted-in GPS reports, and exchange direct text messages over Reticulum. This independent project includes the browser-based **Studio** configurator, the **Messenger** clients and a **Heltec V4 PA R2** firmware build.
+
+**[Download the hardware test prerelease](https://github.com/Seaforged/rnode-studio/releases/tag/v0.1.0-alpha1)** · [Test status](TESTING.md) · [Licenses](THIRD_PARTY.md)
+
+## Choose a download
+
+| Goal | Download | First step |
+| --- | --- | --- |
+| Send and receive text on Android | Messenger APK, Android 8.0 or later, arm64-v8a or x86_64 | [Choose paired Bluetooth LE, direct RNode Wi-Fi or a Reticulum TCP server](android/README.md). |
+| Send and receive text on Linux | Messenger DEB or RPM | [Install on a graphical desktop](linux/README.md). Use a Reticulum TCP server or your own dedicated Reticulum profile, including a serial RNode interface. |
+| Configure a radio, follow its screen or view the GPS map | Studio ZIP | [Extract and start Studio](studio/README.md). Python 3.11 and desktop Chrome are the reference setup. Start with the virtual device. |
+| Inspect custom firmware and check compatibility | R2 3c2ec00 review ZIP | [Read the target and recovery requirements](firmware/README.md). This is an application for a previously provisioned R2 with the correct layout. Exclude R8 and unverified targets. |
+
+Download the matching files and compare their hashes with **SHA256SUMS.txt** from the same release. The APK is signed with a development key. The DEB and RPM are unsigned. Treat every download as test software. A checksum checks file integrity, and does not independently verify the publisher.
+
+## First exchange
+
+1. Start two clients with different test profiles on the same reachable Reticulum network. A Reticulum TCP server and a raw RNode Wi-Fi socket speak different protocols. Use the appropriate mode. Only one application should control a given radio.
+2. Verify the full 32-digit hexadecimal LXMF delivery addresses with the other operator. The short OLED name identifies hardware and cannot serve as a recipient address.
+3. Choose **Announce** on both clients when ready to share the display names and addresses. First-time stamp generation may take several minutes. If a path is missing, wait for the other announcement and retry.
+4. Send a short, non-sensitive message and check the text on the receiving client. Reply in the other direction. A delivery receipt is a protocol acknowledgement. It does not establish that someone read or retained the message.
+
+These clients provide direct LXMF text only. Keep them open. There is no offline propagation inbox, automatic GPS transmission or Android background delivery service. Each profile keeps an identity and up to 200 recent messages on the device. Protect that data and use a fresh test profile. Never put private identities, device backups, coordinates or personal message logs in a public issue.
+
+## Displays, location and relaying
+
+Studio polls the active connected device's screen buffers on supported firmware. It displays a sampled preview. A separate [GPS receiver and enrollment workflow](studio/gps_share.md) plots the local fix and reports from approved senders. You cannot enumerate the live location of every network member. Battery sharing and configured forwarding are opt-in firmware features. They do not establish general autonomous mesh routing.
+
+**64 approved identities is the configured roster limit. Simultaneous operation with 64 active peers is theoretical and unverified.** Earlier checks covered eight local synthetic senders and two physical GPS senders. Same-room reception cannot establish coverage where the receiver cannot hear the original transmission.
+
+## Build and contribute
+
+Use the [Android](android/README.md), [Linux](linux/README.md) and [firmware](firmware/README.md) build guides. To package Studio from the repository root, run `python -IB tools/package_studio.py out` with a new output directory. See [TESTING.md](TESTING.md) for software tests and the physical acceptance plan.
+
+Original Seaforged application code is [MIT licensed](LICENSE). The RNode firmware derivative remains GPL-3.0-or-later. RNS and LXMF retain the Reticulum License, which includes use restrictions. Read the [component notices](THIRD_PARTY.md) before redistributing.

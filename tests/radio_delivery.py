@@ -1,0 +1,143 @@
+"""Two production radio adapters against simulated RNodes. IPv4 loopback only.
+
+Transport 1 uses a fake Android GATT byte bridge with short reads. Transport 2
+uses the Wi-Fi adapter with a loopback socket injected instead of a LAN host.
+Only DATA frames are exchanged. All command responses are simulated.
+"""
+from contextlib import ExitStack
+import json
+from pathlib import Path
+import socket
+import sys
+import tempfile
+import threading
+import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from local_delivery import Peer, deliver, until
+
+root = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(root / "android/app/src/main/python"), str(root / "messenger")]
+import radio_runtime as r
+
+
+class Fragmented:
+    def __init__(self, sock):
+        self.sock = sock
+
+    def read(self, n):
+        return self.sock.recv(min(n, 7))
+
+    def available(self):
+        import select
+        return int(bool(select.select([self.sock], [], [], 0)[0])) * 7
+
+    def isOpen(self):
+        return self.sock.fileno() >= 0
+
+    def write(self, data):
+        self.sock.sendall(bytes(data))
+
+    def close(self):
+        self.sock.close()
+
+
+def child(folder, port, mode):
+    # Reduce proof-of-work only inside these isolated processes.
+    r.CONFIG += b"\n[stamps]\ndestination_cost = 8\ndestination_value = 8\n"
+    sock = socket.create_connection(("127.0.0.1", int(port)), timeout=5)
+    output = sys.stdout
+    output.reconfigure(encoding="utf-8")
+    sys.stdout = sys.stderr
+    if mode == "wifi":
+        r.Wifi.__init__ = lambda self, host: setattr(self, "sock", sock)
+        transport = "192.168.10.1"  # dummy value, socket already injected
+    else:
+        transport = Fragmented(sock)
+    def emit(value):
+        print("RESULT " + value, file=output, flush=True)
+    emit(r.start_radio(folder, mode, transport, 915000000, 125000, 7, 5, 13))
+    for line in sys.stdin:
+        cmd, *args = json.loads(line)
+        if cmd == "learned":
+            dest = bytes.fromhex(args[0])
+            emit(json.dumps(r.RNS.Identity.recall(dest) is not None and r.RNS.Transport.has_path(dest)))
+        if cmd == "shutdown":
+            result = r.shutdown()
+            assert json.loads(result)["standby_confirmed"]
+            emit(result)
+            break
+        if cmd != "learned":
+            emit(getattr(r.messenger, cmd)(*args))
+
+
+def test_pair():
+    commands = [[], []]
+    boards = [None, None]
+    errors = []
+    finished = [threading.Event(), threading.Event()]
+    def serve(i):
+        try:
+            conn, _ = listener.accept()
+            if i == 1:
+                conn.settimeout(6.5)
+            boards[i] = conn
+            decoder = r.Decoder()
+            while data := conn.recv(4096):
+                for kind, message in decoder.feed(data):
+                    if kind == r.DATA:
+                        if boards[1-i] and not finished[1-i].is_set():
+                            try:
+                                boards[1-i].sendall(r.frame(0, message))
+                            except OSError:
+                                pass
+                    else:
+                        commands[i].append((kind, message))
+                        if kind == r.LEAVE:
+                            return
+                        reply = {8: b"\x46", 0x47: b"\x3f", 0x50: b"\x01\x56"}.get(kind, message)
+                        if kind == r.STATE and message == b"\xff":
+                            reply = b"\x00"
+                        if kind == r.POWER and message == b"\xff":
+                            reply = b"\x0d"
+                        conn.sendall(r.frame(kind, reply))
+        except Exception as exc:
+            errors.append(type(exc).__name__)
+        finally:
+            finished[i].set()
+    with tempfile.TemporaryDirectory() as tmp, socket.socket() as listener, ExitStack() as sockets:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(2)
+        port = listener.getsockname()[1]
+        peers = []
+        with ExitStack() as clients:
+            for i, mode in enumerate(("ble", "wifi")):
+                threading.Thread(target=serve, args=(i,), daemon=True).start()
+                peer = Peer(Path(tmp) / mode, port, __file__, [mode])
+                peers.append(peer)
+                clients.callback(peer.stop)
+                sockets.callback(boards[i].close)
+                assert peer.initial["connected"]
+            print("PASS both simulated KISS configurations", flush=True)
+            a, b = peers
+            time.sleep(8)
+            assert commands[1].count((8, b"\x73")) >= 3
+            print("PASS Wi-Fi idle keepalive", flush=True)
+            assert a.run("announce")["ok"] and b.run("announce")["ok"]
+            until(lambda: a.run("learned", b.address) and b.run("learned", a.address), 60)
+            print("PASS synthetic radio paths", flush=True)
+            deliver(a, b, "BLE \u2192 Wi-Fi")
+            deliver(b, a, "Wi-Fi \u2192 BLE")
+            print("PASS two-way direct messages through simulated radios", flush=True)
+        for i in range(2):
+            assert finished[i].wait(3)
+            assert commands[i][-2:] == [(r.STATE, b"\x00"), (r.LEAVE, b"\xff")], commands[i]
+        assert not errors, errors
+        print("PASS both standby and leave requests", flush=True)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        child(*sys.argv[1:])
+    else:
+        test_pair()

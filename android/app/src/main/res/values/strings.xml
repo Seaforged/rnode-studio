@@ -1,0 +1,4 @@
+<resources>
+    <string name="message_count">%1$d / 2048 bytes</string>
+    <string name="permission_rf">The antenna is attached. I am authorized to transmit with these settings, including automatic Reticulum traffic.</string>
+</resources>

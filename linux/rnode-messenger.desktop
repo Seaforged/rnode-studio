@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=RNode Messenger
+GenericName=LXMF Messenger
+Comment=Send and receive direct messages over Reticulum
+Exec=rnode-messenger
+Icon=rnode-messenger
+Terminal=false
+Categories=Network;InstantMessaging;
+StartupNotify=false

@@ -1,0 +1,7 @@
+# Preserve the exact byte streams from the historical source and recipe.
+RNode_Firmware/** -text
+tools/build_r2.py -text
+tools/r2-3c2ec00.lock.json -text
+tools/R2_BUILD.md -text
+tests/test_r2_build.py -text
+tests/test_r2_compiler_prefix.py -text

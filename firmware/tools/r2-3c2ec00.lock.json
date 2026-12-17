@@ -1,0 +1,26 @@
+{
+  "expected": {
+    "elf_sha256": "796f50b17b734b1dd3846878dd6627a0ff1aabf91514544e821f069b520189b9",
+    "length": 1483088,
+    "partition_sha256": "6a88d59601a83a16a19a08114b59d338324b8dec267d8b43e5d61ad56ec92102",
+    "runtime": "6765bf1c0db19865dcabeba7f580043f4e8632e20f11e48180ae637d7833aced",
+    "sha256": "159378ff2fef8f238998d1870192de7312f6ea9fd580d822eb44ebe5bdc54051"
+  },
+  "flags": "-DBOARD_MODEL=0x3F -DSTUDIO_GNSS_HELTEC_V4_R2=1 -DSTUDIO_BATTERY_GPS=1 -DSTUDIO_RELAY=1",
+  "fqbn": "esp32:esp32:esp32s3:CDCOnBoot=cdc",
+  "inputs": {
+    "compiler": "22c395a78d818dd7ec02607d4b564f6c12ea12c5fd40605b4514a043ac5bc5a4",
+    "data/library_index.json": "22daf4ccca610d292d765ea2e5682bce7a3d8ea262da642b6ed8932637daa695",
+    "data/library_index.json.sig": "3a78d3c2a09b6106dbd7bf2af1df1397043ba21af1ac3c1e425b53df67f9ad16",
+    "data/package_esp32_index.json": "545f2821e1bd1a84067c0ccb1de964478446f324b88d7e87eff0405aeab471b5",
+    "data/package_index.json": "507e482a140912f98795e1f79ef360e899fe4d84897a7f04d4181f7079835484",
+    "data/package_index.json.sig": "0f775e2fe0b181c60b61f70a56a7ce12d4c234a3ae1d412a7564394547512729",
+    "data/packages": "b34f749f8260f79092f501f38bfdf8a5830d5481e4d3d6446c62c29184e8838a",
+    "esptool/esptool/esptool.exe": "6ddb5919e7a913a232b0dae1d865a9cfa1482a9c9e2c478b7ba4c5f1bf170b81",
+    "tools/arduino-cli.exe": "dcdb8823469d2590fbc9690d704efeebb458077ee249dbaae10556140be1f4c2",
+    "user": "18280de34d6cec717d15d9a40e7681c852be4ea7028d91afb1259bc61b718e90"
+  },
+  "review_sha256": "4307793a4e25a874e1c5284e599b0b899ac246ff47b44cb268a3bf14262f014d",
+  "revision": "3c2ec00b6a6d7c0d265f4761c26c75c5981aa3ca",
+  "source_sha256": "4c89e9c3adb7970205a46566b49d2edc6dc9a5dccc8e345db1dfae709923a297"
+}
