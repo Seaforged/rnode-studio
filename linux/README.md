@@ -9,15 +9,15 @@ Download the DEB or RPM with its matching SHA-256 receipt. In that folder run th
 Debian 12 or newer is a target. The DEB also targets Ubuntu 24.04.
 
 ```sh
-sha256sum -c rnode-messenger_0.1.0.alpha1-1_all.deb.sha256
-sudo apt install ./rnode-messenger_0.1.0.alpha1-1_all.deb
+sha256sum -c rnode-messenger_0.1.0.alpha2-1_all.deb.sha256
+sudo apt install ./rnode-messenger_0.1.0.alpha2-1_all.deb
 ```
 
 For Red Hat Enterprise Linux 9 or newer, use a graphical installation with the Python Tk bindings and Python cryptography packages available from your configured repositories.
 
 ```sh
-sha256sum -c rnode-messenger-0.1.0.alpha1-1.noarch.rpm.sha256
-sudo dnf install ./rnode-messenger-0.1.0.alpha1-1.noarch.rpm
+sha256sum -c rnode-messenger-0.1.0.alpha2-1.noarch.rpm.sha256
+sudo dnf install ./rnode-messenger-0.1.0.alpha2-1.noarch.rpm
 ```
 
 Run `rnode-messenger --check` to check imports. Open **RNode Messenger** in the desktop menu, or run `rnode-messenger` as your ordinary desktop user. A working X11 session or XWayland is required. These packages depend on the distribution's Python 3.9+, Tk and cryptography 3.4.7+. The pinned, platform-independent RNS, LXMF and pySerial modules are private to the app. Neither package has an installer script or invokes pip.
@@ -28,7 +28,9 @@ Run `rnode-messenger --check` to check imports. Open **RNode Messenger** in the 
 2. Click **Connect**. A dedicated profile and persistent LXMF address are created on first use. Wait for **Connected**. This reports an online interface. It does not prove a path to a particular person.
 3. Click **Copy**. Exchange your 32-digit LXMF addresses on a channel you trust. Verify the full address before sending. In the two clients, click **Announce** when ready to share the address and display name on your network. Reticulum can spend several minutes generating a stamp on first use. Expect CPU usage to rise during that step.
 4. Paste the other person's LXMF address into **Recipient LXMF address**. Type a message of up to 2,048 UTF-8 bytes and click **Send** or press Ctrl+Enter. Keep both clients open. If a path is missing, ask the peer to announce and try again.
-5. Incoming messages appear in Conversations. The dot denotes incoming history outside the open conversation. Select an entry to see its full address and messages. **Queued** does not confirm receipt. **Delivered** records a delivery acknowledgement. **Unconfirmed** means the app cannot establish final delivery. Direct delivery requires the recipient to be reachable. There is no propagation node or background service here.
+5. Incoming messages appear in Conversations. The dot denotes incoming history outside the open conversation. Select an entry to see its full address and messages. Direct messaging requires the recipient to be reachable. There is no propagation node or background service here.
+
+**LXMF acknowledged · inbox unconfirmed** means the remote LXMF service acknowledged the message. The recipient's app can still filter or discard it. Only the recipient can confirm whether it appeared in their inbox or was read. **Queued** means sending is pending. **Unconfirmed** means this app cannot verify a protocol acknowledgement.
 
 ## Profile and radio setup
 
@@ -40,7 +42,7 @@ To remove the desktop application, use `sudo apt remove rnode-messenger` or `sud
 
 ## Rebuild from the repository
 
-Local package names and versions contain `0.1.0~alpha1`. GitHub changes the tilde in asset names to a dot. The published receipts use the download names shown above. The packages keep their original bytes and internal versions.
+Both package managers see version `0.1.0~alpha2-1` so the prerelease sorts before the stable version. The builder uses `0.1.0.alpha2-1` in download filenames and matching checksum receipts.
 
 Use a Linux build host with Python 3.11 or later, pip, GNU ar (binutils), dpkg-deb and rpmbuild. From the repository root, run as an ordinary user.
 
@@ -52,7 +54,7 @@ python3 -IB linux/check_packages.py wheels out
 
 The only network step is downloading the three pinned wheels. The builder verifies their hashes again. The output directory must be new. The optional SOURCE_DATE_EPOCH controls package timestamps. The verification script additionally needs rpm, rpm2cpio and cpio. It checks exact payloads without installing system-wide.
 
-To run GUI tests in an isolated profile with a display server, use `python3 -B linux/test_desktop.py`. For the real loopback test, install the pinned dependencies in your test environment or pass the extracted application's directory as the first argument. The GUI tests do not access a radio.
+To test an installed package with a display server, run `python3 -B linux/test_desktop.py /usr/share/rnode-messenger`. You can also pass the extracted application's directory. The tests use disposable profiles, send messages between two desktop clients on IPv4 loopback, and verify acknowledgements. Only the local test profiles reduce Reticulum stamp work. The tests do not access a radio.
 
 ## Licensing
 

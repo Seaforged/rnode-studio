@@ -23,6 +23,9 @@ def check(wheels, directory):
     files = package.contents(wheels)
     deb, = directory.glob("*.deb")
     rpm, = directory.glob("*.rpm")
+    public_version = package.VERSION.replace("~", ".") + "-" + package.RELEASE
+    assert deb.name == f"{package.APP}_{public_version}_all.deb"
+    assert rpm.name == f"{package.APP}-{public_version}.noarch.rpm"
     for path in (deb, rpm):
         receipt = Path(str(path) + ".sha256").read_bytes()
         assert receipt == f"{package.digest(path.read_bytes())}  {path.name}\n".encode()

@@ -167,7 +167,7 @@ class Desktop:
         self.hint.pack(side="bottom", fill="x", padx=20, pady=8)
         self.setup()
         self.chat()
-        self.root.after(120, self.respond)
+        self.timer = self.root.after(120, self.respond)
 
     def setup(self):
         self.landing = tk.Frame(self.root, bg=BG)
@@ -235,8 +235,8 @@ class Desktop:
         label(pane, "Recipient LXMF address", 10, bold=True).pack(fill="x")
         self.recipient = entry(pane, 32, mono=True)
         self.recipient.pack(fill="x", pady=(4, 8))
-        self.recipient.bind("<KeyRelease>", lambda _e: self.view())
-        self.recipient.bind("<<Paste>>", lambda _e: self.root.after_idle(self.view))
+        self.to_address = tk.StringVar(master=pane)
+        self.recipient.configure(textvariable=self.to_address)
         label(pane, "Ctrl + Enter sends. Enter adds a line.", 9, MUTED).pack(side="bottom", fill="x", pady=(5, 0))
         compose = tk.Frame(pane, bg=WHITE)
         compose.pack(side="bottom", fill="x", pady=(9, 0))
@@ -259,6 +259,8 @@ class Desktop:
             self.transcript.tag_configure(tag, foreground=color, font=(UI, 9, "bold"), spacing1=7)
         self.transcript.tag_configure("text", spacing1=3, spacing3=7)
         self.transcript.tag_configure("empty", foreground=MUTED, spacing1=10)
+        # Include mouse selection paste, cutting and changes from assistive tools.
+        self.to_address.trace_add("write", lambda *_: self.view())
 
     def focus_send(self):
         self.send_button.focus_set()
@@ -341,14 +343,13 @@ class Desktop:
         peer = self.contacts[keys[0]]
         if peer != self.recipient.get().strip().lower() and self.body.get("1.0", "end-1c").strip():
             self.note("Clear or send the current draft before switching conversations.", True)
+            self.view()
             return
-        self.recipient.delete(0, "end")
-        self.recipient.insert(0, peer)
-        self.view()
+        self.to_address.set(peer)
         self.body.focus_set()
 
     def view(self):
-        peer = self.recipient.get().strip().lower()
+        peer = self.to_address.get().strip().lower()
         if peer not in self.contacts:
             self.recent.selection_clear(0, "end")
         self.unread.discard(peer)
@@ -377,11 +378,15 @@ class Desktop:
                                    else "No recent messages for this address.", "empty")
         for msg in rows:
             sender = "You" if msg["outgoing"] else "Recipient"
+            state = msg["state"]
+            if msg["outgoing"] and state == "delivered":
+                # The remote LXMF stack can acknowledge before an app filters a message.
+                state = "LXMF acknowledged · inbox unconfirmed"
             try:
                 stamp = datetime.fromtimestamp(msg["timestamp"]).strftime("%b %d  %H:%M")
             except (OSError, OverflowError, ValueError):
                 stamp = "Unknown date"
-            self.transcript.insert("end", f"{sender}    {stamp}    {msg['state']}\n",
+            self.transcript.insert("end", f"{sender}    {stamp}    {state}\n",
                                    "me" if msg["outgoing"] else "peer")
             self.transcript.insert("end", msg["text"] + "\n", "text")
         self.transcript.configure(state="disabled")
@@ -422,7 +427,7 @@ class Desktop:
                 if data["ok"]:
                     self.body.delete("1.0", "end")
                 self.body.focus_set()
-            self.note("Check the conversation for delivery status." if op == "send"
+            self.note("Check the conversation for LXMF status." if op == "send"
                       else "Announcement requested.")
         if op == "status":
             self.polling = False
@@ -441,9 +446,10 @@ class Desktop:
                 self.polling = True
                 self.next_status = time.monotonic() + 1.5
                 self.backend.call("status")
-        self.root.after(120, self.respond)
+        self.timer = self.root.after(120, self.respond)
 
     def close(self):
+        self.root.after_cancel(self.timer)
         self.root.withdraw()
         if self.backend:
             self.backend.stop()

@@ -30,6 +30,9 @@ def child(folder, port):
     reply(json.dumps(info))
     for line in sys.stdin:
         cmd, *args = json.loads(line)
+        if cmd == "stamp_ready":
+            reply(json.dumps(messenger._active().dest.stamp is not None))
+            continue
         if cmd == "learned":
             import RNS
             dest = bytes.fromhex(args[0])
@@ -122,7 +125,19 @@ def test_exchange():
                                 (b.address, "x" * 2049)]:
                 assert not a.run("send", other, text)["ok"]
             assert a.run("announce")["ok"] and b.run("announce")["ok"]
-            until(lambda: a.run("learned", b.address) and b.run("learned", a.address), 720)
+            started = time.monotonic()
+            last = None
+
+            def paths_ready():
+                nonlocal last
+                status = (sum(peer.run("stamp_ready") for peer in (a, b)),
+                          sum([a.run("learned", b.address), b.run("learned", a.address)]))
+                if status != last:
+                    print(f"{time.monotonic()-started:.1f}s stamps {status[0]}/2, paths {status[1]}/2", flush=True)
+                    last = status
+                return status[1] == 2
+
+            until(paths_ready, 720)
             print("PASS both announces and paths", flush=True)
             deliver(a, b, "Outbound \u2603\nSecond line")
             deliver(b, a, "Reply \u2693")

@@ -79,6 +79,7 @@ def test_pair():
     def serve(i):
         try:
             conn, _ = listener.accept()
+            settings = {}
             if i == 1:
                 conn.settimeout(6.5)
             boards[i] = conn
@@ -98,8 +99,11 @@ def test_pair():
                         reply = {8: b"\x46", 0x47: b"\x3f", 0x50: b"\x01\x56"}.get(kind, message)
                         if kind == r.STATE and message == b"\xff":
                             reply = b"\x00"
-                        if kind == r.POWER and message == b"\xff":
-                            reply = b"\x0d"
+                        if kind in range(1, 6):
+                            if message == (bytes(4) if kind in (1, 2) else b"\xff"):
+                                reply = settings[kind]
+                            else:
+                                settings[kind] = message
                         conn.sendall(r.frame(kind, reply))
         except Exception as exc:
             errors.append(type(exc).__name__)
@@ -118,6 +122,8 @@ def test_pair():
                 clients.callback(peer.stop)
                 sockets.callback(boards[i].close)
                 assert peer.initial["connected"]
+                assert commands[i][10:15] == [(1, bytes(4)), (2, bytes(4)), (3, b"\xff"),
+                                              (4, b"\xff"), (5, b"\xff")]
             print("PASS both simulated KISS configurations", flush=True)
             a, b = peers
             time.sleep(8)
@@ -128,7 +134,9 @@ def test_pair():
             print("PASS synthetic radio paths", flush=True)
             deliver(a, b, "BLE \u2192 Wi-Fi")
             deliver(b, a, "Wi-Fi \u2192 BLE")
-            print("PASS two-way direct messages through simulated radios", flush=True)
+            deliver(a, b, "\U0001f30a" * 512)
+            deliver(b, a, "\U0001f6f0" * 512)
+            print("PASS two-way direct and 2,048-byte resource messages through simulated radios", flush=True)
         for i in range(2):
             assert finished[i].wait(3)
             assert commands[i][-2:] == [(r.STATE, b"\x00"), (r.LEAVE, b"\xff")], commands[i]

@@ -100,7 +100,7 @@ class RadioTest(unittest.TestCase):
         for state in (0, 1):
             entries = prefix[:3] + [r.frame(6, bytes([state]))]
             entries += [r.frame(cmd, val) for cmd, val in params]
-            entries += [r.frame(6, b"\x01"), r.frame(3, b"\x0e")]
+            entries += [r.frame(6, b"\x01"), r.frame(*params[0]), r.frame(*params[1]), r.frame(3, b"\x0e")]
             port.poll = iter(entries).__next__
             sent.clear()
             radio = r.Radio(port, 5000)

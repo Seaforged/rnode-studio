@@ -1,4 +1,4 @@
-# Alpha 1 test record and acceptance plan
+# Alpha 2 test record and acceptance plan
 
 This prerelease is intended for controlled hardware validation. It is not production qualified.
 
@@ -6,13 +6,26 @@ This prerelease is intended for controlled hardware validation. It is not produc
 
 | Area | Evidence | Boundary |
 | --- | --- | --- |
-| Shared client | Seven local regression tests. Four consecutive Windows loopback runs after fixing link cleanup. Two independent identities exchanged direct LXMF messages and receipts, transferred a long Unicode message, and reloaded identity and history. | Repeatable short runs use reduced destination stamp work in the test process only. |
-| Linux | Both archives rebuilt byte for byte. Each passed file, permissions and dependency checks. Two separate Tk clients using each extracted package sent and received text and protocol receipts under Ubuntu 24.04 in WSL. | The UI runs used private loopback profiles with reduced stamp work. No installation on native Debian or RHEL yet. |
-| Android | Build, lint, APK signature and alignment checks. Simulated BLE callbacks. A Python integration run exchanged direct messages across two simulated KISS endpoints, including short reads, eight seconds of Wi-Fi idle, power readback and a standby response. | No Android runtime or physical Bluetooth, Wi-Fi or RF result for this client yet. |
-| Studio | All 48 files other than the two updated guides match the previously tested preview. The rebuilt ZIP passed 15 targeted tests including the R2 checker and layout. | Prior Windows USB display checks on four boards and a native Chrome operator check cover the same browser runtime. No blanket guarantee across all boards, browsers or settings. |
+| Shared client | Twelve local regression tests. A Windows loopback pair exchanged direct LXMF messages and receipts, transferred a long Unicode message and reloaded identity and history. Failed outgoing writes no longer evict a saved row or queue an unsent message. Incoming text and receipts are retried on the next status check after a storage error. | Unsaved data can still be lost if the process terminates during a storage outage. |
+| Independent peer | Two runs against a separate upstream LXMF application passed both ways. A ticket-enforcing receiver checked signatures, reply stamps, message IDs, Unicode and a 2,048-byte resource. An unproved transfer stayed queued and became unconfirmed after restart. | Both peers use the same RNS and LXMF versions. See the [interop procedure](tests/interop/README.md). Sideband remains a separate test. |
+| Linux | Two isolated distribution environments under WSL used apt on Debian 12 and dnf on AlmaLinux 9.9. Each exercised the installed client, its dependencies, two-way Tk messaging, receipts and package removal. | These are disposable user spaces with a shared kernel. Full graphical logins and a Red Hat Enterprise Linux installation remain unverified. |
+| Android | Build, lint, APK signature, native library alignment, simulated BLE callbacks and JVM interface checks. The Python adapters exchanged direct messages across two simulated KISS endpoints, including short reads, eight seconds of Wi-Fi idle, all five radio settings queried after startup and a standby response. | The extracted Python startup test used host native dependencies. An Android runtime, physical Bluetooth, Wi-Fi and RF still need testing. Firmware settings are reported values, not RF measurements. |
+| Studio | All 48 files other than the two updated guides match the previously tested preview. The extracted ZIP passed 63 targeted tests including the R2 checker, map I/O, beacon receiver and layout. | Earlier USB display checks on four boards and a native Chrome operator check cover this browser runtime. |
 | Firmware | Byte-preserved review archive, included application, source tree and target hashes. Historical USB and display checks on Heltec V4 PA R2. | No fresh installation or radio operation for this release. No R8 qualification or general recovery guarantee. |
 
-The messaging engine uses RNS 1.6.2 and LXMF 0.9.4. LXMF's periodic cleanup could tear down a pending link whose first request was still being prepared. The shared router now defers that cleanup for at most 20 seconds per window, without changing the protocol stamp or timeout settings. The production clients retain the library stamp defaults. First contact may take minutes.
+### How to read a message receipt
+
+The messaging engine uses RNS 1.6.2 and LXMF 0.9.4. In alpha 1 a ticketed reply could obtain a protocol receipt even though the recipient rejected it. Alpha 2 lets the router apply the receiver's reply ticket before final packing. A separate test confirmed that a protocol proof can still arrive for an unsupported message. The clients therefore label acknowledgements separately from inbox acceptance. Verify the received text at the other endpoint.
+
+Link cleanup now tracks each pending link's 20-second grace window independently. A new link no longer inherits a previous link's deadline. The production clients retain the library stamp defaults. First contact may take minutes. The short TCP, simulated radio, interoperability and desktop tests lower destination stamp work inside their isolated test processes.
+
+One Windows run at the library defaults reached the 720-second test deadline without both paths. A fresh run at the same defaults recorded the first stamp and path after 36.9 seconds and both after 85.8 seconds. It then passed both message directions, receipts, resource transfer, identity and history recovery. The first run did not record individual stamp progress. Its root cause is unresolved. The repeat establishes operation, with no first-contact timing guarantee.
+
+### What the 64-marker check proves
+
+Two local runs displayed 64 distinct synthetic markers in Chrome in 2.03 and 2.22 seconds from the start of delivery. The test prepared signed, encrypted RNS SINGLE packets in advance, waited for the synthetic fix epoch, then dispatched them through the receiver, temporary map files, loopback HTTP server and browser. It also checked rejection of a 65th identity, a duplicate epoch, expiry and cleanup.
+
+An earlier run generated all packets inline on the same busy PC. The receiver held 64 positions after 3.70 seconds, but Chrome did not show all 64 together before expiry. The production five-second freshness rule was unchanged. These results support a software capacity claim only under the tested conditions. The on-air limit remains unknown.
 
 ## Repeat the isolated checks
 
@@ -20,18 +33,21 @@ Use a clean Python 3.11 environment with RNS 1.6.2, LXMF 0.9.4 and their depende
 
 ```sh
 python -IB tests/test_messenger.py
+python -IB tests/test_delivery_edges.py
 python -IB tests/local_delivery.py --fast-test
 python -IB tests/local_delivery.py
 python -IB tests/radio_delivery.py
+python -IB tests/interop/check.py
+python -IB tests/map_burst.py
 ```
 
-Omitting `--fast-test` uses standard stamp work on the TCP pair. The radio simulator always uses reduced test work. The simulator checks the interface and protocol across real local Reticulum processes. It cannot establish a device's RF power, Android GATT behavior, propagation or coverage. The companion guides describe [APK checks](android/README.md), [DEB and RPM checks](linux/README.md) and [R2 source verification](firmware/README.md).
+Omitting `--fast-test` uses standard stamp work on the TCP pair. The map test also needs Playwright and Google Chrome. Run these checks one at a time. The companion guides describe [APK checks](android/README.md), [DEB and RPM checks](linux/README.md) and [R2 source verification](firmware/README.md).
 
 ## Next hardware checks
 
 Use temporary contacts and non-sensitive text. Record the build, OS, connection mode, action and observed result. Omit identity material, GPS coordinates, SSIDs, addresses, private messages and raw board backups from public reports.
 
-1. Verify checksums and install on an isolated supported Android device, Debian desktop and RHEL desktop. Confirm launch, large-text navigation, rotated layout and clean exit. Use two different client identities on a controlled Reticulum network before enabling any radio.
+1. Verify checksums and install on an isolated supported Android device, Debian desktop and RHEL desktop. Confirm launch, large-text navigation, rotated layout and clean exit. Use two different client identities on a controlled Reticulum network before enabling any radio. Record time to each first announcement and path separately.
 2. Announce both ways and verify exact addresses. Exchange multiline Unicode, test missing paths, compare received text independently of receipts, interrupt a connection, and check restart and retained history. Repeat against an independent LXMF implementation.
 3. With authorized frequencies and suitable antennas, exercise paired BLE and direct Wi-Fi separately. Verify readback, idle behavior, an interrupted session, normal Stop and actual standby. Confirm each radio is released before opening Studio. Check actual transmitted power separately from firmware readback.
 4. Compare the connected device's label, firmware digest and both Studio previews with the OLED. Test loss of USB and stale display indication. Test GPS acquisition, lost fix and expiration using a private receiver and opted-in test senders only.

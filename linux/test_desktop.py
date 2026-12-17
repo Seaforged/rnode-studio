@@ -80,10 +80,21 @@ def exchange():
                 assert "Received sample" in ui.transcript.get("1.0", "end")
                 updated = dict(msg, text="My reply", state="delivered", id="ff" * 32, outgoing=True)
                 ui.snapshot(dict(connected=True, messages=[msg, updated]))
-                assert "delivered" in ui.transcript.get("1.0", "end")
+                assert "LXMF acknowledged · inbox unconfirmed" in ui.transcript.get("1.0", "end")
+                assert "delivered" not in ui.transcript.get("1.0", "end")
+                assert ui.messages[-1]["state"] == "delivered"
                 assert "My reply" in ui.transcript.get("1.0", "end")
+                # A rejected switch must not highlight a different recipient.
+                other = dict(msg, peer="ab" * 16, id="1a" * 32, text="Other peer")
+                ui.snapshot(dict(connected=True, messages=[msg, updated, other]))
+                ui.body.insert("1.0", "Unsent")
+                ui.recent.selection_clear(0, "end")
+                ui.recent.selection_set(0)
+                ui.select(None)
+                assert ui.recent.curselection() == (1,) and ui.recipient.get() == remote
+                assert "My reply" in ui.transcript.get("1.0", "end")
+                assert "Other peer" not in ui.transcript.get("1.0", "end")
                 ui.recipient.delete(0, "end")
-                ui.view()
                 assert "My reply" not in ui.transcript.get("1.0", "end")
                 assert ui.backend.proc.is_alive()
         finally:
@@ -147,12 +158,14 @@ def two_desktops():
                 def received():
                     return (any(r["peer"] == sender.address and r["text"] == "Loopback \u2603"
                                 and r["state"] == "received" for r in recipient.messages)
-                            and "delivered" in sender.transcript.get("1.0", "end"))
+                            and any(r["outgoing"] and r["state"] == "delivered" for r in sender.messages)
+                            and "LXMF acknowledged · inbox unconfirmed" in sender.transcript.get("1.0", "end"))
                 until(root, received, seconds=35)
-            print("PASS two Tk clients, real announcements, delivery in both directions and receipts")
+            print("PASS two Tk clients, real announcements, bidirectional inbox and separate LXMF acknowledgements")
         finally:
             for ui in windows:
                 ui.close()
+                assert ui.timer not in root.tk.call("after", "info")
             root.destroy()
 
 

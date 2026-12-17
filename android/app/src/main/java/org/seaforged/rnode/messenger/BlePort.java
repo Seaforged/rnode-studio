@@ -37,9 +37,15 @@ public final class BlePort extends BluetoothGattCallback {
         BlePort port = new BlePort();
         synchronized (port) {
             try {
-                if ((Build.VERSION.SDK_INT >= 31 && context.checkSelfPermission(
-                        Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED)
-                        || device.getBondState() != BluetoothDevice.BOND_BONDED) {
+                if (Build.VERSION.SDK_INT >= 31 && context.checkSelfPermission(
+                        Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
+                    throw new IOException("Allow Nearby devices and select a paired RNode.");
+                }
+                BluetoothManager manager = context.getSystemService(BluetoothManager.class);
+                BluetoothAdapter adapter = manager == null ? null : manager.getAdapter();
+                if (adapter == null) throw new IOException("Bluetooth is unavailable on this device.");
+                if (!adapter.isEnabled()) throw new IOException("Turn on Bluetooth and try again.");
+                if (device.getBondState() != BluetoothDevice.BOND_BONDED) {
                     throw new IOException("Allow Nearby devices and select a paired RNode.");
                 }
                 port.gatt = device.connectGatt(context, false, port, BluetoothDevice.TRANSPORT_LE);
@@ -112,7 +118,7 @@ public final class BlePort extends BluetoothGattCallback {
                         && (rx.getProperties() & BluetoothGattCharacteristic.PROPERTY_WRITE) != 0
                         && (tx.getProperties() & BluetoothGattCharacteristic.PROPERTY_NOTIFY) != 0) {
                     phase = Phase.MTU;
-                    if (!source.requestMtu(517)) subscribe();
+                    if (!source.requestMtu(517)) fail("Bluetooth packet size request failed. Reconnect the RNode.");
                     return;
                 }
             }
@@ -122,7 +128,12 @@ public final class BlePort extends BluetoothGattCallback {
 
     @Override public synchronized void onMtuChanged(BluetoothGatt source, int mtu, int status) {
         if (gatt != source) return;
-        if (status == BluetoothGatt.GATT_SUCCESS && mtu >= 23) payload = Math.min(mtu - 3, 512);
+        if (status != BluetoothGatt.GATT_SUCCESS || mtu < 23 || mtu > 517) {
+            fail("Bluetooth packet size could not be confirmed. Reconnect the RNode.");
+            return;
+        }
+        // Android caps attribute values at 512, even with an ATT MTU of 517.
+        payload = Math.min(mtu - 3, 512);
         if (phase == Phase.MTU) subscribe();
     }
 

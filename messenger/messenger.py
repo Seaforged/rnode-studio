@@ -17,6 +17,7 @@ MAX_TEXT = 2048  # UTF-8 bytes
 MAX_HISTORY = 200
 MAX_PENDING = 16
 _lock = threading.RLock()
+_actions = threading.RLock()
 _session = None
 _started = False
 
@@ -122,39 +123,56 @@ class _Inbox:
                 data = json.loads(self.file.read_bytes())
                 if data["version"] != 1 or not isinstance(data["rows"], list) or not isinstance(data["seen"], list):
                     raise ValueError()
+                if (len(data["rows"]) > MAX_HISTORY or len(data["seen"]) > 1024
+                        or any(not re.fullmatch("[0-9a-f]{64}", ref) for ref in data["seen"])
+                        or len(set(data["seen"])) != len(data["seen"])):
+                    raise ValueError()
+                ids = set()
                 for item in data["rows"]:
-                    _address(item["peer"])
+                    if _address(item["peer"]).hex() != item["peer"]:
+                        raise ValueError()
                     _text(item["text"], MAX_TEXT, "message")
                     if not re.fullmatch("[0-9a-f]{64}", item["id"]) or type(item["timestamp"]) is not int:
                         raise ValueError()
-                    if type(item["outgoing"]) is not bool or item["state"] not in (
-                            "queued", "delivered", "received", "failed", "unconfirmed"):
+                    if item["id"] in ids or not 0 <= item["timestamp"] <= 253402300799:
+                        raise ValueError()
+                    ids.add(item["id"])
+                    allowed = ("queued", "delivered", "failed", "unconfirmed") if item["outgoing"] else ("received",)
+                    if type(item["outgoing"]) is not bool or item["state"] not in allowed:
                         raise ValueError()
                     if item["state"] == "queued":
                         item["state"] = "unconfirmed"
                 self.rows = data["rows"][-MAX_HISTORY:]
                 self.seen = data["seen"][-1024:]
-            except (UserError, KeyError, TypeError, ValueError):
+            except (UserError, KeyError, TypeError, ValueError, RecursionError):
                 raise UserError("Cannot read history. Preserve the profile and restore a valid backup.") from None
 
     def save(self):
+        # Receipts and incoming messages have already happened. Keep them
+        # in memory during a storage outage and retry on the next snapshot.
         try:
             _write(self.file, _reply(version=1, rows=self.rows, seen=self.seen).encode("utf8"))
         except OSError:
             self.storage_error = True
-            raise
+            return False
         self.storage_error = False
+        return True
 
     def add(self, ident, peer, body, outgoing):
-        if ident in self.seen:
+        if ident in self.seen or any(row["id"] == ident for row in self.rows):
             return
+        before = self.rows.copy(), self.seen, self.storage_error
         if len(self.rows) >= MAX_HISTORY:
             oldest = next(i for i, row in enumerate(self.rows) if row["state"] != "queued")
             self.rows.pop(oldest)
         self.seen = (self.seen + [ident])[-1024:]
         self.rows.append(dict(id=ident, peer=peer.hex(), text=body, outgoing=outgoing,
                               state="queued" if outgoing else "received", timestamp=int(time.time())))
-        self.save()
+        if not self.save() and outgoing:
+            # The router has not been called yet. Roll back eviction and
+            # deduplication as well as the unsent message itself.
+            self.rows, self.seen, self.storage_error = before
+            raise UserError("Message not sent. Could not save history. Check storage and retry.")
 
     def incoming(self, message):
         if not message.signature_validated or message.destination_hash != self.dest.hash:
@@ -179,7 +197,7 @@ class _Inbox:
 
     def snapshot(self):
         with _lock:
-            if self.storage_error:
+            if self.storage_error and not self.save():
                 raise UserError("Cannot save history. Check free space and profile permissions.")
             online = any(getattr(it, "online", False) for it in list(self.R.Transport.interfaces))
             return _reply(ok=True, address=self.dest.hash.hex(), name=self.name,
@@ -196,20 +214,20 @@ def _router_class(L, R):
     class DirectRouter(L.LXMRouter):
         # RNS 1.6.2 sets last_data to zero until the link request is sent.
         # LXMF 0.9.4 can otherwise expire a brand-new link as idle since
-        # 1970 while RNS is still preparing its request. Defer one cleanup
-        # window, never change link timestamps, stamps or transport timeouts.
-        _cleanup_delay = None
+        # 1970 while RNS is still preparing its request. Each new link
+        # needs its own grace period, including a replacement for a peer.
+        _preparing = None
 
         def clean_links(self):
-            preparing = any(link.status == R.Link.PENDING and link.last_data == 0
-                            for link in list(self.direct_links.values()))
+            preparing = [link for link in self.direct_links.copy().values()
+                         if link.status == R.Link.PENDING and link.last_data == 0]
             if preparing:
                 now = time.monotonic()
-                if self._cleanup_delay is None:
-                    self._cleanup_delay = now + 20
-                if now < self._cleanup_delay:
+                previous = self._preparing or {}
+                self._preparing = {id(link): previous.get(id(link), (link, now + 20)) for link in preparing}
+                if any(now < deadline for _, deadline in self._preparing.values()):
                     return
-            self._cleanup_delay = None
+            self._preparing = None
             return super().clean_links()
 
     return DirectRouter
@@ -279,7 +297,8 @@ def announce():
         inbox = _active()
         inbox.router.announce(inbox.dest.hash)
         return inbox.snapshot()
-    return _call(action)
+    with _actions:
+        return _call(action)
 
 
 def send(destinationHex, body):
@@ -303,8 +322,11 @@ def send(destinationHex, body):
         msg = L.LXMessage(endpoint, inbox.dest, content, desired_method=L.LXMessage.DIRECT)
         msg.pack()
         ident = msg.hash.hex()
+        # LXMF computes the stable ID from the timestamp and plaintext. Let
+        # the router do the final pack after it has applied a reply ticket.
+        msg.packed = None
         with _lock:
-            if ident in inbox.seen:
+            if ident in inbox.seen or any(row["id"] == ident for row in inbox.rows):
                 raise UserError("Duplicate message. Try again.")
             inbox.add(ident, dest, content, True)
         msg.register_delivery_callback(lambda m: inbox.mark(ident, "delivered")
@@ -316,7 +338,10 @@ def send(destinationHex, body):
             inbox.mark(ident, "unconfirmed")
             raise
         return inbox.snapshot()
-    return _call(action)
+    # Serialize public dispatch and shutdown without holding the callback
+    # lock while the router waits for its own outbound processing lock.
+    with _actions:
+        return _call(action)
 
 
 def status():
@@ -332,6 +357,10 @@ def shutdown():
             inbox.router.exit_handler()
         finally:
             inbox.R.Reticulum.exit_handler()
+        with _lock:
+            if inbox.storage_error and not inbox.save():
+                raise UserError("Stopped with unsaved history. Check storage before restarting.")
         # Keep the profile lock until process exit. Reticulum is a singleton.
         return _reply(ok=True)
-    return _call(stop)
+    with _actions:
+        return _call(stop)

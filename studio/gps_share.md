@@ -120,7 +120,7 @@ python -I serve.py --map-dir "$env:LOCALAPPDATA\RNodeStudio\map"
 python -I gps_share.py receive --allow-network --config config --interface "RNode LoRa Interface" --identity receiver.key --sender FIRST_SENDER_HASH --sender SECOND_SENDER_HASH --map-dir "$env:LOCALAPPDATA\RNodeStudio\map" --timeout 600
 ```
 
-Wait for the receiver's ready event. 64 is the roster limit, with simultaneous operation at that scale unverified. Configure up to 64 distinct sender identities in total across `--sender` and `--beacon-key`. Open Studio's map in the same local browser session. A shared computer's other users or local programs may be able to access this directory or local server. Keep both private. Avoid screen sharing while positions are visible.
+Wait for the receiver's ready event. Configure up to 64 distinct sender identities in total across `--sender` and `--beacon-key`. Studio has plotted 64 synthetic positions together in a local test. The number of radios that can keep their positions fresh over the air remains unverified. Open Studio's map in the same local browser session. A shared computer's other users or local programs may be able to access this directory or local server. Keep both private. Avoid screen sharing while positions are visible.
 
 ### Battery-powered senders
 

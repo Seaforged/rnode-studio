@@ -14,7 +14,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parent
 APP = "rnode-messenger"
-VERSION = "0.1.0~alpha1"
+VERSION = "0.1.0~alpha2"
 RELEASE = "1"
 SUMMARY = "Direct LXMF messaging over Reticulum"
 PREFIX = "usr/share/" + APP
@@ -173,9 +173,11 @@ def main():
         args.output.mkdir(parents=True, exist_ok=False)
         for src in (debpath, rpmpath):
             raw = src.read_bytes()
-            (args.output / src.name).write_bytes(raw)
-            line = f"{digest(raw)}  {src.name}\n"
-            (args.output / (src.name + ".sha256")).write_bytes(line.encode())
+            # Keep native prerelease ordering, with URL-safe download names.
+            name = src.name.replace("~", ".")
+            (args.output / name).write_bytes(raw)
+            line = f"{digest(raw)}  {name}\n"
+            (args.output / (name + ".sha256")).write_bytes(line.encode())
             print(line.strip())
 
 

@@ -77,6 +77,10 @@ public final class MainActivity extends Activity implements MessengerHost.Listen
             });
         }
         setContentView(root);
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
+        }
     }
 
     @Override protected void onResume() {
@@ -88,13 +92,19 @@ public final class MainActivity extends Activity implements MessengerHost.Listen
 
     @Override protected void onPause() {
         main.removeCallbacks(tick);
-        app.listener = null;
+        if (app.listener == this) app.listener = null;
         super.onPause();
     }
 
     @Override public void onBackPressed() {
-        if (app.composing && !app.busy) showInbox();
-        else super.onBackPressed();
+        handleBack();
+    }
+
+    private void handleBack() {
+        if (app.busy || app.stopping) { toast("Wait for the current operation to finish."); return; }
+        if (app.composing) showInbox();
+        else if (app.state != null) confirmStop();
+        else finish();
     }
 
     @Override public void changed(String event) {
@@ -102,11 +112,11 @@ public final class MainActivity extends Activity implements MessengerHost.Listen
         if (app.stopping && !app.busy) {
             // RNS cannot be restarted in the same process. Close only our own
             // application process on explicit Stop, after the worker returns.
-            if (app.standbyUnknown) {
+            if (app.stopWarning != null) {
                 if (stopWarning == null) {
                     stopWarning = new AlertDialog.Builder(this)
-                            .setTitle("Radio off not confirmed")
-                            .setMessage("Check standby on the board before leaving it. The radio may still be active.")
+                            .setTitle("Before closing Messenger")
+                            .setMessage(app.stopWarning)
                             .setCancelable(false).setPositiveButton("Close app",(d,w)->exitProcess()).show();
                 }
             } else exitProcess();
@@ -381,7 +391,17 @@ public final class MainActivity extends Activity implements MessengerHost.Listen
         actions.addView(button("Stop",false,v->confirmStop()),weighted());
         add(head,actions,8);
         addError(head);
-        root.addView(head);
+        // Leave the messages and Stop control reachable in landscape and at large font sizes.
+        ScrollView header = new ScrollView(this) {
+            @Override protected void onMeasure(int w, int h) {
+                if (MeasureSpec.getMode(h) == MeasureSpec.AT_MOST) {
+                    h = MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(h)*55/100, MeasureSpec.AT_MOST);
+                }
+                super.onMeasure(w, h);
+            }
+        };
+        header.addView(head);
+        root.addView(header,new LinearLayout.LayoutParams(-1,-2));
         list = new ListView(this);
         list.setPadding(dp(12),0,dp(12),0);
         list.setDivider(null);
@@ -418,16 +438,22 @@ public final class MainActivity extends Activity implements MessengerHost.Listen
     private void showInbox() {
         if (app.busy) return;
         app.composing=false;
+        if (app.draft.isEmpty()) app.recipient="";
         app.error=null;
         changed("view");
     }
 
     private void showEditor(String peer) {
         if (app.busy) return;
-        if (!app.draft.isEmpty() && !peer.equalsIgnoreCase(app.recipient)) {
+        if (!app.draft.isEmpty() && !peer.equalsIgnoreCase(app.recipient)
+                && !peer.equalsIgnoreCase(Ux.address(app.recipient))) {
             new AlertDialog.Builder(this).setTitle("You have an unsent draft")
-                    .setMessage("Resume the draft before replying to a different person.")
+                    .setMessage("Resume it, or discard it to reply to this contact.")
                     .setPositiveButton("Resume",(d,w) -> showEditor(app.recipient))
+                    .setNeutralButton("Discard draft",(d,w) -> {
+                        app.draft="";
+                        showEditor(peer);
+                    })
                     .setNegativeButton("Cancel",null).show();
             return;
         }
@@ -445,11 +471,12 @@ public final class MainActivity extends Activity implements MessengerHost.Listen
         top.addView(connection);
         form.addView(top);
         add(form,text("New message",24,INK,true),14);
-        recipient = field(form,"LXMF delivery address","32 hexadecimal characters",64);
+        // Reserve one overflow character so a long paste can never be sent truncated.
+        recipient = field(form,"LXMF delivery address","32 hexadecimal characters",257);
         recipient.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         recipient.setTypeface(Typeface.MONOSPACE);
         recipient.setText(app.recipient);
-        body=field(form,"Message","Write to your contact",2048);
+        body=field(form,"Message","Write to your contact",2049);
         body.setSingleLine(false);
         body.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES|
                           InputType.TYPE_TEXT_FLAG_MULTI_LINE);
@@ -475,14 +502,15 @@ public final class MainActivity extends Activity implements MessengerHost.Listen
         change.afterTextChanged(body.getText());
         addError(form);
         action=button("Send message",true,v -> {
-            if (!app.recipient.trim().matches("(?i)[0-9a-f]{32}")) {
+            String peer=Ux.address(app.recipient);
+            if (peer == null) {
                 recipient.setError("Use a 32-character LXMF delivery address"); return;
             }
             if (app.draft.trim().isEmpty() || app.draft.getBytes(StandardCharsets.UTF_8).length>2048) {
                 body.setError("Write a message of up to 2048 bytes"); return;
             }
             hideKeyboard();
-            app.send(app.recipient.trim(),app.draft);
+            app.send(peer,app.draft);
         });
         add(form,action,14);
         add(form,text("Messages are queued for direct delivery. If the recipient has no known route, ask them to announce and try again.",14,MUTED,false),14);
@@ -518,7 +546,7 @@ public final class MainActivity extends Activity implements MessengerHost.Listen
             add(card,text(m.optString("text"),17,INK,false),6);
             String when=DateFormat.format("MMM d, HH:mm", new Date(m.optLong("timestamp")*1000L)).toString();
             String state=m.optString("state");
-            add(card,text(when+"   ·   "+state,13,
+            add(card,text(when+"   ·   "+Ux.delivery(state),13,
                     state.equals("failed")||state.equals("unconfirmed")?ALERT:MUTED,false),8);
             return card;
         }

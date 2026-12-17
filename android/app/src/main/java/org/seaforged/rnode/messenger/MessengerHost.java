@@ -23,9 +23,9 @@ public final class MessengerHost extends Application {
     private BlePort port;
     Listener listener;
     JSONObject state;
-    boolean busy, stopping, polling, composing, standbyUnknown;
+    boolean busy, stopping, polling, composing;
     String draft = "", recipient = "";
-    String error, statusError;
+    String error, statusError, stopWarning;
     static final int TCP=0, WIFI=1, BLE=2;
     int mode;
     BluetoothDevice paired;
@@ -112,17 +112,15 @@ public final class MessengerHost extends Application {
                 : value.optBoolean("ok") ? null : value.optString("error", "The request failed.");
         if (action.equals("status")) statusError = problem;
         else error = problem;
-        if (problem != null) {
-            if (action.equals("shutdown")) {
-                standbyUnknown = mode != TCP;
-                if (!standbyUnknown) stopping = false;
-            }
+        if (action.equals("shutdown")) {
+            // Even a failed history flush is terminal for the RNS singleton.
+            // Keep Stop latched and allow the user to acknowledge before exit.
+            stopWarning = Ux.stopWarning(mode != TCP, value != null && value.optBoolean("standby_confirmed"), problem);
+            state = null;
+        } else if (problem != null) {
             if (action.equals("start_radio")) {
                 error += " Check standby on the board before retrying.";
             }
-        } else if (action.equals("shutdown")) {
-            standbyUnknown = mode != TCP && !value.optBoolean("standby_confirmed");
-            state = null;
         } else {
             if (value.has("address") && value.has("messages")) {
                 state = value;

@@ -2,7 +2,7 @@
 
 Configure and inspect RNodes, display opted-in GPS reports, and exchange direct text messages over Reticulum. This independent project includes the browser-based **Studio** configurator, the **Messenger** clients and a **Heltec V4 PA R2** firmware build.
 
-**[Download the hardware test prerelease](https://github.com/Seaforged/rnode-studio/releases/tag/v0.1.0-alpha1)** · [Test status](TESTING.md) · [Licenses](THIRD_PARTY.md)
+**[Download the hardware test prerelease](https://github.com/Seaforged/rnode-studio/releases/tag/v0.1.0-alpha2)** · [Test status](TESTING.md) · [Licenses](THIRD_PARTY.md)
 
 ## Choose a download
 
@@ -28,7 +28,7 @@ These clients provide direct LXMF text only. Keep them open. There is no offline
 
 Studio polls the active connected device's screen buffers on supported firmware. It displays a sampled preview. A separate [GPS receiver and enrollment workflow](studio/gps_share.md) plots the local fix and reports from approved senders. You cannot enumerate the live location of every network member. Battery sharing and configured forwarding are opt-in firmware features. They do not establish general autonomous mesh routing.
 
-**64 approved identities is the configured roster limit. Simultaneous operation with 64 active peers is theoretical and unverified.** Earlier checks covered eight local synthetic senders and two physical GPS senders. Same-room reception cannot establish coverage where the receiver cannot hear the original transmission.
+**64 approved identities is the roster limit. Capacity with 64 active radios is theoretical and unverified.** In a local [software test](tests/map_burst.py), Studio accepted signed, encrypted reports from 64 synthetic identities, drew 64 distinct markers in Chrome and expired them. This test uses prepared packets and no radios. Earlier RF testing covered two physical GPS senders in the same room. Relay coverage with an isolated direct path remains unverified.
 
 ## Build and contribute
 

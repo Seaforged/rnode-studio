@@ -148,6 +148,8 @@ class Radio(Interface):
             for kind, result in self.decoder.feed(self.port.poll()):
                 if kind == ERROR:
                     raise messenger.UserError("RNode reported a radio error. Check the board.")
+                if kind == STATE and cmd != STATE and self.changed and result != b"\x01":
+                    raise messenger.UserError("Radio stopped during configuration. Check the board.")
                 if kind == DATA and self.changed and result and len(self.early) < 8:
                     self.early.append(result)
                 if kind == cmd:
@@ -169,9 +171,11 @@ class Radio(Interface):
             self.expect(cmd, arg, arg)
         self.changed = True
         self.expect(STATE, b"\x01", b"\x01")
-        # V4 PA power mapping occurs when the modem starts. An offline
-        # configuration echo alone is not evidence of the applied setting.
-        self.expect(POWER, b"\xff", dict(params)[POWER])
+        # The modem applies PA mapping and bandwidth at startup. Ask for all
+        # five values again. These are firmware reports, not RF measurements.
+        for cmd, arg in params:
+            query = bytes(4) if cmd in (FREQ, BW) else b"\xff"
+            self.expect(cmd, query, arg)
         self.online = True
 
     def final_init(self):
@@ -240,7 +244,12 @@ class Radio(Interface):
             except Exception:
                 pass  # Disconnection may prevent standby. It must be checked on-device.
             finally:
-                self.port.close()
+                try:
+                    self.port.close()
+                except Exception:
+                    # A lost bridge can throw during close. Preserve the
+                    # result of the explicit standby check for the UI.
+                    pass
 
 
 def start_radio(storageDir, displayName, transport, freqHz, bandwidthHz, spreadingFactor, codingRate, txPower):
@@ -263,18 +272,22 @@ def start_radio(storageDir, displayName, transport, freqHz, bandwidthHz, spreadi
         result = messenger.start(str(folder), "", 0, displayName)
         if not json.loads(result)["ok"]:
             return result
-        radio = None
+        radio = port = None
         try:
             rate = spreadingFactor * (4.0 / codingRate) * bandwidthHz / (2 ** spreadingFactor)
             port = Wifi(transport) if isinstance(transport, str) else Ble(transport)
             radio = Radio(port, rate)
             radio.configure(params)
             messenger._active().rns._add_interface(radio)
+            if not radio.online or radio not in RNS.Transport.interfaces:
+                raise messenger.UserError("Radio connection lost during startup. Check the board and restart.")
             _radio = radio
             return messenger.status()
         except Exception as e:
             if radio is not None:
                 radio.detach()
+            elif port is not None:
+                port.close()
             messenger.shutdown()
             if radio is not None and radio.changed and not radio.standby:
                 raise messenger.UserError("Radio off not confirmed. Check the board before restarting the app.") from None

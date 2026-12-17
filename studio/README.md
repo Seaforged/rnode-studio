@@ -64,7 +64,7 @@ The browser does not write locations to storage or request external tiles. Hidde
 
 With focus on a reporting peer, use **Home** or **End** to reach the first or last available source and **↑** or **↓** to move between sources. **Enter** follows the focused source. During a brief gap, Studio removes its coordinates immediately and can resume following on the next snapshot if the previous fix would still be fresh. Use **Fit all** to cancel following.
 
-The roster accepts 64 approved identities. This is a configuration limit. Simultaneous delivery from 64 active peers has not been demonstrated. Eight local simulated senders have been plotted together. Peer names identify sharing hosts or temporary board sessions. They do not prove a unique physical board. Studio does not discover other nodes' locations or read Sideband telemetry. The optional `--request-path` host sender option asks Reticulum for a path to the pinned recipient. Multi-hop delivery requires a separate relay. Use separate USB interfaces for concurrent browser GPS and a Reticulum host.
+The roster accepts 64 approved identities. Chrome displayed 64 synthetic positions from prepared signed reports in an offline software test. Simultaneous delivery from 64 active radios remains theoretical and unverified. Peer names identify sharing hosts or temporary board sessions. They do not prove a unique physical board. Studio does not discover other nodes' locations or read Sideband telemetry. The optional `--request-path` host sender option asks Reticulum for a path to the pinned recipient. Multi-hop delivery requires a separate relay. Use separate USB interfaces for concurrent browser GPS and a Reticulum host.
 
 ### Automatic GPS reports on battery power · pilot
 

@@ -7,7 +7,7 @@ from zipfile import ZipFile, ZipInfo
 
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "RNode-Studio-0.1.0-alpha1"
+NAME = "RNode-Studio-0.1.0-alpha2"
 REVISION = "059bd8d02de2c58cfd29c986080f5e83af8492d7"
 BASE_DIGEST = "00f174ee6af949de72237cbbb5ff4c16393f04c4d4957214ffcfb647bf9831ab"
 DOCS = ("README.md", "gps_share.md")
