@@ -39,14 +39,14 @@ public final class BlePort extends BluetoothGattCallback {
             try {
                 if (Build.VERSION.SDK_INT >= 31 && context.checkSelfPermission(
                         Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
-                    throw new IOException("Allow Nearby devices and select a paired RNode.");
+                    throw new IOException(Ux.NEARBY);
                 }
                 BluetoothManager manager = context.getSystemService(BluetoothManager.class);
                 BluetoothAdapter adapter = manager == null ? null : manager.getAdapter();
                 if (adapter == null) throw new IOException("Bluetooth is unavailable on this device.");
                 if (!adapter.isEnabled()) throw new IOException("Turn on Bluetooth and try again.");
                 if (device.getBondState() != BluetoothDevice.BOND_BONDED) {
-                    throw new IOException("Allow Nearby devices and select a paired RNode.");
+                    throw new IOException("This RNode is not paired. Pair it in Android settings, then choose it again.");
                 }
                 port.gatt = device.connectGatt(context, false, port, BluetoothDevice.TRANSPORT_LE);
                 if (port.gatt == null) throw new IOException("Android could not start Bluetooth LE.");

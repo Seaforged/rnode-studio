@@ -14,6 +14,7 @@ import threading
 import time
 import tkinter as tk
 from tkinter import messagebox
+import unicodedata
 
 HERE = Path(__file__).resolve().parent
 ENGINE = HERE if (HERE / "messenger.py").is_file() else HERE.parent / "messenger"
@@ -127,6 +128,52 @@ def entry(parent, width, mono=False):
                     highlightthickness=1, highlightbackground=EDGE, highlightcolor=ACCENT)
 
 
+def address(text):
+    """The LXMF address in typed or pasted text, in lower case, or None. Same rule as the Android client: drop
+    whitespace, including no-break and zero-width spaces, accept one <...> pair as RNS prints it, and reject
+    everything else instead of repairing it."""
+    if not isinstance(text, str) or len(text) > 256:
+        return None
+    value = "".join(c for c in text if c not in "\t\n\x0b\x0c\r\u200b\ufeff"
+                    and unicodedata.category(c) not in ("Zs", "Zl", "Zp"))
+    if value.startswith("<") and value.endswith(">"):
+        value = value[1:-1]
+    return value.lower() if re.fullmatch("[0-9a-fA-F]{32}", value) else None
+
+
+def count(data, key):
+    """An optional non-negative integer field of an engine snapshot. Absent or malformed counts as 0."""
+    value = data.get(key, 0)
+    return value if type(value) is int and value >= 0 else 0
+
+
+def verification_notice(pending, expired):
+    """Banner text for messages the engine holds or discarded unverified. Never names a sender."""
+    parts = []
+    if pending:
+        parts.append(f"{pending} incoming message{'s' if pending != 1 else ''} waiting for sender verification, "
+                     "kept in memory only. Ask the person messaging you to choose Announce.")
+    if expired:
+        parts.append(f"{expired} unverified message{'s' if expired != 1 else ''} discarded this session without "
+                     "reaching your inbox. The sender is unknown and may have seen an LXMF acknowledgement; "
+                     "ask contacts to announce and send again.")
+    return "\n".join(parts)
+
+
+def first_contact(peer, messages, announced):
+    # Anyone who has written to us must already hold our announced identity. Before that, guide the user.
+    if not peer or any(not m["outgoing"] and m["peer"] == peer for m in messages):
+        return ""
+    if not announced:
+        return "First contact — choose Announce before sending. Ask them to announce too."
+    return "First contact — ask them to announce and confirm they can see your message."
+
+
+def visible(rows):
+    """Incoming rows only once the engine marks them received, so held or unverified data never shows."""
+    return [m for m in rows if m["outgoing"] or m["state"] == "received"]
+
+
 def private_profile():
     data = Path(os.environ.get("XDG_DATA_HOME", ""))
     if not data.is_absolute():
@@ -148,6 +195,7 @@ class Desktop:
         self.unread = set()
         self.last_view = None
         self.next_status = 0
+        self.announced = False
         root.title("RNode Messenger")
         root.configure(bg=BG)
         root.minsize(760, 540)
@@ -219,6 +267,10 @@ class Desktop:
         button(top, "Copy", self.copy_id, light=True).pack(side="left", padx=7)
         self.share = button(top, "Announce", self.announce, light=True)
         self.share.pack(side="right")
+        self.toolbar = top
+        # Shown only while the engine reports held or discarded unverified messages.
+        self.verify = tk.Label(self.inbox, text="", font=(UI, 10), bg=PALE, fg=INK, anchor="w",
+                               justify="left", wraplength=700, padx=10, pady=6)
         left = tk.Frame(self.inbox, bg=WHITE, width=196, padx=12, pady=12)
         left.pack(side="left", fill="y", padx=(0, 12))
         label(left, "Conversations", 11, bold=True).pack(fill="x")
@@ -237,6 +289,8 @@ class Desktop:
         self.recipient.pack(fill="x", pady=(4, 8))
         self.to_address = tk.StringVar(master=pane)
         self.recipient.configure(textvariable=self.to_address)
+        self.guide = label(pane, "", 9, MUTED, wraplength=520)
+        self.guide.pack(fill="x", pady=(0, 6))
         label(pane, "Ctrl + Enter sends. Enter adds a line.", 9, MUTED).pack(side="bottom", fill="x", pady=(5, 0))
         compose = tk.Frame(pane, bg=WHITE)
         compose.pack(side="bottom", fill="x", pady=(9, 0))
@@ -268,6 +322,16 @@ class Desktop:
 
     def note(self, text="", error=False):
         self.hint.configure(text=text, fg=ERROR if error else ACCENT)
+
+    def show_verification(self, text):
+        # A separate banner, so status polling never replaces an error or a note in the hint line.
+        if text == self.verify["text"]:
+            return
+        self.verify.configure(text=text)
+        if text:
+            self.verify.pack(fill="x", pady=(0, 8), after=self.toolbar)
+        else:
+            self.verify.pack_forget()
 
     def start(self):
         if self.backend:
@@ -314,13 +378,17 @@ class Desktop:
     def send(self, event=None):
         if self.pending or not self.backend:
             return "break"
-        peer = self.recipient.get().strip().lower()
+        peer = address(self.recipient.get())
         text = self.body.get("1.0", "end-1c")
-        if not re.fullmatch("[0-9a-f]{32}", peer):
+        if not peer:
             self.note("Enter a 32-digit hexadecimal LXMF address.", True)
+            self.recipient.focus_set()
         elif not text.strip() or len(text.encode()) > 2048:
             self.note("Enter a message up to 2,048 UTF-8 bytes.", True)
+            self.body.focus_set()
         else:
+            if self.recipient.get() != peer:
+                self.to_address.set(peer)  # show exactly the address that is used
             self.body.configure(state="disabled")
             self.recipient.configure(state="disabled")
             self.recent.configure(state="disabled")
@@ -329,8 +397,10 @@ class Desktop:
 
     def snapshot(self, data):
         self.status.configure(text="Connected" if data["connected"] else "Waiting for link")
+        self.show_verification(verification_notice(count(data, "pending_verification"),
+                                                   count(data, "expired_unverified")))
         existing = {m["id"] for m in self.messages}
-        self.messages = data["messages"]
+        self.messages = visible(data["messages"])
         for m in self.messages:
             if not m["outgoing"] and m["id"] not in existing and m["peer"] != self.selected:
                 self.unread.add(m["peer"])
@@ -341,7 +411,7 @@ class Desktop:
         if not keys or self.pending == "send":
             return
         peer = self.contacts[keys[0]]
-        if peer != self.recipient.get().strip().lower() and self.body.get("1.0", "end-1c").strip():
+        if peer != address(self.recipient.get()) and self.body.get("1.0", "end-1c").strip():
             self.note("Clear or send the current draft before switching conversations.", True)
             self.view()
             return
@@ -349,7 +419,8 @@ class Desktop:
         self.body.focus_set()
 
     def view(self):
-        peer = self.to_address.get().strip().lower()
+        peer = address(self.to_address.get()) or ""
+        self.guide.configure(text=first_contact(peer, self.messages, self.announced))
         if peer not in self.contacts:
             self.recent.selection_clear(0, "end")
         self.unread.discard(peer)
@@ -396,6 +467,7 @@ class Desktop:
     def receive(self, op, data):
         if op == "exit":
             self.status.configure(text="Stopped")
+            self.show_verification("")  # held messages ended with the engine process
             self.share.configure(state="disabled")
             self.send_button.configure(state="disabled")
             self.note(data["error"], True)
@@ -429,6 +501,8 @@ class Desktop:
                 self.body.focus_set()
             self.note("Check the conversation for LXMF status." if op == "send"
                       else "Announcement requested.")
+            if op == "announce" and data["ok"]:
+                self.announced = True
         if op == "status":
             self.polling = False
         if data["ok"]:

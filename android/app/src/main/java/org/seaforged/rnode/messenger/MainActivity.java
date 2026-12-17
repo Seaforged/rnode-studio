@@ -19,6 +19,7 @@ import android.os.Looper;
 import android.text.Editable;
 import android.text.InputFilter;
 import android.text.InputType;
+import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.text.format.DateFormat;
 import android.view.Gravity;
@@ -49,7 +50,7 @@ public final class MainActivity extends Activity implements MessengerHost.Listen
     };
     private MessengerHost app;
     private LinearLayout root;
-    private TextView error, connection;
+    private TextView error, connection, verify;
     private Button action, announce;
     private Button select, exit;
     private CheckBox permit;
@@ -131,7 +132,7 @@ public final class MainActivity extends Activity implements MessengerHost.Listen
             fields.clear();
             permit = null;
             exit = select = null;
-            error = connection = null;
+            error = connection = verify = null;
             recipient = body = null;
             announce = null;
             if (screen == 0) setup();
@@ -139,17 +140,32 @@ public final class MainActivity extends Activity implements MessengerHost.Listen
             else compose();
         }
         String issue = app.statusError != null ? app.statusError : app.error;
+        if (screen == 0 && app.setupIssue != null) issue = issue == null ? app.setupIssue : app.setupIssue + "\n\n" + issue;
         if (issue == null && app.mode != MessengerHost.TCP && app.state != null
                 && !app.state.optBoolean("connected")) {
             issue = "Radio disconnected. Check standby on the board. Stop and reopen to retry.";
         }
         error.setVisibility(issue == null ? View.GONE : View.VISIBLE);
-        error.setText(issue);
+        String issueText = issue == null ? "" : issue;
+        if (!TextUtils.equals(error.getText(), issueText)) error.setText(issueText);
         boolean ready = app.statusError == null && app.state != null && app.state.optBoolean("connected");
         if (connection != null) {
-            connection.setText(ready ? "●  Online" : app.statusError != null ? "○  Unknown"
-                    : app.mode == MessengerHost.TCP ? "○  Connecting" : "○  Offline");
+            String link = ready ? "Online" : app.statusError != null ? "Unknown"
+                    : app.mode == MessengerHost.TCP ? "Connecting" : "Offline";
+            String label = (ready ? "●  " : "○  ") + link;
+            if (!TextUtils.equals(connection.getText(), label)) {
+                connection.setText(label);
+                connection.setContentDescription("Connection: " + link);
+            }
             connection.setTextColor(ready ? MINT : ALERT);
+        }
+        if (verify != null) {
+            long expired = app.state.optLong("expired_unverified");
+            String note = Ux.verification(app.state.optLong("pending_verification"), expired);
+            verify.setVisibility(note == null ? View.GONE : View.VISIBLE);
+            String notice = note == null ? "" : note;
+            if (!TextUtils.equals(verify.getText(), notice)) verify.setText(notice);
+            verify.setTextColor(expired > 0 ? ALERT : MUTED);
         }
         boolean canAct = !app.busy && !app.stopping;
         enable(action, canAct && (screen != 2 || ready));
@@ -190,6 +206,7 @@ public final class MainActivity extends Activity implements MessengerHost.Listen
             public void onTextChanged(CharSequence s,int i,int b,int n) {}
             public void afterTextChanged(Editable s) {
                 if (permit != null) permit.setChecked(false);
+                corrected(key);
             }
         });
         fields.put(key, e);
@@ -210,10 +227,31 @@ public final class MainActivity extends Activity implements MessengerHost.Listen
         return s.matches("[0-9]{1,9}") ? Integer.parseInt(s) : -1;
     }
 
+    /** Keep a setup or Bluetooth problem on screen, across rotation, until the user changes what it names. */
     private void invalid(String key, String message) {
+        app.setupIssue = message;
+        app.setupKey = key;
+        changed("problem");
         EditText field = fields.get(key);
-        field.setError(message);
-        field.requestFocus();
+        if (field != null) {
+            field.setError(message);
+            field.requestFocus();
+        } else {
+            hideKeyboard();
+            reveal(error);
+        }
+    }
+
+    private void corrected(String key) {
+        if (key == null || !key.equals(app.setupKey)) return;
+        EditText field = fields.get(key);
+        if (field != null) field.setError(null);
+        app.setupIssue = app.setupKey = null;
+        changed("problem");
+    }
+
+    private void reveal(View view) {
+        view.post(() -> view.requestRectangleOnScreen(new android.graphics.Rect(0, 0, view.getWidth(), view.getHeight())));
     }
 
     private void setup() {
@@ -259,6 +297,7 @@ public final class MainActivity extends Activity implements MessengerHost.Listen
         permit.setTextColor(INK);
         permit.setMinHeight(dp(56));
         permit.setSaveEnabled(false);
+        permit.setOnCheckedChangeListener((box, on) -> { if (on) corrected("permit"); });
         add(rf,permit,14);
         add(rf,text("Use an idle Heltec V4 running 1.86. Tap Stop before disconnecting. Verify standby on the board if the connection drops.",14,MUTED,false),10);
         inputs.add(permit);
@@ -267,35 +306,38 @@ public final class MainActivity extends Activity implements MessengerHost.Listen
             if (app.busy || app.stopping) return;
             String name = value("name");
             if (name.isEmpty() || name.getBytes(StandardCharsets.UTF_8).length > 48) {
-                invalid("name","Enter a display name of up to 48 bytes"); return;
+                invalid("name","Enter a display name of up to 48 bytes."); return;
             }
             for (String key : fields.keySet()) app.input.put(key,value(key));
             String h = value("host");
             if (app.mode == MessengerHost.TCP) {
-                if (h.isEmpty()) { invalid("host","Enter the server address"); return; }
+                if (h.isEmpty()) { invalid("host","Enter the server address."); return; }
                 int p=number("port");
-                if (p<1 || p>65535) { invalid("port","Enter a port from 1 to 65535"); return; }
+                if (p<1 || p>65535) { invalid("port","Enter a port from 1 to 65535."); return; }
                 saved.edit().putString("name",name).putString("host",h).putString("port",value("port")).apply();
+                app.setupIssue = app.setupKey = null;
                 hideKeyboard();
                 app.start(h,p,name);
                 return;
             }
             if (app.mode == MessengerHost.BLE && app.paired == null) {
-                toast("Choose a paired RNode first"); return;
+                invalid("ble","Choose a paired RNode first."); return;
             }
-            if (app.mode == MessengerHost.WIFI && value("radio").isEmpty()) {
-                invalid("radio","Enter the RNode's local IPv4 address"); return;
+            if (app.mode == MessengerHost.WIFI && !Ux.privateIpv4(value("radio"))) {
+                // Checked here so an address error never reads like a radio failure.
+                invalid("radio","Enter the RNode's private IPv4 address. It starts with 10, 172.16 to 172.31, or 192.168."); return;
             }
             int hz=number("freq"), bw=number("bw"), sf=number("sf"), cr=number("cr"), tx=number("tx");
             if (!((hz>=863000000 && hz<=870000000) || (hz>=902000000 && hz<=928000000))) {
-                invalid("freq","Use 863000000–870000000 or 902000000–928000000 Hz"); return;
+                invalid("freq","Frequency must be 863000000–870000000 or 902000000–928000000 Hz."); return;
             }
-            if (bw!=125000 && bw!=250000 && bw!=500000) { invalid("bw","Use 125000, 250000 or 500000"); return; }
-            if (sf<7 || sf>12) { invalid("sf","Use 7–12"); return; }
-            if (cr<5 || cr>8) { invalid("cr","Use 5–8"); return; }
-            if (tx<13 || tx>14) { invalid("tx","Use 13 or 14 dBm"); return; }
-            if (!permit.isChecked()) { toast("Confirm antenna and permission before starting"); return; }
+            if (bw!=125000 && bw!=250000 && bw!=500000) { invalid("bw","Bandwidth must be 125000, 250000 or 500000 Hz."); return; }
+            if (sf<7 || sf>12) { invalid("sf","Spreading factor must be 7–12."); return; }
+            if (cr<5 || cr>8) { invalid("cr","Coding rate denominator must be 5–8."); return; }
+            if (tx<13 || tx>14) { invalid("tx","Transmit power must be 13 or 14 dBm."); return; }
+            if (!permit.isChecked()) { invalid("permit","Check the antenna and authorization box before starting."); return; }
             saved.edit().putString("name",name).apply();
+            app.setupIssue = app.setupKey = null;
             hideKeyboard();
             app.startRadio(name,app.mode == MessengerHost.BLE ? app.paired : value("radio"),hz,bw,sf,cr,tx);
         });
@@ -303,7 +345,10 @@ public final class MainActivity extends Activity implements MessengerHost.Listen
         exit = button("Close Messenger",false,v->app.stop());
         add(form, exit, 10);
         choices.setOnCheckedChangeListener((group, checkedId) -> {
-            app.mode = group.indexOfChild(group.findViewById(checkedId));
+            int next = group.indexOfChild(group.findViewById(checkedId));
+            // Rebuilding the form re-checks the same mode. Only a real change retires the problem.
+            if (next != app.mode) corrected(app.setupKey);
+            app.mode = next;
             permit.setChecked(false);
             tcp.setVisibility(app.mode == MessengerHost.TCP ? View.VISIBLE : View.GONE);
             wifi.setVisibility(app.mode == MessengerHost.WIFI ? View.VISIBLE : View.GONE);
@@ -314,6 +359,12 @@ public final class MainActivity extends Activity implements MessengerHost.Listen
         choices.check(choices.getChildAt(app.mode).getId());
         add(form,text("Your identity and message history are stored on this device. Clearing app storage or uninstalling the app removes them. Keep the app open to receive messages.",14,MUTED,false),16);
         add(form,button("Open-source notices",false,v->notices()),16);
+        if (app.setupIssue != null) {
+            // After rotation the form starts at the top. Mark the field again and bring the message into view.
+            EditText field = fields.get(app.setupKey);
+            if (field != null) field.setError(app.setupIssue);
+            reveal(error);
+        }
     }
 
     private void picker() {
@@ -326,7 +377,7 @@ public final class MainActivity extends Activity implements MessengerHost.Listen
         try {
             BluetoothManager manager = getSystemService(BluetoothManager.class);
             BluetoothAdapter adapter = manager == null ? null : manager.getAdapter();
-            if (adapter == null || !adapter.isEnabled()) { toast("Turn on Bluetooth first"); return; }
+            if (adapter == null || !adapter.isEnabled()) { invalid("ble","Turn on Bluetooth, then choose the RNode again."); return; }
             ArrayList<BluetoothDevice> devices = new ArrayList<>();
             ArrayList<String> names = new ArrayList<>();
             for (BluetoothDevice device : adapter.getBondedDevices()) {
@@ -337,7 +388,7 @@ public final class MainActivity extends Activity implements MessengerHost.Listen
                 names.add(name + "  ·  " + addr.substring(addr.length()-5));
             }
             if (devices.isEmpty()) {
-                toast("No paired RNode found. Pair in Android settings and retry.");
+                invalid("ble","No paired RNode found. Pair it in Android settings, then choose it again.");
                 return;
             }
             new AlertDialog.Builder(this).setTitle("Paired RNodes")
@@ -346,17 +397,19 @@ public final class MainActivity extends Activity implements MessengerHost.Listen
                         app.pairedLabel = names.get(which);
                         select.setText(app.pairedLabel);
                         permit.setChecked(false);
+                        corrected("ble");
                     }).setNegativeButton("Cancel",null).show();
         } catch (SecurityException e) {
-            toast("Allow Nearby devices in app settings.");
+            invalid("ble",Ux.NEARBY);
         }
     }
 
     @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] results) {
         super.onRequestPermissionsResult(request,permissions,results);
-        if (request != 42 || isFinishing() || select == null) return;
-        if (results.length>0 && results[0]==PackageManager.PERMISSION_GRANTED) picker();
-        else toast("Nearby devices permission is required to use Bluetooth.");
+        // Empty results mean the request was interrupted, which Android documents as a cancellation, not a refusal.
+        if (request != 42 || isFinishing() || select == null || results.length == 0) return;
+        if (results[0]==PackageManager.PERMISSION_GRANTED) picker();
+        else invalid("ble",Ux.NEARBY);
     }
 
     private void inbox() {
@@ -391,6 +444,10 @@ public final class MainActivity extends Activity implements MessengerHost.Listen
         actions.addView(button("Stop",false,v->confirmStop()),weighted());
         add(head,actions,8);
         addError(head);
+        // Below Stop and the error, so engine counts never push either out of the capped header.
+        verify = text("",14,MUTED,false);
+        verify.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        add(head,verify,8);
         // Leave the messages and Stop control reachable in landscape and at large font sizes.
         ScrollView header = new ScrollView(this) {
             @Override protected void onMeasure(int w, int h) {
@@ -476,6 +533,7 @@ public final class MainActivity extends Activity implements MessengerHost.Listen
         recipient.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         recipient.setTypeface(Typeface.MONOSPACE);
         recipient.setText(app.recipient);
+        add(form,text("New contact? Both of you should tap Announce first. Until their app has your announce, it may hide or discard your message.",14,MUTED,false),6);
         body=field(form,"Message","Write to your contact",2049);
         body.setSingleLine(false);
         body.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES|

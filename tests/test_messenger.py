@@ -91,6 +91,26 @@ class RadioTest(unittest.TestCase):
         for n in (0, 12, 15):
             self.assertRaises(m.UserError, r.radio_params, 915000000, 125000, 7, 5, n)
 
+    def test_status_error_after_configuration_detaches_radio(self):
+        session = Object(rns=Object(_add_interface=lambda radio: None))
+        for confirmed in (True, False):
+            with tempfile.TemporaryDirectory() as folder, \
+                    patch.object(m, "start", return_value='{"ok":true}'), \
+                    patch.object(m, "_active", return_value=session), \
+                    patch.object(m, "status", return_value='{"ok":false}'), \
+                    patch.object(m, "shutdown") as stop, patch.object(r, "Wifi"), \
+                    patch.object(r, "Radio") as factory, patch.object(r, "_radio", None):
+                radio = factory.return_value
+                radio.online = radio.changed = True
+                radio.standby = confirmed
+                with patch.object(r.RNS.Transport, "interfaces", [radio]):
+                    result = json.loads(r.start_radio(folder, "Test", "10.0.0.1", 915000000, 125000, 7, 5, 13))
+                self.assertFalse(result["ok"])
+                self.assertIn("storage" if confirmed else "Radio off not confirmed", result["error"])
+                radio.detach.assert_called_once()
+                stop.assert_called_once()
+                self.assertIsNone(r._radio)
+
     def test_readback_and_failed_standby(self):
         sent = []
         reads = iter([b"\xc0\x08F\xc0", b"\xc0G?\xc0", b"\xc0P\x01V\xc0", b"\xc0\x06\x00\xc0"])

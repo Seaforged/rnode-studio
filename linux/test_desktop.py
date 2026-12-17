@@ -58,8 +58,10 @@ def exchange():
                 ui.body.insert("1.0", "Local test")
                 ui.send_button.invoke()
                 assert "32-digit" in ui.hint["text"] and not ui.pending
-                ui.recipient.insert(0, ui.address)
+                # RNS output pasted with a line break. The field then shows the one address that is sent.
+                ui.recipient.insert(0, f" <{ui.address.upper()[:16]}\n{ui.address.upper()[16:]}>")
                 ui.send_button.invoke()
+                assert ui.recipient.get() == ui.address
                 until(root, lambda: not ui.pending)
                 assert "another person" in ui.hint["text"]
                 assert ui.body.get("1.0", "end-1c") == "Local test"
@@ -74,6 +76,10 @@ def exchange():
                            state="received", timestamp=1767225600)
                 ui.snapshot(dict(connected=True, messages=[msg]))
                 assert remote in ui.unread and ui.recent.size() == 1
+                ui.snapshot(dict(connected=True, messages=[msg], pending_verification=1))
+                assert ui.verify.winfo_manager() == "pack" and "Announce" in ui.verify["text"]
+                ui.snapshot(dict(connected=True, messages=[msg]))
+                assert not ui.verify.winfo_manager() and not ui.verify["text"]
                 ui.recent.selection_set(0)
                 ui.select(None)
                 assert ui.recipient.get() == remote and not ui.unread
@@ -100,7 +106,8 @@ def exchange():
         finally:
             ui.close()
         assert not ui.backend or not ui.backend.proc.is_alive()
-        print("PASS real TCP loopback, private profile, UI validation, draft retention, synthetic views, exit")
+        print("PASS real TCP loopback, private profile, UI validation, pasted address, draft retention, "
+              "synthetic views and verification banner, exit")
 
 
 def two_desktops():
@@ -145,6 +152,8 @@ def two_desktops():
             for sender, recipient in (windows, windows[::-1]):
                 sender.recipient.delete(0, "end")
                 sender.recipient.insert(0, recipient.address)
+                # Only the first sender has heard nothing from its recipient yet.
+                assert sender.guide["text"].startswith("First contact") == (sender is windows[0]), sender.guide["text"]
                 sender.body.insert("1.0", "Loopback \u2603")
                 timeout = time.monotonic() + 80
                 while True:
@@ -161,7 +170,8 @@ def two_desktops():
                             and any(r["outgoing"] and r["state"] == "delivered" for r in sender.messages)
                             and "LXMF acknowledged · inbox unconfirmed" in sender.transcript.get("1.0", "end"))
                 until(root, received, seconds=35)
-            print("PASS two Tk clients, real announcements, bidirectional inbox and separate LXMF acknowledgements")
+            print("PASS two Tk clients, real announcements, first-contact guide, bidirectional inbox and separate "
+                  "LXMF acknowledgements")
         finally:
             for ui in windows:
                 ui.close()

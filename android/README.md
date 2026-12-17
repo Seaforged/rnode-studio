@@ -1,14 +1,14 @@
 # RNode Messenger for Android
 
-This foreground client uses the [shared Python engine](../messenger/messenger.py) for direct LXMF messages over Reticulum. It supports one profile and one connection at a time. It does not run a background receiver, enable Reticulum transport forwarding or share GPS positions.
+This foreground client uses the [shared Python engine](../messenger/messenger.py) to send direct LXMF text and receive verified direct and opportunistic text over Reticulum. It supports one profile and one connection at a time. It does not run a background receiver, enable Reticulum transport forwarding or share GPS positions.
 
 ## Connect
 
 1. Enter a display name of up to 48 UTF-8 bytes. Choose one connection below.
 2. For either direct radio option, use one idle Heltec V4 on 1.86. Leave the LoRa antenna connected and disconnect Studio, Sideband and other clients. Enter a frequency you are authorized to use. Check bandwidth, spreading factor, coding rate and transmit power against the remote peer. Check the authorization box and tap **Start radio**. The radio may transmit automatic Reticulum traffic once started.
-3. Exchange **Copy ID** values through a trusted channel. Each address is a 32-character hexadecimal LXMF delivery destination. **Announce** shares your address and display name with reachable peers. Have both people announce, then tap **New message**. If a path is requested, ask the other person to announce and try again. Tap a message to reply.
+3. Exchange **Copy ID** values through a trusted channel. Each address is a 32-character hexadecimal LXMF delivery destination. **Announce** shares your address and display name with reachable peers. Have both people announce, then tap **New message**. Until the other app has your announce, it may hide or discard your message. If a path is requested, ask the other person to announce and try again. Tap a message to reply. The inbox counts incoming messages hidden until their sender announces and is verified, and unverified messages discarded this session. It never shows their address or text.
 4. Keep Messenger open to receive. **Online** describes the interface. A queued message is still awaiting confirmation. **LXMF acknowledged · inbox unconfirmed** means the peer acknowledged the protocol transfer. The message may still be absent from their inbox. Ask for a reply if you need confirmation that they saw it.
-5. Use **Stop** before leaving or changing modes. This exits the app so Reticulum can start a fresh session next time. Direct radio shutdown requests standby. Check the board after a lost link, interrupted startup, forced exit or standby warning. Closing the app from Android's task list can interrupt shutdown.
+5. Use **Stop** before leaving or changing modes. This exits the app so Reticulum can start a fresh session next time. Direct radio shutdown requests standby. Check the board after a lost link, interrupted startup, forced exit or standby warning. Closing the app from Android's task list can interrupt shutdown. A setup or Bluetooth problem stays on screen until you change the field or choice it names. A start that fails before the radio is reached says **No radio settings were sent**.
 
 | Connection | Setup |
 | --- | --- |
@@ -22,7 +22,7 @@ Direct radio settings accept 863–870 or 902–928 MHz, 125/250/500 kHz bandwid
 
 The app stores one identity, network state and up to 200 recent messages in its private profile. The display name and Reticulum server settings are remembered. History is readable to anyone with access to app data. Uninstalling or clearing storage removes the local identity. Keep this in mind when switching from a test APK to one signed with another key. Android backup and device transfer are disabled in the application configuration. Drafts are held in memory only.
 
-A message can be up to 2,048 UTF-8 bytes. Only direct LXMF text with a validated signature is accepted. Verify contacts independently. You can paste a plain address or the `<hex>` form shown by Reticulum, including spaces and line breaks. There is no propagation-node inbox, attachment support or guaranteed delivery while the app is suspended. The identity is reused across connection modes, so announcing on different networks can link your activity.
+A message can be up to 2,048 UTF-8 bytes. Messenger sends direct LXMF text. It accepts signed direct and opportunistic text. Unknown senders must announce before their messages can be verified. Pending envelopes expire after 15 minutes or on exit. The queue holds up to eight per source and 32 overall. Verify contacts independently. You can paste a plain address or the `<hex>` form shown by Reticulum, including spaces and line breaks. There is no propagation-node inbox, attachment support or guaranteed delivery while the app is suspended. The identity is reused across connection modes, so announcing on different networks can link your activity.
 
 If the inbox loses a radio connection, use **Stop**, check standby on the board and reopen Messenger to reconnect. A stop warning can also indicate unsaved history. Check free storage before starting another session.
 

@@ -281,8 +281,13 @@ def start_radio(storageDir, displayName, transport, freqHz, bandwidthHz, spreadi
             messenger._active().rns._add_interface(radio)
             if not radio.online or radio not in RNS.Transport.interfaces:
                 raise messenger.UserError("Radio connection lost during startup. Check the board and restart.")
+            # A failed status can be a JSON error, without a Python exception.
+            # Do not leave an enabled radio behind a failed setup screen.
+            status = messenger.status()
+            if json.loads(status).get("ok") is not True:
+                raise messenger.UserError("Could not read Messenger status. Check storage and restart.")
             _radio = radio
-            return messenger.status()
+            return status
         except Exception as e:
             if radio is not None:
                 radio.detach()

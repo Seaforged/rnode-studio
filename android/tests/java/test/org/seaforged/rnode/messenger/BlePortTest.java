@@ -59,18 +59,19 @@ public final class BlePortTest {
         check.that(!port.isOpen() && peer.last.closed, "receive overflow closes the port", port.isOpen());
         peer.thread.shutdownNow();
 
-        // Not bonded, or Nearby devices refused: no connection attempt.
+        // Not bonded, or Nearby devices refused: no connection attempt, and each cause named on its own.
         peer = new BluetoothGatt.Peer().uart();
         BluetoothDevice unbonded = new BluetoothDevice(peer);
         unbonded.bond = BluetoothDevice.BOND_NONE;
         String message = connectError(new Context(), unbonded);
-        check.that("Allow Nearby devices and select a paired RNode.".equals(message) && unbonded.connectCalls == 0,
-                "unpaired RNode is refused before connecting", message);
+        check.that("This RNode is not paired. Pair it in Android settings, then choose it again.".equals(message)
+                        && unbonded.connectCalls == 0, "unpaired RNode is refused before connecting", message);
         Context refused = new Context();
         refused.nearbyGranted = false;
         BluetoothDevice device = new BluetoothDevice(peer);
         message = connectError(refused, device);
-        check.that("Allow Nearby devices and select a paired RNode.".equals(message) && device.connectCalls == 0,
+        check.that("Nearby devices permission is off. Choose the RNode again to allow it, or allow it in Android app settings."
+                        .equals(message) && device.connectCalls == 0,
                 "missing Nearby devices grant is refused before connecting", message);
 
         // No Nordic UART on the device: a clear refusal.

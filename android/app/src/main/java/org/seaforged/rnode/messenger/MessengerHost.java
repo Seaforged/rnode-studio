@@ -26,6 +26,8 @@ public final class MessengerHost extends Application {
     boolean busy, stopping, polling, composing;
     String draft = "", recipient = "";
     String error, statusError, stopWarning;
+    // A setup or Bluetooth problem and the field or control it names. Kept here to survive rotation.
+    String setupIssue, setupKey;
     static final int TCP=0, WIFI=1, BLE=2;
     int mode;
     BluetoothDevice paired;
@@ -69,7 +71,7 @@ public final class MessengerHost extends Application {
         }
         worker.execute(() -> {
             JSONObject response = null;
-            boolean radio = "start_radio".equals(action);
+            boolean radio = "start_radio".equals(action), reached = false;
             try {
                 if (api == null) {
                     // Reticulum registers Python signal handlers. The thread starting Python
@@ -85,6 +87,7 @@ public final class MessengerHost extends Application {
                         args[2] = port;
                     }
                 }
+                reached = radio;  // From here Python may send radio commands.
                 response = new JSONObject(module.callAttr(action, args).toString());
             } catch (IOException e) {
                 // Only predefined BlePort errors reach this branch.
@@ -92,6 +95,15 @@ public final class MessengerHost extends Application {
             } catch (Exception | LinkageError e) {
                 // Keep private contents and connection settings out of logcat.
                 response = null;
+                if (reached) {
+                    // Python may already have configured a radio before
+                    // conversion of its return value failed on this side.
+                    try {
+                        Python.getInstance().getModule("radio_runtime").callAttr("shutdown");
+                    } catch (Exception | LinkageError ignored) {
+                        // Keep the unconfirmed standby warning.
+                    }
+                }
             } finally {
                 if (port != null && ("shutdown".equals(action)
                         || (radio && (response == null || !response.optBoolean("ok"))))) {
@@ -100,11 +112,12 @@ public final class MessengerHost extends Application {
                 }
             }
             final JSONObject value = response;
-            main.post(() -> accept(action, value));
+            final boolean sent = reached;
+            main.post(() -> accept(action, value, sent));
         });
     }
 
-    private void accept(String action, JSONObject value) {
+    private void accept(String action, JSONObject value, boolean reachedRadio) {
         if (action.equals("status")) polling = false;
         else busy = false;
         String problem = value == null
@@ -118,9 +131,7 @@ public final class MessengerHost extends Application {
             stopWarning = Ux.stopWarning(mode != TCP, value != null && value.optBoolean("standby_confirmed"), problem);
             state = null;
         } else if (problem != null) {
-            if (action.equals("start_radio")) {
-                error += " Check standby on the board before retrying.";
-            }
+            if (action.equals("start_radio")) error = Ux.startFailure(problem, reachedRadio);
         } else {
             if (value.has("address") && value.has("messages")) {
                 state = value;

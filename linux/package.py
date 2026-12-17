@@ -14,7 +14,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parent
 APP = "rnode-messenger"
-VERSION = "0.1.0~alpha2"
+VERSION = "0.1.0~alpha3"
 RELEASE = "1"
 SUMMARY = "Direct LXMF messaging over Reticulum"
 PREFIX = "usr/share/" + APP
