@@ -2,11 +2,13 @@
 
 Configure and inspect RNodes, display opted-in GPS reports, and exchange direct text messages over Reticulum. This independent project includes the browser-based **Studio** configurator, the **Messenger** clients and a **Heltec V4 PA R2** firmware build.
 
-**[Android alpha 4](https://github.com/Seaforged/rnode-studio/releases/tag/v0.1.0-alpha4)** · [Linux, Studio and firmware downloads](https://github.com/Seaforged/rnode-studio/releases/tag/v0.1.0-alpha3) · [Test status](TESTING.md) · [Licenses](THIRD_PARTY.md)
+**[Studio alpha 5](https://github.com/Seaforged/rnode-studio/releases/tag/v0.1.0-alpha5)** · [Android alpha 4](https://github.com/Seaforged/rnode-studio/releases/tag/v0.1.0-alpha4) · [Linux and firmware downloads](https://github.com/Seaforged/rnode-studio/releases/tag/v0.1.0-alpha3) · [Test status](TESTING.md) · [Licenses](THIRD_PARTY.md)
 
 ## Choose a download
 
-Alpha 4 updates Android Messenger only. Use the [alpha 3 release](https://github.com/Seaforged/rnode-studio/releases/tag/v0.1.0-alpha3) for Linux Messenger, the Studio alpha 2 ZIP and the 3c2ec00 firmware review ZIP. The messaging fixes require no firmware update.
+Alpha 5 updates Studio only. Under **Advanced → GPS → Network map**, choose two enrolled peers or a peer and a revealed USB position. Studio estimates their horizontal separation while both fixes are under five seconds old. This feature requires no firmware update on already supported senders. GPS distance cannot predict radio coverage.
+
+Use [alpha 4](https://github.com/Seaforged/rnode-studio/releases/tag/v0.1.0-alpha4) for Android Messenger and [alpha 3](https://github.com/Seaforged/rnode-studio/releases/tag/v0.1.0-alpha3) for Linux Messenger and the 3c2ec00 firmware review ZIP.
 
 **Android testing update.** A Galaxy S20 and a Windows test peer exchanged signed LXMF text and replies over LoRa using two RNodes. The phone connected by Bluetooth LE in one trial and direct Wi-Fi in the other. Both trials used prepared profiles. See the [physical test record](TESTING.md#physical-android-result) for scope and limitations.
 

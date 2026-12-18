@@ -7,9 +7,9 @@ from zipfile import ZipFile, ZipInfo
 
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "RNode-Studio-0.1.0-alpha2"
-REVISION = "059bd8d02de2c58cfd29c986080f5e83af8492d7"
-BASE_DIGEST = "00f174ee6af949de72237cbbb5ff4c16393f04c4d4957214ffcfb647bf9831ab"
+NAME = "RNode-Studio-0.1.0-alpha5"
+REVISION = "f53e6de3f9ee911350fd03195697a82c5920d00e"
+BASE_DIGEST = "017b1ee371ccd4fe849282ff933699d26ae6893277e488542c6df2f967c57742"
 DOCS = ("README.md", "gps_share.md")
 # Explicit membership keeps diagnostic logs, backups, local profiles and keys out of the ZIP.
 FILES = """THIRD_PARTY_NOTICES.md docs/r2-recovery.md docs/r2-service.md gps_read.py
@@ -19,7 +19,7 @@ tests/mesh_lab/independent_probe/probe.py tests/mesh_lab/independent_probe/probe
 TESTS = """accessibility backup_integrity beacon_receiver beacon_ui ble_export build_identity
 delivery_status first_contact gps gps_read gps_share last_known layout live_ui map_interaction
 map_io map_render map_timing network_map privacy r2_recovery r2_device r2_service r2_ui
-receiver_prep receiver_recovery relay_ui roster_layer screen sender_order session studio tool_ui""".split()
+receiver_prep receiver_recovery relay_ui roster_layer screen sender_order session studio studio_distance tool_ui""".split()
 FILES.extend(f"tests/test_{name}.py" for name in TESTS)
 
 
@@ -34,18 +34,16 @@ def checksums(files):
 
 
 def collect():
-    files = {name: read_source(ROOT / "studio" / name) for name in FILES}
-    if len(files) != 48 or sha256(checksums(files)).hexdigest() != BASE_DIGEST:
+    files = {name: read_source(ROOT / "studio" / name) for name in (*FILES, *DOCS)}
+    if len(files) != 51 or sha256(checksums(files)).hexdigest() != BASE_DIGEST:
         raise ValueError("Studio files differ from the tested revision. Review and update provenance.")
-    for name in DOCS:
-        files[name] = read_source(ROOT / "studio" / name)
     files["LICENSE"] = read_source(ROOT / "LICENSE")
     files["REVISION.txt"] = (REVISION + "\n").encode()
     files["PROVENANCE.txt"] = (
-        f"{NAME} is the public test bundle for Studio 1.0.0-rc.16-dev.3.\n"
+        f"{NAME} is the public test bundle for Studio 1.0.0-rc.16-dev.4.\n"
         "REVISION.txt identifies the tested Studio source before public packaging.\n"
-        "The public bundle updates README.md and gps_share.md and includes the MIT LICENSE.\n"
-        "The 48 other Studio files match the original source revision.\n"
+        "All 51 Studio files, including both guides, match the pinned source after LF normalization.\n"
+        "The bundle also includes the project's MIT LICENSE.\n"
         "See THIRD_PARTY_NOTICES.md for bundled components. Firmware is distributed separately.\n"
         "Rebuild from the release source with python -IB tools/package_studio.py OUTPUT_DIR.\n"
     ).encode()
