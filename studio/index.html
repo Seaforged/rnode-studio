@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RNode Studio 1.0.0-rc.16-dev.3 · Reticulum LoRa Configurator</title>
+  <title>RNode Studio 1.0.0-rc.16-dev.4 · Reticulum LoRa Configurator</title>
   <link rel="icon" href="data:,">
   <!--
 RNode Studio · Third-party notices
@@ -605,6 +605,15 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     #map-roster button:enabled strong {color:#72e7ff}
     #map-roster button[data-usb]:enabled strong {color:#5debb0}
     #map-roster button[data-past] strong,#map-roster button[data-past] span:last-child {color:#ffd089}
+    #map-distance {margin-top:14px;padding-top:12px;border-top:1px solid #314251}
+    #map-distance h4 {color:#f1f5f9;font-size:14px;font-weight:600}
+    .map-distance-ends {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px 16px;margin:8px 0}
+    .map-distance-ends > div {min-width:0}
+    .map-distance-ends label {display:block;color:#dbeafe;font-weight:500;margin-bottom:4px}
+    .map-distance-ends select {min-height:44px}
+    .map-distance-ends span {display:block;font:11px/1.7 'JetBrains Mono',monospace}
+    #map-distance-value {color:#e2e8f0;font:600 16px/1.5 'JetBrains Mono',monospace}
+    #map-distance-note {max-width:88ch}
     #map-history {display:flex;align-items:center;gap:9px;width:fit-content;min-height:44px;font-size:13px;color:#ffda9c;cursor:pointer}
     #map-history:has(:disabled) {color:#a5b4c8;cursor:default}
     #map-last-known {width:18px;height:18px;flex-shrink:0;accent-color:#ffcb77}
@@ -776,7 +785,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <h1 class="text-sm sm:text-[15px] font-semibold tracking-tight text-white truncate">RNode Studio</h1>
-              <span id="studio-version" class="hidden md:inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-mono text-slate-400 bg-white/[0.04] border border-white/[0.07]">1.0.0-rc.16-dev.3</span>
+              <span id="studio-version" class="hidden md:inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-mono text-slate-400 bg-white/[0.04] border border-white/[0.07]">1.0.0-rc.16-dev.4</span>
             </div>
             <p class="text-[11px] text-slate-400 truncate hidden sm:block">Reticulum LoRa Configurator</p>
           </div>
@@ -1855,6 +1864,26 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
                 <div id="map-roster" tabindex="-1" role="group" aria-label="Location sources"></div>
               </div>
             </div>
+            <section id="map-distance" aria-labelledby="map-distance-title">
+              <h4 id="map-distance-title">GPS distance</h4>
+              <div class="map-distance-ends">
+                <div>
+                  <label for="map-distance-from">Reference</label>
+                  <select id="map-distance-from" autocomplete="off" aria-describedby="map-distance-from-age map-distance-value" class="field-input w-full rounded-xl px-3 py-2 text-xs font-mono text-white"><option value="">Choose a source</option></select>
+                  <span id="map-distance-from-age"></span>
+                </div>
+                <div>
+                  <label for="map-distance-to">Target</label>
+                  <select id="map-distance-to" autocomplete="off" aria-describedby="map-distance-to-age map-distance-value" class="field-input w-full rounded-xl px-3 py-2 text-xs font-mono text-white"><option value="">Choose a different source</option></select>
+                  <span id="map-distance-to-age"></span>
+                </div>
+              </div>
+              <div role="status" aria-atomic="true">
+                <p id="map-distance-value">—</p>
+                <p id="map-distance-status"></p>
+              </div>
+              <p id="map-distance-note">Both fixes must be under 5 seconds old at the same time. Distance ignores altitude and GPS error. It cannot predict radio range.</p>
+            </section>
             <p id="map-status" role="status"></p>
             <label id="map-history">
               <input type="checkbox" autocomplete="off" id="map-last-known" disabled aria-describedby="map-history-info">
@@ -6521,6 +6550,21 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
       return {enabled:true,count,source,view,peak,age};
     }
 
+    // Great-circle distance in metres on a sphere of the IUGG mean Earth radius,
+    // using the atan2 form of Vincenty (1975) for a sphere. It stays accurate from
+    // coincident points to antipodes, ignores altitude and can differ from the
+    // WGS 84 ellipsoid by about 0.5%. Invalid coordinates give null.
+    function gpsDistance(lat1,lon1,lat2,lon2) {
+      const ok=(lat,lon)=>typeof lat==='number' && typeof lon==='number' && Math.abs(lat)<=90 && Math.abs(lon)<=180;
+      if (!ok(lat1,lon1) || !ok(lat2,lon2)) return null;
+      const r=Math.PI/180, p1=lat1*r, p2=lat2*r, dl=(lon2-lon1)*r;
+      const y=Math.hypot(Math.cos(p2)*Math.sin(dl),Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl));
+      return 6371008.8*Math.atan2(y,Math.sin(p1)*Math.sin(p2)+Math.cos(p1)*Math.cos(p2)*Math.cos(dl));
+    }
+    // Whole metres below 1 km, three significant figures to 100 km, then whole km.
+    const distanceText=m=>m<999.5?Math.round(m)+' m':m<9995?(m/1000).toFixed(2)+' km':
+      m<99950?(m/1000).toFixed(1)+' km':Math.round(m/1000).toLocaleString('en-US')+' km';
+
     // Keep location out of state, telemetry history, logs and persistent storage.
     // Public domain Natural Earth 1:110m land, rounded to .001°. No tile service.
     // Show completed tenths. A sample at 4,999 ms is still inside the five-second window.
@@ -6540,7 +6584,12 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
       const valid=(lat,lon)=>Number.isFinite(lat) && Math.abs(lat)<=90 && Number.isFinite(lon) && Math.abs(lon)<=180;
       const age=f=>f.age+Math.max(performance.now()-f.start,Date.now()-f.wall);
       const currentFix=f=>f && age(f)>=0 && age(f)<5000;
+      const ageLabel=f=>gpsAgeText(age(f)-(f.overlap??0))+' old';
       const peerName=id=>id.slice(0,6)+'…'+id.slice(-6);
+      // GPS distance ends are bound to a peer identity or a USB serial, never to a
+      // list position, and only the user chooses them. Nothing here is logged or stored.
+      const ends=[el('map-distance-from'),el('map-distance-to')], endNames=['Reference','Target'];
+      let usbSerial=null, distanceNote='';
       function forget(id) {
         if (past.delete(id) && !selected) manual=false;
       }
@@ -6662,7 +6711,7 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
             ctx.beginPath();for(const line of layers) path(line,shift,true);ctx.stroke();
           }
         }
-        ctx.font='10px monospace';ctx.textAlign='left';ctx.fillStyle='#93adbd';
+        const gridLabels=[];
         ctx.strokeStyle='#6ca9c534';ctx.lineWidth=1;
         const step=[.0001,.0002,.0005,.001,.002,.005,.01,.02,.05,.1,.2,.5,1,2,5,10,20,30,45,60,90,180].find(t=>t*scale>=85)||180;
         const decimals=Math.max(0,-Math.floor(Math.log10(step)));
@@ -6671,15 +6720,14 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
         for(let i=Math.ceil(west/step);i*step<=lon+w/2/scale;i++) {
           const px=x(i*step);
           ctx.moveTo(px,0);ctx.lineTo(px,h);
-          if(px>12&&px<w-62)ctx.fillText(wrap(i*step).toFixed(decimals)+'°',px+3,h-12);
+          if(px>12&&px<w-62)gridLabels.push([wrap(i*step).toFixed(decimals)+'°',px+3,h-12]);
         }
         for(let i=Math.ceil(south/step);i*step<=Math.min(90,lat+h/2/scale);i++) {
           const py=y(i*step);
           ctx.moveTo(0,py);ctx.lineTo(w,py);
-          if(py>68&&py<h-22)ctx.fillText((i*step).toFixed(decimals)+'°',6,py-4);
+          if(py>68&&py<h-22)gridLabels.push([(i*step).toFixed(decimals)+'°',6,py-4]);
         }
         ctx.stroke();
-        ctx.fillStyle='#c6e2ed';ctx.fillText('N ↑',w-31,22);
         el('map-scale').textContent=(close?'Local grid':'Natural Earth')+' · '+step.toFixed(decimals)+'°';
         const group=[];
         for(const row of points) {
@@ -6689,7 +6737,13 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
           if(hit)hit.items.push(row);else group.push({px,py,items:[row]});
         }
         // Marker centers always take precedence over optional text labels.
-        const occupied=group.map(({px,py})=>[px-14,py-14,px+14,py+14]);
+        const occupied=group.map(({px,py})=>[px-16,py-16,px+16,py+16]);
+        const free=(l,t,r,b)=>!occupied.some(([x1,y1,x2,y2])=>r>x1 && l<x2 && b>y1 && t<y2);
+        ctx.font='10px monospace';ctx.textAlign='left';ctx.fillStyle='#c6e2ed';
+        if(free(w-33,10,w-5,26)) {
+          ctx.fillText('N ↑',w-31,22);
+          occupied.push([w-33,10,w-5,26]);
+        }
         ctx.textAlign='center';ctx.font='bold 12px monospace';
         for(const {px,py,items} of group) {
           const focus=items.find(r=>r.id===selected)||items.find(r=>!r.last)||items[0];
@@ -6707,11 +6761,19 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
             items.length>1?items.length+' sources':focus.name;
           const width=ctx.measureText(label).width+12, tx=clamp(px,width/2,w-width/2);
           const ty=[py-27,py+27].find(y=>y>=11 && y<=h-11 &&
-            !occupied.some(([l,t,r,b])=>tx+width/2>l && tx-width/2<r && y+11>t && y-11<b));
+            free(tx-width/2,y-11,tx+width/2,y+11));
           if(ty===undefined)continue;
           occupied.push([tx-width/2,ty-11,tx+width/2,ty+11]);
           ctx.fillStyle='#06131fee';ctx.fillRect(tx-width/2,ty-11,width,21);
           ctx.fillStyle=color;ctx.fillText(label,tx,ty+4);
+        }
+        // Grid annotations have the lowest priority, especially on narrow screens.
+        ctx.font='10px monospace';ctx.textAlign='left';ctx.fillStyle='#93adbd';
+        for(const [label,px,py] of gridLabels) {
+          const right=px+ctx.measureText(label).width+2;
+          if(right>w || !free(px-2,py-11,right,py+3))continue;
+          ctx.fillText(label,px,py);
+          occupied.push([px-2,py-11,right,py+3]);
         }
       }
       function scheduleAges(catchUp=true) {
@@ -6746,10 +6808,53 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
           if(button.disabled)continue;
           const fix=id==='usb'?local:positions.get(id);
           if(!currentFix(fix))return update();
-          labels.push([button.children[2],gpsAgeText(age(fix)-(fix.overlap??0))+' old']);
+          const label=ageLabel(fix);
+          labels.push([button.children[2],label]);
+          for(const end of ends) {
+            if(end.value===(id==='usb'?'usb:'+usbSerial:id))labels.push([el(end.id+'-age'),label]);
+          }
         }
         for(const [node,label] of labels)setLabel(node,label);
+        // Leave expiry to update(). scheduleAges must still see every source
+        // if a deadline passed while labels were being painted.
         scheduleAges();
+      }
+      function measure(rows) {
+        const choices=[];
+        rows.forEach((r,i)=>{
+          const value=r.id!=='usb'?r.id:usbSerial && 'usb:'+usbSerial;
+          if(value)choices.push({value,name:(i+1)+' · '+(r.id==='usb'?'USB '+usbSerial:r.name),f:r.f});
+        });
+        const lost=[];
+        ends.forEach((select,k)=>{
+          const other=ends[1-k].value;
+          if(select.value && !choices.some(c=>c.value===select.value)) {
+            lost.push(endNames[k]+' cleared: '+(select.value.startsWith('usb:')?
+              'USB '+select.value.slice(4)+' was disconnected or replaced.':
+              peerName(select.value)+' left this receiver’s trusted peers.')+' Choose again.');
+            select.value='';
+          }
+          const keep=select.value, have=new Map([...select.options].map(o=>[o.value,o]));
+          choices.forEach((c,i)=>{
+            const option=have.get(c.value)||new Option('',c.value), busy=c.value===other;
+            if(select.options[i+1]!==option)select.add(option,i+1);
+            if(option.disabled!==busy)option.disabled=busy;
+            setLabel(option,c.name+(busy?' · '+endNames[1-k].toLowerCase():c.f?'':' · no current fix'));
+          });
+          while(select.options.length>choices.length+1)select.options[select.options.length-1].remove();
+          // Moving an option can reselect the placeholder. Restore the user's choice.
+          if(select.value!==keep)select.value=keep;
+        });
+        if(lost.length)distanceNote=lost.join(' ');
+        const [a,b]=ends.map(select=>choices.find(c=>c.value===select.value));
+        const metres=a?.f && b?.f ? gpsDistance(a.f.lat,a.f.lon,b.f.lat,b.f.lon) : null;
+        setLabel(el('map-distance-value'),metres===null?'—':'≈ '+distanceText(metres));
+        [a,b].forEach((c,k)=>setLabel(el(ends[k].id+'-age'),!c?'':c.f?ageLabel(c.f):'No current fix'));
+        const waiting=[a,b].flatMap((c,k)=>c && !c.f?['the '+endNames[k].toLowerCase()]:[]);
+        setLabel(el('map-distance-status'),distanceNote||(!a && !b?'Choose a reference and a different target.':
+          !a?'Choose a reference.':!b?'Choose a target.':
+          waiting.length?'Waiting for a current fix from '+waiting.join(' and ')+'.':
+          metres===null?'Distance unavailable for these coordinates.':'Horizontal distance between current GPS fixes.'));
       }
       function update(catchUp=true) {
         if (!active) return;
@@ -6801,7 +6906,7 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
           const point=f||last;
           setLabel(button.children[1],point?point.lat.toFixed(6)+'°, '+point.lon.toFixed(6)+'°':
             id==='usb'?'Reveal a fresh USB fix':previous.has(id)?'Fix expired or unavailable':'Waiting for a fix');
-          setLabel(button.children[2],last?historyLabel(last):f?gpsAgeText(age(f)-(f.overlap??0))+' old':'');
+          setLabel(button.children[2],last?historyLabel(last):f?ageLabel(f):'');
         });
         while(list.children.length>rows.length)list.lastChild.remove();
         // Waiting and past peers have no focusable button. Allow native scrolling.
@@ -6814,6 +6919,7 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
           const target=row && !row.disabled?row:list;
           if(document.activeElement!==target)target.focus({preventScroll:target===list});
         }
+        measure(rows);
         draw(rows);
         scheduleAges(catchUp);
       }
@@ -6927,18 +7033,21 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
         positions.clear();previous.clear();roster=[];layers=[];local=view=drag=resume=null;manual=false;selected='';
         layerBounds=null;layerOnly=false;
         pendingFocus='';plot.width=1; list.replaceChildren();list.tabIndex=-1;pane.hidden=true;
-        for (const id of ['map-layer-status','map-total','map-scale','map-status']) el(id).textContent='';
+        for (const id of ['map-layer-status','map-total','map-scale','map-status','map-distance-status',
+          'map-distance-from-age','map-distance-to-age']) el(id).textContent='';
+        usbSerial=null;distanceNote='';el('map-distance-value').textContent='—';
+        for (const select of ends) {select.replaceChildren(select.options[0]);select.value='';}
         el('map-layer').value='';el('map-setup').open=false;
         toggle.textContent='Show map';toggle.setAttribute('aria-pressed','false');
       }
       function zoom(factor) {
         resume=null;
-        if(!view||(!layerBounds&&!records().some(r=>r.f||r.last)))return;
-        manual=true;view.scale=clamp(view.scale*factor,Math.min(plot.clientWidth/360,plot.clientHeight/180),1000000);draw();
+        if(!view||(!layerBounds&&!records().some(r=>r.f||r.last)))return update();
+        manual=true;view.scale=clamp(view.scale*factor,Math.min(plot.clientWidth/360,plot.clientHeight/180),1000000);update();
       }
       function pan(dx,dy) {
         resume=null;
-        if(!view||(!layerBounds&&!records().some(r=>r.f||r.last)))return;
+        if(!view||(!layerBounds&&!records().some(r=>r.f||r.last)))return update();
         manual=true;selected='';view.lon=wrap(view.lon-dx/view.scale);view.lat=clamp(view.lat+dy/view.scale,-90,90);update();
       }
       function bind() {
@@ -6968,6 +7077,7 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
           update();
         };
         el('map-fit').onclick=()=>{manual=false;selected='';resume=null;update();};
+        for (const select of ends) select.onchange=()=>{distanceNote='';update();};
         list.onblur=()=>{pendingFocus='';};
         list.onkeydown=e=>{
           if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||!['Home','End','ArrowUp','ArrowDown'].includes(e.key))return;
@@ -7037,6 +7147,7 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
         if (!active)return;
         if(!alive())return stop();
         local=fix?{name:'USB '+serial,lat:fix.lat/1e7,lon:fix.lon/1e7,age:fix.age,start:fix.start,wall:fix.wall}:null;
+        usbSerial=serial;
         update();
       }
       return {bind,sync,stop};

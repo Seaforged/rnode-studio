@@ -1,4 +1,4 @@
-# RNode Studio 1.0.0-rc.16-dev.3
+# RNode Studio 1.0.0-rc.16-dev.4
 
 Engineering preview for testing. Configure an RNode over USB, read live radio settings, inspect KISS frames, save an EEPROM backup, generate a Reticulum configuration, or practice with a virtual device.
 
@@ -64,6 +64,10 @@ The browser does not write locations to storage or request external tiles. Hidde
 
 With focus on a reporting peer, use **Home** or **End** to reach the first or last available source and **↑** or **↓** to move between sources. **Enter** follows the focused source. During a brief gap, Studio removes its coordinates immediately and can resume following on the next snapshot if the previous fix would still be fresh. Use **Fit all** to cancel following.
 
+**GPS distance.** Choose a **Reference** and a different **Target** below the map. You can select trusted peers while waiting for their first reports or include a USB board after revealing its location. Both fixes must be less than five seconds old at the same time. Battery senders on different schedules may never overlap. A last-known marker cannot supply a distance.
+
+Studio uses a great-circle calculation on a sphere of mean Earth radius. The result estimates horizontal separation, ignores altitude and GPS error, and says nothing about radio range. Each fix has its own age. The distance clears when either fix expires or disappears and returns when both are current. Choices follow peer identities or the USB serial through roster changes. A removed peer clears its selection. Disconnecting or replacing the USB board closes the map. Hiding the map clears the choices. Studio does not store, log or send the distance.
+
 The roster accepts 64 approved identities. Chrome displayed 64 synthetic positions from prepared signed reports in an offline software test. Simultaneous delivery from 64 active radios remains theoretical and unverified. Peer names identify sharing hosts or temporary board sessions. They do not prove a unique physical board. Studio does not discover other nodes' locations or read Sideband telemetry. The optional `--request-path` host sender option asks Reticulum for a path to the pinned recipient. Multi-hop delivery requires a separate relay. Use separate USB interfaces for concurrent browser GPS and a Reticulum host.
 
 ### Automatic GPS reports on battery power · pilot
@@ -124,7 +128,7 @@ python -I -m pip install pytest playwright cryptography pyserial rns==1.6.2
 python -I -m pytest tests -q -rs
 ```
 
-Use `-m "not network"` to omit the live GitHub download. For complete coverage, point `STUDIO_ZIP_186` at the [Heltec V4 PA 1.86 release ZIP](https://github.com/markqvist/RNode_Firmware/releases/download/1.86/rnode_firmware_heltec32v4pa.zip). Its SHA-256 is `75ed47d6a4259e9d073cda680b7323eda420659e117ca4ce42c119b2c9513805`. The default path is `~/.config/rnodeconf/update/1.86/rnode_firmware_heltec32v4pa.zip`. Tests using that fixture skip when it is absent. Firmware images and hardware records are excluded from the package.
+Use `-m "not network"` to omit the live GitHub download. From a repository checkout, `python -IB studio/tests/test_studio_distance.py` checks the GPS distance calculation and control with synthetic fixes in isolated Chrome. For complete coverage, point `STUDIO_ZIP_186` at the [Heltec V4 PA 1.86 release ZIP](https://github.com/markqvist/RNode_Firmware/releases/download/1.86/rnode_firmware_heltec32v4pa.zip). Its SHA-256 is `75ed47d6a4259e9d073cda680b7323eda420659e117ca4ce42c119b2c9513805`. The default path is `~/.config/rnodeconf/update/1.86/rnode_firmware_heltec32v4pa.zip`. Tests using that fixture skip when it is absent. Firmware images and hardware records are excluded from the package.
 
 For a separate two-hop software check, run the following from this directory. It uses temporary Reticulum identities, a loopback TCP relay, synthetic locations and an isolated Chrome session. Allow several minutes for a cold start. Physical radio forwarding requires a separate field test.
 

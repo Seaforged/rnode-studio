@@ -1,6 +1,23 @@
-# Messenger test record and acceptance plan
+# RNode Studio and Messenger test record
 
 This prerelease is intended for controlled hardware validation. It is not production qualified.
+
+## Studio GPS distance and device screen
+
+On 18 December 2026 two Heltec V4 PA senders running the 1105919 pilot sent reports over a direct 915 MHz link to a third board running 3c2ec00. The boards stayed on USB. A passive Windows receiver passed the received frames to Reticulum and checked the signed positions against the roster and canvas in Chrome. The test kept coordinates in memory. The two senders each recorded 908 transmitted payload bytes in each run.
+
+| Input | Sender 1 mapped | Sender 2 mapped | Times both were current |
+| --- | ---: | ---: | ---: |
+| Encrypted synthetic reports generated on the PC | 3/4 | 4/4 | 3 |
+| Fresh encrypted reports generated on the boards | 4/4 | 4/4 | 3 |
+
+Every report accepted by the receiver reached the map and expired. One synthetic report was missing at the receiver. The byte counters cannot identify where it was lost. Two nearby fixes sometimes shared one marker. The distance was visible while fixes overlapped and cleared after expiry. Both senders stopped on their timers. All three radios returned to standby.
+
+The radio run used the distance integration before the grid label adjustment. On the revised Studio 1.0.0-rc.16-dev.4 page, Chrome on a Galaxy S20 displayed 1.11 km for two synthetic positions about 1,112 m apart in portrait and landscape. The controls cleared the result after updates stopped. The test used touch to open and close the map and automation to choose the endpoints. A first capture lost the result during capture. A repeat kept refreshing the synthetic positions until capture finished, then checked expiry separately.
+
+The revised page matched all 8,192 pixels in each of three logical display samples per view on one 3c2ec00 board. The browser used a serial adapter connected to physical USB. This checks both preview renderers against the returned framebuffer. It does not measure panel brightness, optical output or the native USB chooser.
+
+These short tests do not establish ranging accuracy, sustained delivery, a required relay hop or 64 simultaneous physical senders.
 
 ## Physical Android result
 
