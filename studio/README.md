@@ -1,4 +1,4 @@
-# RNode Studio 1.0.0-rc.16-dev.4
+# RNode Studio 1.0.0-rc.16-dev.5
 
 Engineering preview for testing. Configure an RNode over USB, read live radio settings, inspect KISS frames, save an EEPROM backup, generate a Reticulum configuration, or practice with a virtual device.
 
@@ -59,6 +59,8 @@ The receiver and server should run as the same user. Use an empty local director
 **Between reports.** By default, current fixes disappear after five seconds. To see where a trusted peer was last heard, select **Keep last-known peer markers** while the map and receiver are open. An amber ring marks an earlier position. It cannot be followed and never counts as current. The tab retains at most one position per peer in memory until the fix reaches 90 seconds of age. No USB location is retained this way. Turning this option off, losing the feed, or restarting the receiver clears these markers. Older receivers without session identifiers support current fixes only.
 
 If the receiver process stops abruptly, the local server may still have its roster. An earlier marker can remain until the 90-second limit. It does not show that the receiver is still running or that a peer is still there.
+
+**Board labels.** When the receiver provides a session identifier, open **Label boards on this map**. Select a trusted peer, check the map identity against your enrollment record, then enter the four hexadecimal characters on that board and choose **Apply**. The label is your own note. Matching characters alone cannot verify ownership. The marker, roster and distance selectors use the label alongside the shortened identity. Each label stays in this tab for the current receiver session and follows the full peer identity across list changes. Use **Clear** to remove one. Hiding the map, losing the feed or restarting the receiver removes all labels. Removing one peer clears its label.
 
 The browser does not write locations to storage or request external tiles. Hidden tabs, leaving GPS, disconnecting USB and hiding the map clear displayed data. A visible map aims for one snapshot per second, including while the virtual radio is active. Slow or failed requests can delay the next poll. A virtual radio has no local fix.
 
