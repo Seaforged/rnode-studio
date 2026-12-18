@@ -113,15 +113,23 @@ def exchange():
 def two_desktops():
     """Two real clients over isolated IPv4 loopback, including RNS subprocess workers."""
     with tempfile.TemporaryDirectory() as tmp:
+        os.environ["HOME"] = tmp
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))
             port = sock.getsockname()[1]
         root = tk.Tk()
         root.withdraw()
         windows = []
+
+        def announce(ui):
+            with patch.object(app.messagebox, "askokcancel", return_value=True):
+                ui.share.invoke()
+            until(root, lambda: not ui.pending)
+            assert ui.announced
+
         try:
             for i in range(2):
-                os.environ["XDG_DATA_HOME"] = str(Path(tmp) / str(i))
+                os.environ["XDG_DATA_HOME"] = str(Path(tmp) / f"Client {i} Ö")
                 app_window = tk.Toplevel(root)
                 app_window.withdraw()
                 ui = app.Desktop(app_window)
@@ -145,16 +153,19 @@ def two_desktops():
                 assert ui.address and not ui.backend.proc.daemon, ui.hint["text"]
                 assert os.getpgid(ui.backend.proc.pid) == ui.backend.proc.pid
             until(root, lambda: all(w.status["text"] == "Connected" for w in windows))
-            with patch.object(app.messagebox, "askokcancel", return_value=True):
-                for ui in windows:
-                    ui.share.invoke()
-                until(root, lambda: all(not w.pending for w in windows))
-            for sender, recipient in (windows, windows[::-1]):
+            # Let the sender find the receiver but delay the reverse announcement.
+            # A delivery proof can arrive before the receiver can verify any text.
+            receiver, writer = windows
+            announce(receiver)
+            first = "Loopback \u2603\nSecond line"
+            reply = "r" * 2045 + "\u2603"
+            assert len(reply.encode()) == 2048
+            for sender, recipient, text in ((writer, receiver, first), (receiver, writer, reply)):
                 sender.recipient.delete(0, "end")
                 sender.recipient.insert(0, recipient.address)
                 # Only the first sender has heard nothing from its recipient yet.
-                assert sender.guide["text"].startswith("First contact") == (sender is windows[0]), sender.guide["text"]
-                sender.body.insert("1.0", "Loopback \u2603")
+                assert sender.guide["text"].startswith("First contact") == (sender is writer)
+                sender.body.insert("1.0", text)
                 timeout = time.monotonic() + 80
                 while True:
                     sender.send_button.invoke()
@@ -164,14 +175,43 @@ def two_desktops():
                     assert sender.hint["text"].startswith("Path requested"), sender.hint["text"]
                     assert time.monotonic() < timeout, "No announced destination"
                     time.sleep(3)
-                def received():
-                    return (any(r["peer"] == sender.address and r["text"] == "Loopback \u2603"
-                                and r["state"] == "received" for r in recipient.messages)
-                            and any(r["outgoing"] and r["state"] == "delivered" for r in sender.messages)
+                def acknowledged():
+                    return (any(r["outgoing"] and r["state"] == "delivered" and r["text"] == text
+                                for r in sender.messages)
                             and "LXMF acknowledged · inbox unconfirmed" in sender.transcript.get("1.0", "end"))
-                until(root, received, seconds=35)
+
+                until(root, acknowledged, seconds=60)
+                if sender is writer:
+                    until(root, lambda: receiver.verify.winfo_manager() == "pack")
+                    assert not receiver.messages and not receiver.contacts and not receiver.recent.size()
+                    view = receiver.verify["text"] + receiver.transcript.get("1.0", "end")
+                    assert "Announce" in view and first not in view and writer.address not in view
+                    announce(writer)
+                until(root, lambda: not recipient.verify.winfo_manager() and any(
+                    r["peer"] == sender.address and r["text"] == text and r["state"] == "received"
+                    for r in recipient.messages), seconds=60)
+            for ui in windows:
+                assert len(ui.messages) == 2 and {m["text"] for m in ui.messages} == {first, reply}
+            # Reopen the client with the same temporary profile and worker configuration.
+            previous = writer.address
+            worker = writer.backend.proc
+            writer.close()
+            windows.remove(writer)
+            assert worker.exitcode == 0 and writer.timer not in root.tk.call("after", "info")
+            window = tk.Toplevel(root)
+            window.withdraw()
+            reopened = app.Desktop(window)
+            windows.append(reopened)
+            assert reopened.profile == writer.profile
+            reopened.name.insert(0, "Client")
+            reopened.custom.set(True)
+            reopened.toggle_mode()
+            reopened.connect.invoke()
+            until(root, lambda: reopened.address and len(reopened.messages) == 2)
+            assert reopened.address == previous and reopened.messages == writer.messages
             print("PASS two Tk clients, real announcements, first-contact guide, bidirectional inbox and separate "
                   "LXMF acknowledgements")
+            print("PASS delayed sender verification, exact 2,048-byte reply and profile restart")
         finally:
             for ui in windows:
                 ui.close()

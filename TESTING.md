@@ -39,6 +39,10 @@ An earlier run generated all packets inline on the same busy PC. The receiver he
 
 ## Alpha 3 first-contact checks
 
+The [desktop test](linux/test_desktop.py) also ran against the exact published DEB and RPM payloads in isolated Debian 12 and AlmaLinux 9.9 user spaces under WSL. It announces only the recipient first. While the sender shows an acknowledgement, the other client must show a verification prompt without listing the sender or the message. A later sender announcement must release exactly one signed multiline message. The test verifies the full 2,048-byte UTF-8 reply independently of the receipt, then restarts the client and compares the address and both stored rows. These hidden Tk windows use temporary profiles, reduced stamp work and loopback only.
+
+To repeat with an installed package in a graphical session, use the current test source and run `python3 -IB linux/test_desktop.py /usr/share/rnode-messenger`. The test also accepts the path to the extracted application directory.
+
 The first-contact regression starts with only the recipient announced. The reference peer sends one direct packet containing a reply ticket and one opportunistic packet. Before the sender announces, the API must reveal only a pending count. After the announcement, both signed texts must appear once. Replies must pass the reference peer's ticket checks. A separate identity tests expiry followed by a late announcement. The test shortens only that hold to three seconds. See the [interoperability procedure](tests/interop/README.md).
 
 On Windows with Python 3.11, a localhost transfer produced delivery receipts while a Reticulum 1.6.2 resource watchdog divided by a zero round-trip time. The isolated test participants now exit on unhandled worker exceptions. When wall-clock precision is coarse on Windows, the test gives the link and resource modules a clock based on elapsed time. This adjustment applies only to the test processes. The upstream issue remains relevant to an unmodified Windows runtime.
