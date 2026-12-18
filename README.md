@@ -2,13 +2,13 @@
 
 Configure and inspect RNodes, display opted-in GPS reports, and exchange direct text messages over Reticulum. This independent project includes the browser-based **Studio** configurator, the **Messenger** clients and a **Heltec V4 PA R2** firmware build.
 
-**[Download the hardware test prerelease](https://github.com/Seaforged/rnode-studio/releases/tag/v0.1.0-alpha3)** · [Test status](TESTING.md) · [Licenses](THIRD_PARTY.md)
+**[Android alpha 4](https://github.com/Seaforged/rnode-studio/releases/tag/v0.1.0-alpha4)** · [Linux, Studio and firmware downloads](https://github.com/Seaforged/rnode-studio/releases/tag/v0.1.0-alpha3) · [Test status](TESTING.md) · [Licenses](THIRD_PARTY.md)
 
 ## Choose a download
 
-Alpha 3 updates Messenger on Android and Linux. The Studio alpha 2 ZIP and the 3c2ec00 firmware review ZIP retain their previous filenames and contents. The messaging fixes require no firmware update.
+Alpha 4 updates Android Messenger only. Use the [alpha 3 release](https://github.com/Seaforged/rnode-studio/releases/tag/v0.1.0-alpha3) for Linux Messenger, the Studio alpha 2 ZIP and the 3c2ec00 firmware review ZIP. The messaging fixes require no firmware update.
 
-**Android testing update.** The Galaxy S20 connected to an RNode over both Bluetooth LE and Wi-Fi. In both trials the PC peer failed to learn a path and the phone's radio reported zero transmitted bytes. Over-the-air messaging remains unverified. See the [physical test record](TESTING.md#physical-android-result).
+**Android testing update.** A Galaxy S20 and a Windows test peer exchanged signed LXMF text and replies over LoRa using two RNodes. The phone connected by Bluetooth LE in one trial and direct Wi-Fi in the other. Both trials used prepared profiles. See the [physical test record](TESTING.md#physical-android-result) for scope and limitations.
 
 | Goal | Download | First step |
 | --- | --- | --- |
@@ -21,14 +21,14 @@ Download the matching files and compare their hashes with **SHA256SUMS.txt** fro
 
 ## First exchange
 
-1. Start two clients with different test profiles on the same reachable Reticulum network. A Reticulum TCP server and a raw RNode Wi-Fi socket speak different protocols. Use the appropriate mode. Only one application should control a given radio.
+1. Start two clients with different test profiles on the same reachable Reticulum network. On Android, select either RNode mode and use **Prepare offline** before the first connection. Once the stamp is saved, close and reopen Messenger. A Reticulum TCP server and a raw RNode Wi-Fi socket speak different protocols. Only one application should control a given radio.
 2. Verify the full 32-digit hexadecimal LXMF delivery addresses with the other operator. The short OLED name identifies hardware and cannot serve as a recipient address.
 3. Choose **Announce** on both clients when ready to share the display names and addresses. First-time stamp generation may take several minutes. If a path is missing, wait for the other announcement and retry.
 4. Send a short, non-sensitive message and check the text on the receiving client. Reply in the other direction. A delivery receipt is a protocol acknowledgement. It does not establish that someone read or retained the message.
 
 Keep both clients open. There is no offline propagation inbox, automatic GPS transmission or Android background delivery service. Each profile keeps an identity and up to 200 recent messages on the device. Protect that data and use a fresh test profile. Never put private identities, device backups, coordinates or personal message logs in a public issue.
 
-### First contact in Messenger alpha 3
+### First contact in Messenger
 
 Messenger sends direct LXMF text and accepts signed direct and opportunistic text up to 2,048 UTF-8 bytes. If a sender's identity is unknown, the receiver holds the envelope in memory for up to 15 minutes. Ask the **sender** to announce while the receiver stays open. Only verified text enters the inbox. Ordinary Reticulum path requests can elicit an automatic response. Messenger supplies your display name on explicit announcements.
 

@@ -1,6 +1,28 @@
-# Messenger alpha 3 test record and acceptance plan
+# Messenger test record and acceptance plan
 
 This prerelease is intended for controlled hardware validation. It is not production qualified.
+
+## Physical Android result
+
+**Alpha 4 passed direct two-way messaging on the tested hardware.** The [published APK](https://github.com/Seaforged/rnode-studio/releases/tag/v0.1.0-alpha4) was built from [39df12e](https://github.com/Seaforged/rnode-studio/commit/39df12e2c274c981df15bcd3eadfe74e2741e74d). The installed APK on a Galaxy S20 5G running Android 13 matched SHA-256 `b0b60d06487f69d956a9c07bc9c76d87a9d065c23e2f78491d53b2868b5c7032`. The phone connected to one Heltec V4 RNode at a time. A second physical RNode connected over USB to a Windows test peer. The two radios exchanged Reticulum traffic over LoRa. No firmware changes or GPS reports were involved.
+
+| Check on the published build | Bluetooth LE | Direct Wi-Fi |
+| --- | --- | --- |
+| Stamp reused after process exit and connection idle for at least 15 seconds | Passed | Passed |
+| New phone announcement validated by the PC | 231 bytes | 231 bytes |
+| Exact signed short message on the phone and signed reply on the PC | Passed | Passed |
+| LXMF acknowledgements for both directions | Passed | Passed |
+| Phone TX / independent PC KISS RX at reply acknowledgement | 659 / 659 bytes | 659 / 659 bytes |
+| Phone RX / PC KISS TX at reply acknowledgement | 920 / 920 bytes | 920 / 920 bytes |
+| Normal Stop and independent standby checks | Passed | Passed |
+
+These are two individual runs with one previously known contact. The application counters describe interface data at the indicated instant. During Bluetooth shutdown the PC observed another 99 bytes after that comparison. The Wi-Fi controller verified cleared storage on its third cleanup attempt. The phone forgot the temporary network, temporary Nearby Devices access was revoked and both radios matched their baseline settings.
+
+The preceding development build [343effe](https://github.com/Seaforged/rnode-studio/commit/343effea4d3e53c4ce1880183176d9d368e4b07f) also exchanged both ways. Its first Bluetooth contact held the unverified sender and content until the sender announced, then displayed the signed message. The first Wi-Fi run required a separate cleanup check. Both runs exposed duplicate RX accounting in the app. The published build counts decoded data separately from Reticulum's accepted-byte counter. A regression test failed before that correction and passed afterward.
+
+Offline preparation uses the standard Reticulum destination settings. The PC took about 15 minutes to prepare and reload its stamp under load. The phone reported a saved stamp within about 65 seconds of starting preparation. These are individual observations. No timing guarantee follows. The earlier alpha 3 failure did not record stamp activity on the phone, so its exact cause remains unresolved.
+
+Open checks include first contact on the final build with a new identity, deliberate interruption and reconnection, TalkBack speech, other phones, physical Linux package interoperability, and extended range. This direct exchange does not demonstrate relay coverage or arbitrary mesh routing.
 
 ## Alpha 3 software checks
 
@@ -12,9 +34,9 @@ The [alpha 3 prerelease](https://github.com/Seaforged/rnode-studio/releases/tag/
 | Android | Two host test groups covered BLE callbacks and interface logic. Build, lint, APK signature, development certificate continuity and native library alignment checks passed. A physical phone connected over both BLE and Wi-Fi and returned the modem to standby. | The receiving peer failed to learn a path during both physical tests. See the hardware result below. |
 | Linux | Two builds produced identical DEB and RPM files. Installed clients exchanged messages in both directions over loopback using Tk in Debian 12 and AlmaLinux 9.9 user spaces under WSL. Both packages were removed successfully. | Tests used cached dependencies and a shared kernel. Clean dependency installation, native graphical sessions and RHEL remain open. |
 
-## Physical Android result
+## Earlier alpha 3 hardware attempt
 
-**Messaging remains blocked on the tested setup.** On December 17, 2026 the published alpha 3 APK was installed on a Galaxy S20 5G running Android 13. The installed package matched its published SHA-256. A validation message survived rotation in both directions. The phone used an existing Bluetooth bond with the board's Bluetooth enabled, then a separate temporary RNode Wi-Fi network. Each session used a fresh PC peer and a second physical RNode over USB.
+On December 17, 2026 the published alpha 3 APK was installed on a Galaxy S20 5G running Android 13. The installed package matched its published SHA-256. A validation message survived rotation in both directions. The phone used an existing Bluetooth bond with the board's Bluetooth enabled, then a separate temporary RNode Wi-Fi network. Each session used a fresh PC peer and a second physical RNode over USB.
 
 | Check | Paired BLE | Direct Wi-Fi |
 | --- | --- | --- |
@@ -24,7 +46,7 @@ The [alpha 3 prerelease](https://github.com/Seaforged/rnode-studio/releases/tag/
 | Normal Stop and independent USB standby checks | Passed | Passed |
 | Signed text and reply over the air | Not reached | Not reached |
 
-Online reports an active interface. Announce requests asynchronous work. Neither confirms a packet left the radio. These observations do not establish the reason for the delay or failure. The next trial needs to distinguish destination stamp preparation, submission to the phone's radio interface, modem completion and peer acceptance. Test interruption and recovery separately. TalkBack speech and accessibility remain open.
+Online reports an active interface. Announce requests asynchronous work. Neither confirms a packet left the radio. Alpha 4 adds offline preparation and separate adapter counters to distinguish these stages.
 
 ## Simulated first contact
 
@@ -82,7 +104,7 @@ python -IB tests/interop/check.py
 python -IB tests/map_burst.py
 ```
 
-Omitting `--fast-test` uses standard stamp work on the TCP pair. For simulated radios, use `--default-stamps` to exercise the library defaults with a 720-second path deadline. The shorter radio test lowers the destination cost and value to 8 inside the test processes. Both radio modes load the Android Python bootstrap under host Python. They print changes in local stamp readiness, bytes written to the simulated adapter and whether each side learned the other peer's path. An adapter write alone provides no evidence of physical transmission. The longer check can time out during first contact.
+Omitting `--fast-test` uses standard stamp work on the TCP pair. For simulated radios, use `--default-stamps` to exercise the library defaults with a 720-second preparation deadline and a separate 60-second path deadline. The shorter radio test lowers the destination cost and value to 8 inside the test processes. Both radio modes load the Android Python bootstrap under host Python. They check stamp readiness, local writes, accepted bytes and remote path discovery separately. An adapter write alone provides no evidence of physical transmission. The longer check can time out during first contact.
 
 The map test also needs Playwright and Google Chrome. Run these checks one at a time. The companion guides describe [APK checks](android/README.md), [DEB and RPM checks](linux/README.md) and [R2 source verification](firmware/README.md).
 
