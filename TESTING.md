@@ -19,12 +19,18 @@ The [alpha 3 prerelease](https://github.com/Seaforged/rnode-studio/releases/tag/
 | Check | Paired BLE | Direct Wi-Fi |
 | --- | --- | --- |
 | Radio startup readback, Online and at least 15 seconds idle | Passed | Passed |
-| Peer learned a path after the phone requested Announce | No, observed for 125 seconds | No, observed for about 62 seconds |
+| Peer learned a path after the phone requested Announce | No, observed for just over two minutes | No, observed for about 62 seconds |
 | Completed TX bytes reported by the phone's board after the run | 0 | 0 |
 | Normal Stop and independent USB standby checks | Passed | Passed |
 | Signed text and reply over the air | Not reached | Not reached |
 
 Online reports an active interface. Announce requests asynchronous work. Neither confirms a packet left the radio. These observations do not establish the reason for the delay or failure. The next trial needs to distinguish destination stamp preparation, submission to the phone's radio interface, modem completion and peer acceptance. Test interruption and recovery separately. TalkBack speech and accessibility remain open.
+
+## Simulated first contact
+
+With the Android Python bootstrap on Windows, two fresh profiles returned from Announce before their background stamp workers began. Both simulated interfaces stayed online with zero writes until the four-minute observation ended.
+
+A separate run at the same default settings showed the first adapter write at 139.16 seconds. The other client had learned that path by 140.06 seconds while its own stamp was still pending. Both paths were present at 348.92 seconds. The clients then passed direct text, 2,048-byte resource transfers and receipts in both directions, followed by simulated standby. These are samples from one host under variable load. Only a measurement on the phone can establish how far its request progressed.
 
 ## Alpha 2 baseline
 
@@ -71,11 +77,14 @@ python -IB tests/test_delivery_edges.py
 python -IB tests/local_delivery.py --fast-test
 python -IB tests/local_delivery.py
 python -IB tests/radio_delivery.py
+python -IB tests/radio_delivery.py --default-stamps
 python -IB tests/interop/check.py
 python -IB tests/map_burst.py
 ```
 
-Omitting `--fast-test` uses standard stamp work on the TCP pair. The map test also needs Playwright and Google Chrome. Run these checks one at a time. The companion guides describe [APK checks](android/README.md), [DEB and RPM checks](linux/README.md) and [R2 source verification](firmware/README.md).
+Omitting `--fast-test` uses standard stamp work on the TCP pair. For simulated radios, use `--default-stamps` to exercise the library defaults with a 720-second path deadline. The shorter radio test lowers the destination cost and value to 8 inside the test processes. Both radio modes load the Android Python bootstrap under host Python. They print changes in local stamp readiness, bytes written to the simulated adapter and whether each side learned the other peer's path. An adapter write alone provides no evidence of physical transmission. The longer check can time out during first contact.
+
+The map test also needs Playwright and Google Chrome. Run these checks one at a time. The companion guides describe [APK checks](android/README.md), [DEB and RPM checks](linux/README.md) and [R2 source verification](firmware/README.md).
 
 ## Next hardware checks
 

@@ -3,9 +3,13 @@
 Transport 1 uses a fake Android GATT byte bridge with short reads. Transport 2
 uses the Wi-Fi adapter with a loopback socket injected instead of a LAN host.
 Only DATA frames are exchanged. All command responses are simulated.
+
+Use --default-stamps for the slower first-contact check. Both modes run
+the Android Python bootstrap in the child processes on the host.
 """
 from contextlib import ExitStack
 import json
+import os
 from pathlib import Path
 import socket
 import sys
@@ -13,11 +17,20 @@ import tempfile
 import threading
 import time
 
+if __name__ == "__main__" and sys.flags.optimize:
+    raise SystemExit("radio_delivery.py requires assertions. Run without -O or -OO.")
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from local_delivery import Peer, deliver, guard_test_process, until
 
 root = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(root / "android/app/src/main/python"), str(root / "messenger")]
+IS_PEER = __name__ == "__main__" and len(sys.argv) == 6 and sys.argv[3] == "--peer"
+if IS_PEER:
+    # Set the platform before the first import of RNS in each peer.
+    os.environ["ANDROID_ROOT"] = "/system"
+    import android_runtime
+    android_runtime.engine()
 import radio_runtime as r
 
 
@@ -42,10 +55,13 @@ class Fragmented:
         self.sock.close()
 
 
-def child(folder, port, mode):
+def child(folder, port, mode, policy):
     guard_test_process()
-    # Reduce proof-of-work only inside these isolated processes.
-    r.CONFIG += b"\n[stamps]\ndestination_cost = 8\ndestination_value = 8\n"
+    assert r.RNS.vendor.platformutils.is_android()
+    assert r.RNS.Stamps.job_android is r.RNS.Stamps.job_simple
+    assert mode in ("ble", "wifi") and policy in ("fast", "default")
+    if policy == "fast":
+        r.CONFIG += b"\n[stamps]\ndestination_cost = 8\ndestination_value = 8\n"
     sock = socket.create_connection(("127.0.0.1", int(port)), timeout=5)
     output = sys.stdout
     output.reconfigure(encoding="utf-8")
@@ -60,19 +76,48 @@ def child(folder, port, mode):
     emit(r.start_radio(folder, mode, transport, 915000000, 125000, 7, 5, 13))
     for line in sys.stdin:
         cmd, *args = json.loads(line)
-        if cmd == "learned":
+        if cmd == "progress":
             dest = bytes.fromhex(args[0])
-            emit(json.dumps(r.RNS.Identity.recall(dest) is not None and r.RNS.Transport.has_path(dest)))
+            local = r.messenger._active().dest
+            emit(json.dumps(dict(online=r._radio.online, ready=local.stamp is not None,
+                                 value=local.target_value, tx=r._radio.txb,
+                                 learned=r.RNS.Identity.recall(dest) is not None and r.RNS.Transport.has_path(dest))))
+            continue
         if cmd == "shutdown":
             result = r.shutdown()
             assert json.loads(result)["standby_confirmed"]
             emit(result)
             break
-        if cmd != "learned":
-            emit(getattr(r.messenger, cmd)(*args))
+        emit(getattr(r.messenger, cmd)(*args))
 
 
-def test_pair():
+def check_paths(peers, policy):
+    start = time.monotonic()
+    previous = [None, None]
+
+    def sample():
+        current = []
+        for i, peer in enumerate(peers):
+            state = peer.run("progress", peers[1-i].address)
+            assert state["online"]
+            assert state["value"] == (25 if policy == "default" else 8)
+            if state != previous[i]:
+                # Local counters describe the interface write, never RF delivery.
+                print(f'{time.monotonic()-start:.2f}s {("ble","wifi")[i]} '
+                      f'stamp_ready={state["ready"]} adapter_tx_bytes={state["tx"]} '
+                      f'peer_path={state["learned"]}', flush=True)
+                previous[i] = state
+            current.append(state)
+        return current
+
+    assert all(not s["learned"] and not s["ready"] and s["tx"] == 0 for s in sample())
+    for peer in peers:
+        assert peer.run("announce")["ok"]
+    until(lambda: all(s["ready"] and s["tx"] > 0 and s["learned"] for s in sample()),
+          720 if policy == "default" else 60)
+
+
+def test_pair(policy="fast"):
     commands = [[], []]
     boards = [None, None]
     errors = []
@@ -118,7 +163,7 @@ def test_pair():
         with ExitStack() as clients:
             for i, mode in enumerate(("ble", "wifi")):
                 threading.Thread(target=serve, args=(i,), daemon=True).start()
-                peer = Peer(Path(tmp) / mode, port, __file__, [mode])
+                peer = Peer(Path(tmp) / mode, port, __file__, ["--peer", mode, policy])
                 peers.append(peer)
                 clients.callback(peer.stop)
                 sockets.callback(boards[i].close)
@@ -130,8 +175,7 @@ def test_pair():
             time.sleep(8)
             assert commands[1].count((8, b"\x73")) >= 3
             print("PASS Wi-Fi idle keepalive", flush=True)
-            assert a.run("announce")["ok"] and b.run("announce")["ok"]
-            until(lambda: a.run("learned", b.address) and b.run("learned", a.address), 60)
+            check_paths(peers, policy)
             print("PASS synthetic radio paths", flush=True)
             deliver(a, b, "BLE \u2192 Wi-Fi")
             deliver(b, a, "Wi-Fi \u2192 BLE")
@@ -146,7 +190,11 @@ def test_pair():
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1:
-        child(*sys.argv[1:])
-    else:
+    if IS_PEER:
+        child(sys.argv[1], sys.argv[2], sys.argv[4], sys.argv[5])
+    elif sys.argv[1:] == ["--default-stamps"]:
+        test_pair("default")
+    elif len(sys.argv) == 1:
         test_pair()
+    else:
+        raise SystemExit("usage: radio_delivery.py [--default-stamps]")
