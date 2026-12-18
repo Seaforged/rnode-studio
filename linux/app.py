@@ -161,7 +161,7 @@ def verification_notice(pending, expired):
 
 
 def first_contact(peer, messages, announced):
-    # Anyone who has written to us must already hold our announced identity. Before that, guide the user.
+    # Use verified incoming history for the reminder only. Paths can still expire.
     if not peer or any(not m["outgoing"] and m["peer"] == peer for m in messages):
         return ""
     if not announced:
@@ -464,7 +464,7 @@ class Desktop:
                                    "Ask the recipient to announce their address first." if not peer
                                    else "No recent messages for this address.", "empty")
         for msg in rows:
-            sender = "You" if msg["outgoing"] else "Recipient"
+            sender = "You" if msg["outgoing"] else "Peer"
             state = msg["state"]
             if msg["outgoing"] and state == "delivered":
                 # The remote LXMF stack can acknowledge before an app filters a message.

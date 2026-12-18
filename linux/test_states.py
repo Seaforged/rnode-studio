@@ -309,10 +309,12 @@ def unverified_rows_never_show():
 
 
 def acknowledgement_wording_is_kept():
-    ui = connected(row(PEER, "Mine", outgoing=True, state="delivered"),
+    ui = connected(row(PEER, "Their reply"),
+                   row(PEER, "Mine", outgoing=True, state="delivered"),
                    row(PEER, "Later", outgoing=True, state="queued"))
     ui.to_address.set(PEER)
     assert ACK in shown(ui) and "delivered" not in shown(ui) and "queued" in shown(ui)
+    assert "Peer    " in shown(ui) and "Recipient    " not in shown(ui)
 
 
 def polling_requests_status_only():
