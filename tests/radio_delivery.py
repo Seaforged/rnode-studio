@@ -82,7 +82,8 @@ def child(folder, port, mode, policy):
             progress = json.loads(r.status())
             assert progress["ok"] and progress["stamp"] not in ("failed", "unsaved")
             emit(json.dumps(dict(online=r._radio.online, ready=progress["stamp"] == "ready",
-                                 value=local.target_value, tx=progress["tx_bytes"], writes=progress["announce_writes"],
+                                 value=local.target_value, tx=progress["tx_bytes"], rx=progress["rx_bytes"],
+                                 accepted=r._radio.rxb, writes=progress["announce_writes"],
                                  learned=r.RNS.Identity.recall(dest) is not None and r.RNS.Transport.has_path(dest))))
             continue
         if cmd == "shutdown":
@@ -107,6 +108,7 @@ def check_paths(peers, policy):
                 # Local counters describe the interface write, never RF delivery.
                 print(f'{time.monotonic()-start:.2f}s {("ble","wifi")[i]} '
                       f'stamp_ready={state["ready"]} adapter_tx_bytes={state["tx"]} '
+                      f'adapter_rx_bytes={state["rx"]} accepted_bytes={state["accepted"]} '
                       f'peer_path={state["learned"]}', flush=True)
                 previous[i] = state
             current.append(state)
@@ -121,6 +123,12 @@ def check_paths(peers, policy):
         assert peer.run("announce")["ok"]
     until(lambda: all(s["ready"] and s["tx"] > 0 and s["writes"] == 1 and s["learned"]
                       for s in sample()), 60)
+    # One direct announcement in each direction, no losses or extra packets.
+    # RNS owns the accepted-byte count and updates it just after path discovery.
+    def accounted():
+        states = sample()
+        return all(s["rx"] == s["accepted"] == states[1-i]["tx"] for i, s in enumerate(states))
+    until(accounted, 3)
 
 
 def test_pair(policy="fast"):

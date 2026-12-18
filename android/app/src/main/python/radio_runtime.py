@@ -137,6 +137,9 @@ class Radio(Interface):
         self.changed = False
         self.standby = False
         self.early = []
+        # Transport.inbound owns rxb (accepted) and frxb (filtered). Keep the
+        # byte count of all DATA payloads presented to it separate from both.
+        self.data_received = 0
         self.local_destination = None
         self.announce_writes = 0
 
@@ -189,7 +192,7 @@ class Radio(Interface):
         try:
             for payload in self.early:
                 if self.online:
-                    self.rxb += len(payload)
+                    self.data_received += len(payload)
                     self.owner.inbound(payload, self)
             self.early.clear()
             while self.online:
@@ -213,7 +216,7 @@ class Radio(Interface):
                     if kind == ERROR or (kind == STATE and payload != b"\x01"):
                         return
                     if kind == DATA and payload and self.online:
-                        self.rxb += len(payload)
+                        self.data_received += len(payload)
                         self.owner.inbound(payload, self)
         except Exception:
             # A disconnected bridge may throw on any read. End the session
@@ -292,7 +295,11 @@ class _Preparation:
         self.result = None
         self.request = None
         self.thread = threading.Thread(target=self._run, name="Destination stamp", daemon=True)
-        self.thread.start()
+        try:
+            self.thread.start()
+        except RuntimeError:
+            # Preserve the session so Stop can still close the RNS singleton.
+            self.result = ("failed", time.monotonic())
 
     def _run(self):
         state = "failed"
@@ -322,7 +329,7 @@ class _Preparation:
         if radio is not None:
             writes = radio.announce_writes
             pending = self.request is not None and self.request[0] == writes
-            fields.update(announce_writes=writes, tx_bytes=radio.txb, rx_bytes=radio.rxb,
+            fields.update(announce_writes=writes, tx_bytes=radio.txb, rx_bytes=radio.data_received,
                           awaiting_write=pending and now-self.request[1] < 15,
                           write_unconfirmed=pending and now-self.request[1] >= 15)
         return fields

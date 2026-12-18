@@ -2,6 +2,16 @@
 
 This foreground client uses the [shared Python engine](../messenger/messenger.py) to send direct LXMF text and receive verified direct and opportunistic text over Reticulum. It supports one profile and one connection at a time. It does not run a background receiver, enable Reticulum transport forwarding or share GPS positions.
 
+## Prepare a radio address before first use
+
+The Android alpha 4 source adds **Prepare offline** for Bluetooth LE and direct RNode Wi-Fi. Alpha 3 lacks this option. Preparation uses the pinned Reticulum stamp settings. It can take several minutes and consume battery.
+
+1. Enter your display name, select either RNode mode and tap **Prepare offline**. You can do this before pairing a radio or joining its Wi-Fi network. Messenger opens its private profile without connecting to an interface.
+2. Keep Messenger in the foreground. The timer shows elapsed time. Closing early stops this attempt. When **Stamp ready and saved** appears, tap **Close Messenger** and reopen the app. The two radio modes share this saved stamp. The TCP mode uses separate Reticulum storage.
+3. Follow the connection steps below. You can also skip offline preparation. In that case the first radio connection prepares the stamp while online. **Announce** becomes available when preparation finishes. You still have to choose and confirm an announcement to share your display name.
+
+**Announce writes** counts complete local writes of ordinary announcements of this address. **TX** and **RX** count Reticulum data bytes at the app interface, including protocol traffic. Modem control commands and Wi-Fi keepalives are excluded. These counters reset with the connection. Only the remote peer can confirm it received and verified a message.
+
 ## Connect
 
 1. Enter a display name of up to 48 UTF-8 bytes. Choose one connection below.

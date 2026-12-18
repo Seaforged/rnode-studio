@@ -14,6 +14,11 @@ android_runtime.engine()
 import radio_runtime as radio
 import RNS
 
+with patch.object(radio.threading.Thread, "start", side_effect=RuntimeError):
+    failed = radio._Preparation(None)
+    assert failed.report(None)["stamp"] == "failed"
+    failed.stop()
+
 root, stage = Path(sys.argv[1]).resolve(), sys.argv[2]
 # Fixed lower test costs only in the disposable test profiles.
 radio.CONFIG += b"\n[stamps]\ndestination_cost = 8\ndestination_value = 8\n"
