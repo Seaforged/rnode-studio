@@ -54,7 +54,11 @@ def exchange():
             link, peer = listener.accept()
             with link:
                 assert peer[0] == "127.0.0.1"
-                until(root, lambda: ui.status["text"] == "Connected")
+                # A passive TCP listener has no Reticulum peer or delivery proof.
+                until(root, lambda: ui.status["text"] == "Interface online")
+                ui.snapshot(dict(connected=False, messages=[]))
+                assert ui.status["text"] == "Waiting for interface"
+                until(root, lambda: ui.status["text"] == "Interface online")
                 ui.body.insert("1.0", "Local test")
                 ui.send_button.invoke()
                 assert "32-digit" in ui.hint["text"] and not ui.pending
@@ -152,7 +156,7 @@ def two_desktops():
                 until(root, lambda: ui.address or not ui.backend)
                 assert ui.address and not ui.backend.proc.daemon, ui.hint["text"]
                 assert os.getpgid(ui.backend.proc.pid) == ui.backend.proc.pid
-            until(root, lambda: all(w.status["text"] == "Connected" for w in windows))
+            until(root, lambda: all(w.status["text"] == "Interface online" for w in windows))
             # Let the sender find the receiver but delay the reverse announcement.
             # A delivery proof can arrive before the receiver can verify any text.
             receiver, writer = windows

@@ -396,7 +396,7 @@ class Desktop:
         return "break"
 
     def snapshot(self, data):
-        self.status.configure(text="Connected" if data["connected"] else "Waiting for link")
+        self.status.configure(text="Interface online" if data["connected"] else "Waiting for interface")
         self.show_verification(verification_notice(count(data, "pending_verification"),
                                                    count(data, "expired_unverified")))
         existing = {m["id"] for m in self.messages}
