@@ -623,7 +623,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     #map-label-id {display:block;overflow-wrap:anywhere;font:12px/1.6 monospace;color:#a6e7ff}
     #map-label-actions {display:flex;flex-wrap:wrap;gap:8px}
     #map-label-actions button,#map-label-code {min-height:44px}
-    #map-label-code {width:8ch;text-transform:uppercase}
+    #map-label-code {width:8ch}
     #map-label-actions button {padding:6px 12px;border-radius:9px;border:1px solid #395164;background:#102635;color:#dbeafe}
     #map-label-actions button:enabled:hover {background:#245364}
     #map-label-actions button:disabled {opacity:.55}
@@ -6645,10 +6645,10 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
         if(next!==saved)editLabel();
       }
       function assignLabel(clear) {
-        const id=labelPeer.value, code=labelCode.value.trim().toUpperCase();
+        const id=labelPeer.value, input=labelCode.value.trim(), code=input.toUpperCase();
         if(!active || !generation || !roster.includes(id))return;
         if(!clear) {
-          if(!/^[0-9A-F]{4}$/.test(code)) {
+          if(!/^[0-9A-Fa-f]{4}$/.test(input)) {
             labelInfo.textContent='Use exactly four characters from 0–9 and A–F.';
             return;
           }

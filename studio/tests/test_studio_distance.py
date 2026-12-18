@@ -248,9 +248,10 @@ def test_temporary_board_labels_follow_full_identity(page):
     code = page.locator('#map-label-code')
     peer.select_option(twin)
     expect(page.locator('#map-label-id')).to_have_text(twin)
-    code.fill('A1B2C')
-    page.locator('#map-label-save').click()
-    expect(page.locator('#map-label-info')).to_contain_text('four characters')
+    for invalid in ('A1B2C', '\ufb0023'):  # A ligature can expand to FF when uppercased.
+        code.fill(invalid)
+        page.locator('#map-label-save').click()
+        expect(page.locator('#map-label-info')).to_contain_text('four characters')
     code.fill('a1b2')
     page.evaluate('feed.peers.reverse()')
     page.clock.run_for(1100)
