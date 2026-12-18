@@ -196,6 +196,7 @@ class Desktop:
         self.last_view = None
         self.next_status = 0
         self.announced = False
+        self.stamp_wait = None
         root.title("RNode Messenger")
         root.configure(bg=BG)
         root.minsize(760, 540)
@@ -396,7 +397,19 @@ class Desktop:
         return "break"
 
     def snapshot(self, data):
-        self.status.configure(text="Interface online" if data["connected"] else "Waiting for interface")
+        status = "Interface online" if data["connected"] else "Waiting for interface"
+        stamp = data.get("destination_stamp") if self.announced else None
+        if stamp == "pending":
+            now = time.monotonic()
+            if self.stamp_wait is None:
+                self.stamp_wait = now
+            minutes, seconds = divmod(int(now - self.stamp_wait), 60)
+            status += f"  ·  Local stamp pending {minutes}:{seconds:02d}"
+        else:
+            self.stamp_wait = None
+            if stamp == "ready":
+                status += "  ·  Local stamp ready"
+        self.status.configure(text=status)
         self.show_verification(verification_notice(count(data, "pending_verification"),
                                                    count(data, "expired_unverified")))
         existing = {m["id"] for m in self.messages}
@@ -420,7 +433,10 @@ class Desktop:
 
     def view(self):
         peer = address(self.to_address.get()) or ""
-        self.guide.configure(text=first_contact(peer, self.messages, self.announced))
+        guidance = first_contact(peer, self.messages, self.announced)
+        if guidance and self.stamp_wait is not None:
+            guidance = "First contact — wait for both local stamps. This can take several minutes."
+        self.guide.configure(text=guidance)
         if peer not in self.contacts:
             self.recent.selection_clear(0, "end")
         self.unread.discard(peer)
@@ -500,7 +516,7 @@ class Desktop:
                     self.body.delete("1.0", "end")
                 self.body.focus_set()
             self.note("Check the conversation for LXMF status." if op == "send"
-                      else "Announcement requested.")
+                      else "Announcement requested. Ask the other person to announce too.")
             if op == "announce" and data["ok"]:
                 self.announced = True
         if op == "status":

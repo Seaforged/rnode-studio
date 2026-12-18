@@ -16,6 +16,16 @@ import messenger as m
 
 
 class DeliveryEdges(unittest.TestCase):
+    def test_local_stamp_status_requires_an_actual_stamp(self):
+        def state():
+            return json.loads(self.inbox.snapshot())["destination_stamp"]
+        self.assertIsNone(state())
+        with patch.object(RNS.Transport, "STAMP_DESTINATIONS", True):
+            self.inbox.dest.stamp = None
+            self.assertEqual(state(), "pending")
+            self.inbox.dest.stamp = bytes(RNS.Identity.STAMPLENGTH)
+            self.assertEqual(state(), "ready")
+
     def setUp(self):
         stack = ExitStack()
         self.addCleanup(stack.close)

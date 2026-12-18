@@ -300,8 +300,14 @@ class _Inbox:
             if self.storage_error and not self.save():
                 raise UserError("Cannot save history. Check free space and profile permissions.")
             online = any(getattr(it, "online", False) for it in list(self.R.Transport.interfaces))
+            # Sample only. Waiting for a stamp here would block the inbox and shutdown.
+            # A local destination stamp cannot establish that a peer heard the announce.
+            stamp = None
+            if self.R.Transport.STAMP_DESTINATIONS:
+                stamp = "ready" if self.dest.stamp is not None else "pending"
             return _reply(ok=True, address=self.dest.hash.hex(), name=self.name,
-                          connected=online, messages=self.rows, pending_verification=len(self.held),
+                          connected=online, destination_stamp=stamp, messages=self.rows,
+                          pending_verification=len(self.held),
                           expired_unverified=self.expired_unverified)
 
 

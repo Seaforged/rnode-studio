@@ -282,6 +282,23 @@ def first_contact_guidance_on_compose():
     assert ui.backend.calls == [("announce", ())] * 2
 
 
+def local_stamp_tracks_announcement_only():
+    ui = connected(destination_stamp="pending")
+    ui.to_address.set(OTHER)
+    assert "stamp" not in ui.status["text"]
+    with patch.object(app.time, "monotonic", return_value=100):
+        ui.receive("announce", snapshot(destination_stamp="pending"))
+    assert "pending 0:00" in ui.status["text"] and "several minutes" in ui.guide["text"]
+    with patch.object(app.time, "monotonic", return_value=225):
+        ui.receive("status", dict(snapshot(destination_stamp="pending"), connected=False))
+    assert ui.status["text"] == "Waiting for interface  ·  Local stamp pending 2:05"
+    ui.receive("status", snapshot(destination_stamp="ready"))
+    assert ui.status["text"] == "Interface online  ·  Local stamp ready"
+    assert "ask them to announce" in ui.guide["text"]
+    ui.receive("status", snapshot())
+    assert ui.status["text"] == "Interface online" and not ui.backend.calls
+
+
 def unverified_rows_never_show():
     held = row(OTHER, "Unverified text", state="pending")  # in case an engine ever lists a held message
     ui = connected(row(PEER, "Verified"), held, pending_verification=1)
@@ -313,7 +330,8 @@ if __name__ == "__main__":
                   verification_banner_tracks_each_snapshot, polling_keeps_errors_and_drafts,
                   sending_uses_one_checked_address, conversations_match_any_accepted_form,
                   first_contact_guidance_on_compose, unverified_rows_never_show,
-                  acknowledgement_wording_is_kept, polling_requests_status_only):
+                  acknowledgement_wording_is_kept, polling_requests_status_only,
+                  local_stamp_tracks_announcement_only):
         try:
             check()
             print("PASS", check.__name__)
