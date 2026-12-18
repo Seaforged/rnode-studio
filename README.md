@@ -8,6 +8,8 @@ Configure and inspect RNodes, display opted-in GPS reports, and exchange direct 
 
 Alpha 3 updates Messenger on Android and Linux. The Studio alpha 2 ZIP and the 3c2ec00 firmware review ZIP retain their previous filenames and contents. The messaging fixes require no firmware update.
 
+**Android testing update.** The Galaxy S20 connected to an RNode over both Bluetooth LE and Wi-Fi. In both trials the PC peer failed to learn a path and the phone's radio reported zero transmitted bytes. Over-the-air messaging remains unverified. See the [physical test record](TESTING.md#physical-android-result).
+
 | Goal | Download | First step |
 | --- | --- | --- |
 | Send and receive text on Android | Messenger APK, Android 8.0 or later, arm64-v8a or x86_64 | [Choose paired Bluetooth LE, direct RNode Wi-Fi or a Reticulum TCP server](android/README.md). |

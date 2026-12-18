@@ -9,8 +9,22 @@ The [alpha 3 prerelease](https://github.com/Seaforged/rnode-studio/releases/tag/
 | Area | Verified | Still open |
 | --- | --- | --- |
 | Messenger | Twenty local unit tests passed. A separate upstream LXMF peer verified delayed first contact, signed direct and opportunistic text, ticketed replies, expiry and restart. Two simulated radio endpoints exchanged text and a 2,048-byte resource and accepted standby requests. | Independent checks on real Android and Linux radios, including disconnection and physical standby. |
-| Android | Two host test groups covered BLE callbacks and interface logic. Build, lint, APK signature, development certificate continuity and native library alignment checks passed. | Installation, accessibility and foreground delivery on a physical phone through paired BLE and direct RNode Wi-Fi. |
+| Android | Two host test groups covered BLE callbacks and interface logic. Build, lint, APK signature, development certificate continuity and native library alignment checks passed. A physical phone connected over both BLE and Wi-Fi and returned the modem to standby. | The receiving peer failed to learn a path during both physical tests. See the hardware result below. |
 | Linux | Two builds produced identical DEB and RPM files. Installed clients exchanged messages in both directions over loopback using Tk in Debian 12 and AlmaLinux 9.9 user spaces under WSL. Both packages were removed successfully. | Tests used cached dependencies and a shared kernel. Clean dependency installation, native graphical sessions and RHEL remain open. |
+
+## Physical Android result
+
+**Messaging remains blocked on the tested setup.** On December 17, 2026 the published alpha 3 APK was installed on a Galaxy S20 5G running Android 13. The installed package matched its published SHA-256. A validation message survived rotation in both directions. The phone used an existing Bluetooth bond with the board's Bluetooth enabled, then a separate temporary RNode Wi-Fi network. Each session used a fresh PC peer and a second physical RNode over USB.
+
+| Check | Paired BLE | Direct Wi-Fi |
+| --- | --- | --- |
+| Radio startup readback, Online and at least 15 seconds idle | Passed | Passed |
+| Peer learned a path after the phone requested Announce | No, observed for 125 seconds | No, observed for about 62 seconds |
+| Completed TX bytes reported by the phone's board after the run | 0 | 0 |
+| Normal Stop and independent USB standby checks | Passed | Passed |
+| Signed text and reply over the air | Not reached | Not reached |
+
+Online reports an active interface. Announce requests asynchronous work. Neither confirms a packet left the radio. These observations do not establish the reason for the delay or failure. The next trial needs to distinguish destination stamp preparation, submission to the phone's radio interface, modem completion and peer acceptance. Test interruption and recovery separately. TalkBack speech and accessibility remain open.
 
 ## Alpha 2 baseline
 
