@@ -7,9 +7,9 @@ from zipfile import ZipFile, ZipInfo
 
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "RNode-Studio-0.1.0-alpha5"
-REVISION = "f53e6de3f9ee911350fd03195697a82c5920d00e"
-BASE_DIGEST = "017b1ee371ccd4fe849282ff933699d26ae6893277e488542c6df2f967c57742"
+NAME = "RNode-Studio-0.1.0-alpha6"
+REVISION = "2d9769b537522fb3db2cc449d7b59a93aee70e1f"
+BASE_DIGEST = "5002d817f756988031f8cc12c9d6e456050e356d78fe6546808c18399342d9c1"
 DOCS = ("README.md", "gps_share.md")
 # Explicit membership keeps diagnostic logs, backups, local profiles and keys out of the ZIP.
 FILES = """THIRD_PARTY_NOTICES.md docs/r2-recovery.md docs/r2-service.md gps_read.py
@@ -40,7 +40,7 @@ def collect():
     files["LICENSE"] = read_source(ROOT / "LICENSE")
     files["REVISION.txt"] = (REVISION + "\n").encode()
     files["PROVENANCE.txt"] = (
-        f"{NAME} is the public test bundle for Studio 1.0.0-rc.16-dev.4.\n"
+        f"{NAME} is the test bundle for Studio 1.0.0-rc.16-dev.5.\n"
         "REVISION.txt identifies the tested Studio source before public packaging.\n"
         "All 51 Studio files, including both guides, match the pinned source after LF normalization.\n"
         "The bundle also includes the project's MIT LICENSE.\n"

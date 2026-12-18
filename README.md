@@ -2,13 +2,13 @@
 
 Configure and inspect RNodes, display opted-in GPS reports, and exchange direct text messages over Reticulum. This independent project includes the browser-based **Studio** configurator, the **Messenger** clients and a **Heltec V4 PA R2** firmware build.
 
-**[Studio alpha 5](https://github.com/Seaforged/rnode-studio/releases/tag/v0.1.0-alpha5)** · [Android alpha 4](https://github.com/Seaforged/rnode-studio/releases/tag/v0.1.0-alpha4) · [Linux and firmware downloads](https://github.com/Seaforged/rnode-studio/releases/tag/v0.1.0-alpha3) · [Test status](TESTING.md) · [Licenses](THIRD_PARTY.md)
+**[Studio and Linux alpha 6](https://github.com/Seaforged/rnode-studio/releases/tag/v0.1.0-alpha6)** · [Android alpha 4](https://github.com/Seaforged/rnode-studio/releases/tag/v0.1.0-alpha4) · [Firmware review package](https://github.com/Seaforged/rnode-studio/releases/tag/v0.1.0-alpha3) · [Test status](TESTING.md) · [Licenses](THIRD_PARTY.md)
 
 ## Choose a download
 
-Alpha 5 updates Studio only. Under **Advanced → GPS → Network map**, choose two enrolled peers or a peer and a revealed USB position. Studio estimates their horizontal separation while both fixes are under five seconds old. This feature requires no firmware update on already supported senders. GPS distance cannot predict radio coverage.
+Alpha 6 updates Studio and Linux Messenger. Under **Advanced → GPS → Network map**, use **Label boards on this map** to associate a four-character board label with a trusted peer for the current receiver session. Verify the full peer identity first. Choose two sources to estimate their horizontal separation while both fixes are under five seconds old. GPS distance cannot predict radio coverage.
 
-Use [alpha 4](https://github.com/Seaforged/rnode-studio/releases/tag/v0.1.0-alpha4) for Android Messenger and [alpha 3](https://github.com/Seaforged/rnode-studio/releases/tag/v0.1.0-alpha3) for Linux Messenger and the 3c2ec00 firmware review ZIP.
+Linux Messenger shows the local stamp wait after you request an announcement. **Interface online** means a local interface is available. **Local stamp ready** means Reticulum has a stamp for this destination. Confirm actual delivery on the receiving client. The Android APK remains at alpha 4 and the 3c2ec00 firmware review ZIP remains at alpha 3.
 
 **Android testing update.** A Galaxy S20 and a Windows test peer exchanged signed LXMF text and replies over LoRa using two RNodes. The phone connected by Bluetooth LE in one trial and direct Wi-Fi in the other. Both trials used prepared profiles. See the [physical test record](TESTING.md#physical-android-result) for scope and limitations.
 
@@ -19,7 +19,7 @@ Use [alpha 4](https://github.com/Seaforged/rnode-studio/releases/tag/v0.1.0-alph
 | Configure a radio, follow its screen or view the GPS map | Studio ZIP | [Extract and start Studio](studio/README.md). Python 3.11 and desktop Chrome are the reference setup. Start with the virtual device. |
 | Inspect custom firmware and check compatibility | R2 3c2ec00 review ZIP | [Read the target and recovery requirements](firmware/README.md). This is an application for a previously provisioned R2 with the correct layout. Exclude R8 and unverified targets. |
 
-Download the matching files and compare their hashes with **SHA256SUMS.txt** from the same release. The APK is signed with a development key. The DEB and RPM are unsigned. Treat every download as test software. A checksum checks file integrity, and does not independently verify the publisher.
+Compare downloads with the matching **.sha256** file or **SHA256SUMS.txt** from the same release. The APK is signed with a development key. The DEB and RPM are unsigned. Treat every download as test software. A checksum checks file integrity and does not independently verify the publisher.
 
 ## First exchange
 

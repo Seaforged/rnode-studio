@@ -2,6 +2,14 @@
 
 This prerelease is intended for controlled hardware validation. It is not production qualified.
 
+## Alpha 6 verification
+
+**Studio.** The packaged 1.0.0-rc.16-dev.5 page passed 62 distance and map UI cases in Chrome. Temporary labels follow the complete peer identity across roster reordering, even with identical shortened names. Labels clear on receiver change, feed failure or map closure. Render checks used synthetic positions at desktop, portrait and landscape sizes. The previous physical phone run used alpha 5. The new label controls still need a physical phone check.
+
+**USB.** On 18 December 2026 the final ZIP matched all 8,192 pixels of a Heltec V4 PA R2 running 3c2ec00 in each of three samples in Basic and three in Advanced. The two views sampled different idle pages. The check used an adapter to the physical USB port. It checks the logical display buffer. Optical brightness and the native browser chooser are outside this check.
+
+**Linux.** The alpha 6 DEB and RPM each rebuilt byte for byte. Each passed installation, two-way LXMF text with reduced destination stamp work, a 2,048-byte reply, profile restart and removal in disposable Debian 12 and AlmaLinux 9.9 filesystems under WSL. The final RPM also passed a default-cost run. Cold stamp preparation took about 127 and 282 seconds in that run. Each recipient displayed the exact signed text on the first attempt, and the senders separately saw acknowledgements. The Debian default-cost run passed before a caption change. A later reduced-cost Debian run took 52 seconds to observe the reply under load. The cause is unresolved. These tests used isolated TCP loopback and a virtual display. Physical radio links, native RHEL desktops and dependency downloads remain unverified for Linux.
+
 ## Studio GPS distance and device screen
 
 On 18 December 2026 two Heltec V4 PA senders running the 1105919 pilot sent reports over a direct 915 MHz link to a third board running 3c2ec00. The boards stayed on USB. A passive Windows receiver passed the received frames to Reticulum and checked the signed positions against the roster and canvas in Chrome. The test kept coordinates in memory. The two senders each recorded 908 transmitted payload bytes in each run.
