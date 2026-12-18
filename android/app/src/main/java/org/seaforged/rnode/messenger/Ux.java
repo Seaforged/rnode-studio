@@ -36,6 +36,24 @@ final class Ux {
         return note.isEmpty() ? null : note + "Ask new contacts to tap Announce.";
     }
 
+    static boolean stampAvailable(String state) {
+        return "ready".equals(state) || "unsaved".equals(state);
+    }
+
+    static String stampStatus(String state, long seconds, boolean offline,
+                              long writes, long tx, long rx, boolean pending, boolean unconfirmed) {
+        if ("failed".equals(state)) return "Stamp preparation failed. Close Messenger and retry.";
+        if (!stampAvailable(state)) return "Preparing stamp · " + seconds + " s";
+        if (offline) return "ready".equals(state)
+                ? "Stamp ready and saved. Close Messenger, then reopen it to connect your radio."
+                : "Could not save the stamp. Check storage and retry before connecting.";
+        String label = "ready".equals(state) ? "Stamp ready" : "Stamp ready for this session only";
+        label += " · Announce writes " + writes + " · TX " + tx + " B · RX " + rx + " B";
+        if (pending) return label + "\nWaiting for a local write…";
+        if (unconfirmed) return label + "\nNo new write confirmed. Check the connection before retrying.";
+        return label + "\nLocal interface counts only. Ask your contact to confirm receipt.";
+    }
+
     /** A failed radio start. Warn about standby only once the radio may have received commands. */
     static String startFailure(String problem, boolean reachedRadio) {
         if (!reachedRadio) return problem + " No radio settings were sent.";

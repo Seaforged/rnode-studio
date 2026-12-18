@@ -50,7 +50,7 @@ public final class MainActivity extends Activity implements MessengerHost.Listen
     };
     private MessengerHost app;
     private LinearLayout root;
-    private TextView error, connection, verify;
+    private TextView error, connection, verify, stamp;
     private Button action, announce;
     private Button select, exit;
     private CheckBox permit;
@@ -104,6 +104,7 @@ public final class MainActivity extends Activity implements MessengerHost.Listen
     private void handleBack() {
         if (app.busy || app.stopping) { toast("Wait for the current operation to finish."); return; }
         if (app.composing) showInbox();
+        else if (app.state != null && app.state.optBoolean("offline")) app.stop();
         else if (app.state != null) confirmStop();
         else finish();
     }
@@ -123,7 +124,7 @@ public final class MainActivity extends Activity implements MessengerHost.Listen
             } else exitProcess();
             return;
         }
-        int next = app.state == null ? 0 : app.composing ? 2 : 1;
+        int next = app.state == null ? 0 : app.state.optBoolean("offline") ? 3 : app.composing ? 2 : 1;
         if (next != screen) {
             hideKeyboard();
             screen = next;
@@ -132,16 +133,17 @@ public final class MainActivity extends Activity implements MessengerHost.Listen
             fields.clear();
             permit = null;
             exit = select = null;
-            error = connection = verify = null;
+            error = connection = verify = stamp = null;
             recipient = body = null;
             announce = null;
             if (screen == 0) setup();
             else if (screen == 1) inbox();
+            else if (screen == 3) preparation();
             else compose();
         }
         String issue = app.statusError != null ? app.statusError : app.error;
         if (screen == 0 && app.setupIssue != null) issue = issue == null ? app.setupIssue : app.setupIssue + "\n\n" + issue;
-        if (issue == null && app.mode != MessengerHost.TCP && app.state != null
+        if (issue == null && screen != 3 && app.mode != MessengerHost.TCP && app.state != null
                 && !app.state.optBoolean("connected")) {
             issue = "Radio disconnected. Check standby on the board. Stop and reopen to retry.";
         }
@@ -169,7 +171,16 @@ public final class MainActivity extends Activity implements MessengerHost.Listen
         }
         boolean canAct = !app.busy && !app.stopping;
         enable(action, canAct && (screen != 2 || ready));
-        if (announce != null) enable(announce, canAct && ready);
+        if (stamp != null) {
+            JSONObject s = app.state;
+            String note = Ux.stampStatus(s.optString("stamp"), s.optLong("stamp_seconds"), screen == 3,
+                    s.optLong("announce_writes"), s.optLong("tx_bytes"), s.optLong("rx_bytes"),
+                    s.optBoolean("awaiting_write"), s.optBoolean("write_unconfirmed"));
+            if (!TextUtils.equals(stamp.getText(), note)) stamp.setText(note);
+            stamp.setTextColor("failed".equals(s.optString("stamp")) || s.optBoolean("write_unconfirmed") ? ALERT : MUTED);
+        }
+        if (announce != null) enable(announce, canAct && ready && (app.mode == MessengerHost.TCP ||
+                (Ux.stampAvailable(app.state.optString("stamp")) && !app.state.optBoolean("awaiting_write"))));
         if (recipient != null) { recipient.setEnabled(canAct); body.setEnabled(canAct); }
         if (screen == 0) {
             for (View view : inputs) view.setEnabled(canAct);
@@ -286,6 +297,20 @@ public final class MainActivity extends Activity implements MessengerHost.Listen
         select = button(app.paired == null ? "Choose paired RNode" : app.pairedLabel,false,v -> picker());
         add(ble,select,10);
         inputs.add(select);
+        Button prepare = button("Prepare offline", false, v -> {
+            if (app.busy || app.stopping) return;
+            String name = value("name");
+            if (name.isEmpty() || name.getBytes(StandardCharsets.UTF_8).length > 48) {
+                invalid("name","Enter a display name of up to 48 bytes."); return;
+            }
+            saved.edit().putString("name",name).apply();
+            app.setupIssue = app.setupKey = null;
+            hideKeyboard();
+            app.prepare(name);
+        });
+        inputs.add(prepare);
+        add(rf,prepare,10);
+        add(rf,text("First time? Prepare your address stamp before starting the radio. This can take several minutes and uses battery. You can also prepare while connected.",14,MUTED,false),6);
         setting(rf,"freq","Frequency in Hz","Enter your permitted channel","",true);
         add(rf,text("Supported bands are 863–870 and 902–928 MHz. Match all values to the other radio.",14,MUTED,false),8);
         setting(rf,"bw","Bandwidth in Hz","125000, 250000 or 500000","125000",true);
@@ -412,6 +437,17 @@ public final class MainActivity extends Activity implements MessengerHost.Listen
         else invalid("ble",Ux.NEARBY);
     }
 
+    private void preparation() {
+        LinearLayout page = form();
+        add(page,text("Offline preparation",24,INK,true),10);
+        add(page,text("No radio or network is connected. The first stamp can take several minutes. Keep Messenger open.",16,MUTED,false),12);
+        stamp = text("",16,MUTED,true);
+        add(page,stamp,15);
+        addError(page);
+        action = button("Close Messenger",true,v->app.stop());
+        add(page,action,16);
+    }
+
     private void inbox() {
         LinearLayout head=column();
         head.setPadding(dp(16),dp(10),dp(16),dp(6));
@@ -444,6 +480,10 @@ public final class MainActivity extends Activity implements MessengerHost.Listen
         actions.addView(button("Stop",false,v->confirmStop()),weighted());
         add(head,actions,8);
         addError(head);
+        if (app.mode != MessengerHost.TCP) {
+            stamp = text("",13,MUTED,false);
+            add(head,stamp,6);
+        }
         // Below Stop and the error, so engine counts never push either out of the capped header.
         verify = text("",14,MUTED,false);
         verify.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);

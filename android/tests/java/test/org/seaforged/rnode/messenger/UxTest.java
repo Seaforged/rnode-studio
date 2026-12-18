@@ -4,6 +4,12 @@ package org.seaforged.rnode.messenger;
 public final class UxTest {
     public static void main(String[] args) {
         Check check = new Check("Ux");
+        check.that(!Ux.stampAvailable("working") && !Ux.stampAvailable("failed") &&
+                Ux.stampAvailable("ready") && Ux.stampAvailable("unsaved"), "stamp gating", null);
+        check.that(Ux.stampStatus("ready",10,true,0,0,0,false,false).contains("saved"), "offline ready", null);
+        check.that(!Ux.stampStatus("unsaved",10,true,0,0,0,false,false).contains("ready"), "failed save", null);
+        check.that(Ux.stampStatus("ready",10,false,0,50,0,false,true).contains("No new write"),
+                "other local traffic does not establish announcement", null);
         String hex = "0123456789abcdef0123456789abcdef";
         check.that(hex.equals(Ux.address(hex)), "plain address", Ux.address(hex));
         check.that(hex.equals(Ux.address(hex.toUpperCase())), "upper case is accepted", Ux.address(hex.toUpperCase()));

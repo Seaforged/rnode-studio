@@ -43,7 +43,12 @@ public final class MessengerHost extends Application {
     void startRadio(String name, Object transport, int freq, int bandwidth, int sf, int cr, int power) {
         if (state != null || busy || stopping || transport == null) return;
         File storage = new File(getNoBackupFilesDir(), "profile");
-        invoke("start_radio", storage.getAbsolutePath(), name, transport, freq, bandwidth, sf, cr, power);
+        invoke("start_radio", storage.getAbsolutePath(), name, transport, freq, bandwidth, sf, cr, power, true);
+    }
+
+    void prepare(String name) {
+        if (state != null || busy || stopping || mode == TCP) return;
+        invoke("prepare", new File(getNoBackupFilesDir(), "profile").getAbsolutePath(), name);
     }
 
     void poll() { if (state != null && !busy && !stopping && !polling) invoke("status"); }
@@ -80,7 +85,7 @@ public final class MessengerHost extends Application {
                     api = Python.getInstance().getModule("android_runtime").callAttr("engine");
                 }
                 PyObject module = api;
-                if (radio || "shutdown".equals(action)) {
+                if (mode != TCP || "shutdown".equals(action)) {
                     module = Python.getInstance().getModule("radio_runtime");
                     if (radio && args[2] instanceof BluetoothDevice) {
                         port = BlePort.connect(this, (BluetoothDevice) args[2]);
@@ -128,7 +133,8 @@ public final class MessengerHost extends Application {
         if (action.equals("shutdown")) {
             // Even a failed history flush is terminal for the RNS singleton.
             // Keep Stop latched and allow the user to acknowledge before exit.
-            stopWarning = Ux.stopWarning(mode != TCP, value != null && value.optBoolean("standby_confirmed"), problem);
+            stopWarning = Ux.stopWarning(mode != TCP && !state.optBoolean("offline"),
+                    value != null && value.optBoolean("standby_confirmed"), problem);
             state = null;
         } else if (problem != null) {
             if (action.equals("start_radio")) error = Ux.startFailure(problem, reachedRadio);

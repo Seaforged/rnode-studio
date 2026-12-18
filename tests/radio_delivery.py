@@ -73,14 +73,16 @@ def child(folder, port, mode, policy):
         transport = Fragmented(sock)
     def emit(value):
         print("RESULT " + value, file=output, flush=True)
-    emit(r.start_radio(folder, mode, transport, 915000000, 125000, 7, 5, 13))
+    emit(r.start_radio(folder, mode, transport, 915000000, 125000, 7, 5, 13, True))
     for line in sys.stdin:
         cmd, *args = json.loads(line)
         if cmd == "progress":
             dest = bytes.fromhex(args[0])
             local = r.messenger._active().dest
-            emit(json.dumps(dict(online=r._radio.online, ready=local.stamp is not None,
-                                 value=local.target_value, tx=r._radio.txb,
+            progress = json.loads(r.status())
+            assert progress["ok"] and progress["stamp"] not in ("failed", "unsaved")
+            emit(json.dumps(dict(online=r._radio.online, ready=progress["stamp"] == "ready",
+                                 value=local.target_value, tx=progress["tx_bytes"], writes=progress["announce_writes"],
                                  learned=r.RNS.Identity.recall(dest) is not None and r.RNS.Transport.has_path(dest))))
             continue
         if cmd == "shutdown":
@@ -88,7 +90,7 @@ def child(folder, port, mode, policy):
             assert json.loads(result)["standby_confirmed"]
             emit(result)
             break
-        emit(getattr(r.messenger, cmd)(*args))
+        emit(getattr(r, cmd)(*args))
 
 
 def check_paths(peers, policy):
@@ -110,11 +112,15 @@ def check_paths(peers, policy):
             current.append(state)
         return current
 
-    assert all(not s["learned"] and not s["ready"] and s["tx"] == 0 for s in sample())
+    def prepared():
+        states = sample()
+        assert all(not s["learned"] and s["writes"] == 0 and s["tx"] == 0 for s in states)
+        return all(s["ready"] for s in states)
+    until(prepared, 720 if policy == "default" else 60)
     for peer in peers:
         assert peer.run("announce")["ok"]
-    until(lambda: all(s["ready"] and s["tx"] > 0 and s["learned"] for s in sample()),
-          720 if policy == "default" else 60)
+    until(lambda: all(s["ready"] and s["tx"] > 0 and s["writes"] == 1 and s["learned"]
+                      for s in sample()), 60)
 
 
 def test_pair(policy="fast"):

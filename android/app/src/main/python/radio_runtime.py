@@ -22,6 +22,7 @@ MTU = 508
 LAN = tuple(map(ipaddress.ip_network, ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")))
 CONFIG = b"[reticulum]\nshare_instance = no\nenable_transport = no\n[interfaces]\n"
 _radio = None
+_prep = None
 
 
 def frame(cmd, data):
@@ -136,6 +137,8 @@ class Radio(Interface):
         self.changed = False
         self.standby = False
         self.early = []
+        self.local_destination = None
+        self.announce_writes = 0
 
     def __str__(self):
         return "Messenger[RNode]"
@@ -228,6 +231,19 @@ class Radio(Interface):
                 self.txb += len(data)
             except Exception:
                 self.detach()
+                return
+            # Reticulum's packet_sent also runs on some failed writes.
+            # Count only successful local adapter writes of our own ordinary
+            # announcements. Neither a path response nor a modem TX receipt.
+            if self.local_destination is not None:
+                try:
+                    packet = RNS.Packet(None, data)
+                    if (packet.unpack() and packet.packet_type == RNS.Packet.ANNOUNCE
+                            and packet.context == RNS.Packet.NONE
+                            and packet.destination_hash == self.local_destination):
+                        self.announce_writes += 1
+                except Exception:
+                    pass  # Diagnostics must never change delivery.
 
     def detach(self):
         with self.lock:
@@ -252,24 +268,116 @@ class Radio(Interface):
                     pass
 
 
-def start_radio(storageDir, displayName, transport, freqHz, bandwidthHz, spreadingFactor, codingRate, txPower):
+def _start_inbox(storageDir, displayName):
+    folder = Path(storageDir)
+    if not folder.is_absolute() or folder.is_symlink():
+        raise messenger.UserError("Use a private application folder.")
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    cfg = folder / "reticulum"
+    cfg.mkdir(mode=0o700, exist_ok=True)
+    path = cfg / "config"
+    if cfg.is_symlink() or path.is_symlink() or (path.exists() and path.read_bytes() != CONFIG):
+        raise messenger.UserError("Unexpected radio profile. Preserve your identity and check the configuration.")
+    if not path.exists():
+        messenger._write(path, CONFIG)
+    return messenger.start(str(folder), "", 0, displayName)
+
+
+class _Preparation:
+    """Single-process Android worker. Never request an announce from this thread."""
+    def __init__(self, dest):
+        self.dest = dest
+        self.started = time.monotonic()
+        self.cancel = threading.Event()
+        self.result = None
+        self.request = None
+        self.thread = threading.Thread(target=self._run, name="Destination stamp", daemon=True)
+        self.thread.start()
+
+    def _run(self):
+        state = "failed"
+        try:
+            d = self.dest
+            if not self.cancel.is_set() and d._await_stamp() and d.stamp is not None:
+                cached = RNS.Stamps.load_destination_stamp(d.hash, d.stamp_material(), d.target_value)
+                state = "ready" if cached and cached[0] == d.stamp else "unsaved"
+        except Exception:
+            pass  # No profile data or upstream exception text in UI or logs.
+        finally:
+            if not self.cancel.is_set():
+                self.result = (state, time.monotonic())
+
+    def stop(self):
+        self.cancel.set()
+        deadline = time.monotonic() + 1.5
+        # Stop may win the race with registration in the upstream worker.
+        while self.thread.is_alive() and time.monotonic() < deadline:
+            RNS.Stamps.cancel_work(self.dest.stamp_material())
+            self.thread.join(.05)
+
+    def report(self, radio):
+        now = time.monotonic()
+        state, end = self.result or ("working", now)
+        fields = dict(stamp=state, stamp_seconds=int(end-self.started), offline=radio is None)
+        if radio is not None:
+            writes = radio.announce_writes
+            pending = self.request is not None and self.request[0] == writes
+            fields.update(announce_writes=writes, tx_bytes=radio.txb, rx_bytes=radio.rxb,
+                          awaiting_write=pending and now-self.request[1] < 15,
+                          write_unconfirmed=pending and now-self.request[1] >= 15)
+        return fields
+
+
+def _report(raw):
+    result = json.loads(raw)
+    if result.get("ok") and _prep is not None:
+        result.update(_prep.report(_radio))
+    return messenger._reply(**result)
+
+
+def prepare(storageDir, displayName):
+    """Start a radio profile with the exact empty interface configuration."""
+    def begin():
+        global _prep
+        result = _start_inbox(storageDir, displayName)
+        if not json.loads(result)["ok"]:
+            return result
+        if RNS.Transport.interfaces or _radio is not None:
+            messenger.shutdown()
+            raise messenger.UserError("Offline preparation requires an empty interface list.")
+        _prep = _Preparation(messenger._active().dest)
+        return _report(result)
+    return messenger._call(begin)
+
+
+def status():
+    return _report(messenger.status())
+
+
+def announce():
+    if _radio is None or not _radio.online or _prep is None:
+        return messenger._reply(ok=False, error="Radio offline.")
+    state = _prep.report(_radio)
+    if state["stamp"] not in ("ready", "unsaved") or state["awaiting_write"]:
+        return messenger._reply(ok=False, error="Wait for preparation or the pending announcement.")
+    _prep.request = (_radio.announce_writes, time.monotonic())
+    return _report(messenger.announce())
+
+
+def send(destination, body):
+    if _radio is None or not _radio.online:
+        return messenger._reply(ok=False, error="Radio offline.")
+    return _report(messenger.send(destination, body))
+
+
+def start_radio(storageDir, displayName, transport, freqHz, bandwidthHz, spreadingFactor, codingRate, txPower,
+                prepare_stamp=False):
     def connect():
-        global _radio
+        global _radio, _prep
         if isinstance(transport, str):
             Wifi.address(transport)
         params = radio_params(freqHz, bandwidthHz, spreadingFactor, codingRate, txPower)
-        folder = Path(storageDir)
-        if not folder.is_absolute() or folder.is_symlink():
-            raise messenger.UserError("Use a private application folder.")
-        folder.mkdir(mode=0o700, parents=True, exist_ok=True)
-        cfg = folder / "reticulum"
-        cfg.mkdir(mode=0o700, exist_ok=True)
-        path = cfg / "config"
-        if cfg.is_symlink() or path.is_symlink() or (path.exists() and path.read_bytes() != CONFIG):
-            raise messenger.UserError("Unexpected radio profile. Preserve your identity and check the configuration.")
-        if not path.exists():
-            messenger._write(path, CONFIG)
-        result = messenger.start(str(folder), "", 0, displayName)
+        result = _start_inbox(storageDir, displayName)
         if not json.loads(result)["ok"]:
             return result
         radio = port = None
@@ -286,8 +394,12 @@ def start_radio(storageDir, displayName, transport, freqHz, bandwidthHz, spreadi
             status = messenger.status()
             if json.loads(status).get("ok") is not True:
                 raise messenger.UserError("Could not read Messenger status. Check storage and restart.")
+            if prepare_stamp:
+                dest = messenger._active().dest
+                radio.local_destination = dest.hash
+                _prep = _Preparation(dest)
             _radio = radio
-            return status
+            return _report(status) if prepare_stamp else status
         except Exception as e:
             if radio is not None:
                 radio.detach()
@@ -303,6 +415,8 @@ def start_radio(storageDir, displayName, transport, freqHz, bandwidthHz, spreadi
 
 
 def shutdown():
+    if _prep is not None:
+        _prep.stop()
     result = json.loads(messenger.shutdown())
     if _radio is not None:
         _radio.detach()

@@ -31,6 +31,13 @@ class AndroidChecks(unittest.TestCase):
                            check=True, timeout=60)
             self.assertEqual((Path(temp) / "result").read_text(), "ok")
 
+    def test_offline_preparation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            for stage in ("first", "cached", "cancel"):
+                subprocess.run([sys.executable, "-IB", str(HERE / "prepare_check.py"), temp, stage],
+                               check=True, timeout=40)
+                self.assertEqual((Path(temp) / stage).read_text(), "ok")
+
 
 if __name__ == "__main__":
     unittest.main()
