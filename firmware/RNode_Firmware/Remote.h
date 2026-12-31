@@ -151,13 +151,24 @@ void wifi_remote_close_all() {
   wr_state = WR_STATE_ON;
 }
 
+void wifi_remote_retire_client() {
+  #if BOARD_MODEL == BOARD_HELTEC32_V4
+    // A replacement waiting in the listener belongs to the next session.
+    connection.stop();
+    wr_state = WR_STATE_ON;
+  #else
+    wifi_remote_close_all();
+  #endif
+}
+
 void wifi_remote_check_active() {
   if (millis()-wr_last_read >= WR_READ_TIMEOUT_MS) {
     // wifi_dbg("Connection activity timed out"); // TODO: Remove debug
     if (connection && connection.connected()) {
-      connection.stop();
-      wifi_remote_close_all();
-      host_disconnected();
+      wifi_remote_retire_client();
+      #if BOARD_MODEL != BOARD_HELTEC32_V4
+        host_disconnected();
+      #endif
     }
   }
 }
@@ -169,10 +180,14 @@ bool wifi_remote_available() {
       else                        { wifi_remote_check_active(); return false; }
     } else {
       // wifi_dbg("Client disconnected"); // TODO: Remove debug
-      wifi_remote_close_all();
+      wifi_remote_retire_client();
       return false;
     }
   } else {
+    #if BOARD_MODEL == BOARD_HELTEC32_V4
+      // FIN/RST can make the client false before connected() is checked.
+      if (wr_state == WR_STATE_CONNECTED) wr_state = WR_STATE_ON;
+    #endif
     WiFiClient client = remote_listener.available();
     if (!client) { return false; }
     else {
@@ -192,7 +207,7 @@ int wifi_remote_read() {
   if (connection && connection.available()) { return connection.read(); }
   else {
     // wifi_dbg("Error: No data to read from TCP socket"); // TODO: Remove debug
-    if (connection && !connection.connected()) { wifi_remote_close_all(); }
+    if (connection && !connection.connected()) { wifi_remote_retire_client(); }
     return -1;
   }
 }

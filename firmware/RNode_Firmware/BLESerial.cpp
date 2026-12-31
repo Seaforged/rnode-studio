@@ -46,6 +46,9 @@ void BLESerial::onDisconnect(BLEServer *server) {
   // Runs in the BLE task. Nothing from this link may be delivered to the next one.
   rx_buffer.purge();
   rxEpoch.fetch_add(1);
+  #if BOARD_MODEL == BOARD_HELTEC32_V4
+    disconnects.fetch_add(1);
+  #endif
   txPurge.store(true);
   bt_disconnect_callback(server);
   ble_server->startAdvertising();
@@ -92,12 +95,26 @@ size_t BLESerial::write(const uint8_t *buffer, size_t bufferSize) {
 }
 
 size_t BLESerial::write(uint8_t byte) {
+  #if BOARD_MODEL == BOARD_HELTEC32_V4
+  return writeForLink(byte, linkEpoch());
+}
+
+size_t BLESerial::writeForLink(uint8_t byte, uint32_t epoch) {
+  #endif
   dropStaleTx();
+  #if BOARD_MODEL == BOARD_HELTEC32_V4
+    if (epoch != linkEpoch()) return 0;
+    if (epoch != transmitEpoch) transmitBufferLength = 0;
+    transmitEpoch = epoch;
+  #endif
   if (bt_client_authenticated()) {
     if (ble_server->getConnectedCount() <= 0) { return 0; } else {
       const uint32_t limit = maxTransferSize.load();
       if (limit == 0) { transmitBufferLength = 0; return 0; }
       if (transmitBufferLength >= limit) flush();
+      #if BOARD_MODEL == BOARD_HELTEC32_V4
+        if (epoch != linkEpoch()) return 0;
+      #endif
       this->transmitBuffer[this->transmitBufferLength] = byte;
       this->transmitBufferLength++;
       if (this->transmitBufferLength >= limit) { flush(); }
@@ -111,6 +128,9 @@ size_t BLESerial::write(uint8_t byte) {
 void BLESerial::flush() {
   dropStaleTx();
   if (this->transmitBufferLength > 0) {
+    #if BOARD_MODEL == BOARD_HELTEC32_V4
+      if (transmitEpoch != linkEpoch()) { transmitBufferLength = 0; return; }
+    #endif
     if (!bt_client_authenticated() || ble_server->getConnectedCount() != 1 ||
         transmitBufferLength > maxTransferSize.load()) {
       transmitBufferLength = 0;
@@ -119,6 +139,9 @@ void BLESerial::flush() {
     TxCharacteristic->setValue(this->transmitBuffer, this->transmitBufferLength);
     this->transmitBufferLength = 0;
     this->lastFlushTime = millis();
+    #if BOARD_MODEL == BOARD_HELTEC32_V4
+      if (transmitEpoch != linkEpoch()) return;
+    #endif
     TxCharacteristic->notify(true);
   }
 }
@@ -169,6 +192,9 @@ void BLESerial::end() {
   BLEDevice::deinit();
   rx_buffer.purge();
   rxEpoch.fetch_add(1);
+  #if BOARD_MODEL == BOARD_HELTEC32_V4
+    disconnects.fetch_add(1);
+  #endif
   txPurge.store(true);
 }
 

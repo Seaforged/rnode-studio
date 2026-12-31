@@ -20,6 +20,18 @@ template<class Wire> class StudioBeacon {
     uint16_t interval=0, seconds=0, sent=0, bytes=0, used=0;
     bool prepared=false, running=false, fix=false, routed=false, handedOff=false;
     enum Input { Idle, Command, Payload, Escaped, Ignore } input=Idle;
+    // BGD1: one RAM summary of the latest sender preparation, kept until the next
+    // accepted prepare or a reset. Counts and session-relative times only, never a
+    // fix, key or packet. A lease is at most 3600 s and encodes are 250 ms apart,
+    // so only fresh epochs could pass 65535, and that count saturates.
+    enum End : uint8_t { EndTimer=1, EndUnstarted, EndUsb, EndButton, EndOffline,
+                         EndConflict, EndHost, EndEncoder, EndSetup };
+    struct Summary {
+        uint8_t tag[4], state, reason, flags;  // flags: 1 started, 8 report dropped at end
+        uint16_t seconds, first, last, epochs, gap, encodes, handoffs, aged, withdrawn,
+                 wait, ok, failed;
+        uint32_t utc;  // last counted epoch, never reported
+    } diag{};
     static uint16_t be16(const uint8_t* p) { return uint16_t(p[0])<<8 | p[1]; }
     static uint32_t be32(const uint8_t* p) { return uint32_t(be16(p))<<16 | be16(p+2); }
     static void put(uint8_t* p,uint16_t n) { p[0]=uint8_t(n>>8); p[1]=uint8_t(n); }
@@ -44,9 +56,10 @@ template<class Wire> class StudioBeacon {
             (relay.active() && (!radio_online || lora_bitrate<2500U || !studioRelayIdle())))) stop();
 #endif
         if (!prepared) return;
-        if (now-opened>=(running?uint32_t(seconds)*1000U:600000U) ||
-            !permitted() || (running && !radio_online)) stop();
-        else if (bytes && now-sampled>=2000U) discard();
+        if (now-opened>=(running?uint32_t(seconds)*1000U:600000U)) stop(running?EndTimer:EndUnstarted);
+        else if (!permitted()) stop(EndConflict);
+        else if (running && !radio_online) stop(EndOffline);
+        else if (bytes && now-sampled>=2000U) { ++diag.aged; discard(); }
     }
     uint16_t left(uint32_t now) const {
         const uint32_t elapsed=running?(now-opened)/1000U:0;
@@ -57,13 +70,19 @@ template<class Wire> class StudioBeacon {
 #ifdef STUDIO_RELAY
         if (relay.prepared()) return 2;
 #endif
-        if (op==4 && used==13) { stop(); return 0; }
+        if (op==4 && used==13) { stop(EndUsb); return 0; }
         if (op==2 && used==129) {
             if (running || !permitted() || gps.fieldActive()) return 2;
             const uint16_t period=be16(request+125), duration=be16(request+127);
             if (period<3 || period>300 || duration<60 || duration>3600) return 1;
-            stop();
+            // BGS1 retires a pending preparation before replacing its keys.
+            // Record that transition under its original nonce. A failed
+            // replacement never owns a summary or erases an ended session.
+            stop(EndSetup);
             if (!wire.begin(request+13,request+45)) return 5;
+            diag=Summary{};
+            memcpy(diag.tag,request+5,4);  // the host's nonce identifies this record
+            diag.state=1;
             memcpy(via,request+109,sizeof(via));
             for (uint8_t b:via) if (b) routed=true;
             interval=period;
@@ -86,20 +105,24 @@ template<class Wire> class StudioBeacon {
             if (!gps.beginBeacon()) return 2;
             opened=millis();
             running=true;
+            diag.state=2;
+            diag.flags|=1;
             return 0;
         }
         return 1;
     }
     void reply(StudioGPSPort& gps) {
         if (used<13 || !hw_ready || !device_init_done || !device_firmware_ok() || console_active) return;
+        const bool query=!memcmp(request,"BGD1",4);
 #ifdef STUDIO_RELAY
         const bool route=!memcmp(request,"BRL1",4);
-        if (!route && memcmp(request,"BGS1",4)) return;
+        if (!route && !query && memcmp(request,"BGS1",4)) return;
 #else
-        if (memcmp(request,"BGS1",4)) return;
+        if (!query && memcmp(request,"BGS1",4)) return;
 #endif
         for (unsigned i=0;i<4;++i)
             if (request[9+i]!=EEPROM.read(eeprom_addr(ADDR_SERIAL+i))) return;
+        if (query) { summary(); return; }  // before expire(): a read changes nothing
         expire(millis());
         uint8_t status[117]={};
         memcpy(status,request,13);
@@ -125,6 +148,27 @@ template<class Wire> class StudioBeacon {
             memcpy(status+101,via,16);
         }
         respond(status,sizeof(status));
+    }
+    // 49 bytes: header echo, result (1 refuses a malformed query with no data),
+    // state (0 none since boot, 1 prepared, 2 running, 3 ended), end reason, the
+    // prepare nonce, millis, flags, then BE16 sender seconds, first and last fresh
+    // fix seconds (FFFF none), fresh epochs, longest gap between them s, encodes, handoffs, aged
+    // out, withdrawn, longest queue wait ms, TX confirmed and TX failed.
+    void summary() const {
+        uint8_t out[49]={};
+        memcpy(out,request,13);
+        if (request[4]!=1 || used!=13) { out[13]=1; respond(out,sizeof(out)); return; }
+        const uint32_t now=millis();
+        out[14]=diag.state; out[15]=diag.reason;
+        memcpy(out+16,diag.tag,4);
+        put(out+20,uint16_t(now>>16)); put(out+22,uint16_t(now));
+        out[24]=diag.flags|(fix?2:0)|(bytes?4:0);
+        const uint16_t fields[]={running?uint16_t((now-opened)/1000U):diag.seconds,
+            diag.epochs?diag.first:uint16_t(0xffff),diag.epochs?diag.last:uint16_t(0xffff),
+            diag.epochs,diag.gap,diag.encodes,diag.handoffs,diag.aged,diag.withdrawn,
+            diag.wait,diag.ok,diag.failed};
+        for (unsigned i=0;i<12;++i) put(out+25+2*i,fields[i]);
+        respond(out,sizeof(out));
     }
     static void respond(const uint8_t *status,size_t length) {
         uint8_t frame[237]={FEND,CMD_BEACON};
@@ -154,10 +198,18 @@ public:
     bool pending() const { return bytes!=0; }
 #endif
     bool consumeButton(uint32_t heldMs) {
-        if (active()) { stop(); return true; }
+        if (active()) { stop(EndButton); return true; }
         return justStopped && uint32_t(millis()-stoppedAt)<heldMs;
     }
-    void stop() {
+    // The sketch's callers are host KISS data, radio settings, radio stop or sleep.
+    void stop(uint8_t why=EndHost) {
+        if (prepared) {  // the sender's record, never the relay's
+            diag.state=3;
+            diag.reason=why;
+            diag.utc=0;  // Keep only session-relative times once counting stops.
+            if (running) diag.seconds=uint16_t((millis()-opened)/1000U);
+            if (bytes) diag.flags|=8;
+        }
         if (active()) { justStopped=true; stoppedAt=millis(); }
 #ifdef STUDIO_RELAY
         if (relay.prepared()) relay.stop();
@@ -210,7 +262,17 @@ public:
         gps.beaconSample(frame,now);
         const uint32_t utc=be32(frame+26), age=be32(frame+8);
         fix=(frame[4]&0x27)==0x27 && utc>=946684800UL && utc<4102444800UL;
-        if (!fix) discard();
+        // fix drops between the GGA and RMC of every epoch, so measure fresh
+        // epochs and the device time between them, not fix transitions.
+        if (fix && age<1500U && utc!=diag.utc) {
+            const uint16_t t=uint16_t((now-opened)/1000U);
+            if (!diag.epochs) diag.first=diag.last=t;
+            if (diag.epochs!=0xffff) ++diag.epochs;  // a faulty receiver can outrun the clock
+            if (t-diag.last>diag.gap) diag.gap=uint16_t(t-diag.last);
+            diag.last=t;
+            diag.utc=utc;
+        }
+        if (!fix) { if (bytes) ++diag.withdrawn; discard(); }
         else if (!bytes && age<1500U && utc>lastUtc &&
                 (!lastUtc || now-lastEncode>=250U) &&
                 (!handedOff || now-lastSend>=uint32_t(interval)*1000U)) {
@@ -220,8 +282,9 @@ public:
             lastEncode=now;
             lastUtc=utc;
             sampled=now-age;
+            ++diag.encodes;
             bytes=uint16_t(wire.encode(datagram,frame,routed?via:nullptr));
-            if (!bytes || bytes>sizeof(datagram)) stop();
+            if (!bytes || bytes>sizeof(datagram)) stop(EndEncoder);
             expire(millis());
         }
         wipe(frame,sizeof(frame));
@@ -237,6 +300,8 @@ public:
         discard();
         handedOff=true;
         lastSend=millis();
+        ++diag.handoffs;
+        if (lastSend-lastEncode>diag.wait) diag.wait=uint16_t(lastSend-lastEncode);  // < 2000 ms
         return n;
     }
     void completed(bool success) {
@@ -246,7 +311,8 @@ public:
             return;
         }
 #endif
-        if (success) ++sent;
+        if (success) { ++sent; ++diag.ok; }
+        else ++diag.failed;
     }
     template<class Canvas> bool overlay(Canvas& canvas,bool draw,const char *id) const {
         if (!active() || !permitted()) return false;

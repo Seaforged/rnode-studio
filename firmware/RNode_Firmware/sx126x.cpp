@@ -467,17 +467,17 @@ int sx126x::endPacket() {
   buf[1] = 0x00;
   executeOpcodeRead(OP_GET_IRQ_STATUS_6X, buf, 2);
 
-  // Wait for TX done
-  bool timed_out = false;
-  uint32_t w_timeout = millis()+LORA_MODEM_TIMEOUT_MS;
-  while ((millis() < w_timeout) && ((buf[1] & IRQ_TX_DONE_MASK_6X) == 0)) {
+  // Unsigned elapsed time stays valid across the 32-bit millis rollover.
+  const uint32_t started = millis();
+  bool timed_out;
+  for (;;) {
+    timed_out = uint32_t(millis() - started) >= LORA_MODEM_TIMEOUT_MS;
+    if (timed_out || (buf[1] & IRQ_TX_DONE_MASK_6X)) break;
     buf[0] = 0x00;
     buf[1] = 0x00;
     executeOpcodeRead(OP_GET_IRQ_STATUS_6X, buf, 2);
-    yield();
+    if (!(buf[1] & IRQ_TX_DONE_MASK_6X)) yield();
   }
-
-  if (!(millis() < w_timeout)) { timed_out = true; }
 
   // Clear IRQs
   uint8_t mask[2];
@@ -862,9 +862,13 @@ void ISR_VECT sx126x::handleDio0Rise() {
   buf[0] = 0x00;
   buf[1] = 0x00;
   executeOpcodeRead(OP_GET_IRQ_STATUS_6X, buf, 2);
-  executeOpcode(OP_CLEAR_IRQ_STATUS_6X, buf, 2);
+  // TX_DONE belongs to the endPacket() poll. Acknowledging it here could hide a completed transmission.
+  uint8_t ack[2] = { buf[0], uint8_t(buf[1] & ~IRQ_TX_DONE_MASK_6X) };
+  executeOpcode(OP_CLEAR_IRQ_STATUS_6X, ack, 2);
 
-  if ((buf[1] & IRQ_PAYLOAD_CRC_ERROR_MASK_6X) == 0) {
+  // An interrupt edge alone does not establish that a packet arrived.
+  if ((buf[1] & IRQ_RX_DONE_MASK_6X) != 0 &&
+      (buf[1] & IRQ_PAYLOAD_CRC_ERROR_MASK_6X) == 0) {
     _packetIndex = 0;
     uint8_t rxbuf[2] = {0}; // Read packet length
     executeOpcodeRead(OP_RX_BUFFER_STATUS_6X, rxbuf, 2);

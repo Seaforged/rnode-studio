@@ -550,3 +550,168 @@ def test_stalled_start_original_timeout_and_no_late_success(page, mode):
     assert [q[4] for q in requests(page)] == [1, 2, 3]
     expect(page.locator('#relay-status')).not_to_contain_text('Active')
     expect(page.locator('#relay-stop')).to_be_enabled()
+
+
+def tap(page, selector):
+    page.click(selector)
+    page.clock.run_for(50)  # the redraw waits for a frame
+
+
+def timed(page, setup=board):
+    """The checked board under a clock that only moves when the test moves it."""
+    page.clock.install(time='2026-12-01T12:00:00Z')
+    page.reload()
+    expect(page.locator('#pipe-status-text')).to_contain_text('Simulator')
+    page.click('#btn-ui-advanced')
+    setup(page)
+    page.clock.pause_at(page.evaluate('new Date(Date.now()+1000).toISOString()'))
+
+
+def timed_prepare(page):
+    timed(page)
+    page.fill('#relay-destination', DEST.hex())
+    tap(page, '#relay-prepare')
+    expect(page.locator('#relay-start')).to_be_enabled()
+
+
+def background(page):
+    page.evaluate("""()=>{
+        for(const hidden of [true,false]) {
+            Object.defineProperty(document,'hidden',{configurable:true,value:hidden});
+            document.dispatchEvent(new Event('visibilitychange'));
+        }
+    }""")
+
+
+def ops(page):
+    return [q[4] for q in requests(page)]
+
+
+def test_relay_preparation_lease_ends_locally_and_a_check_does_not_renew_it(page):
+    timed_prepare(page)
+    age = page.locator('#relay-age')
+    page.clock.run_for(300000)
+    # The line is redrawn once a second, so it can be up to a second behind.
+    expect(age).to_contain_text(re.compile(r'Prepared (4 min 59|5 min 0) s ago · about 5 min [01] s'))
+    tap(page, '#relay-check')
+    expect(age).to_contain_text('Prepared 5 min 0 s ago')
+    page.clock.run_for(299000)
+    expect(page.locator('#relay-start')).to_be_enabled()
+    page.clock.run_for(2000)
+    expect(page.locator('#relay-start')).to_be_disabled()
+    expect(age).to_contain_text('more than 10 minutes old')
+    expect(page.locator('#relay-label')).to_have_text('Preparation expired')
+    # A board that still reports it, with a slower clock, does not reopen Start.
+    tap(page, '#relay-check')
+    expect(page.locator('#relay-start')).to_be_disabled()
+    assert ops(page) == [1, 2, 1, 1]
+    tap(page, '#relay-stop')
+    page.fill('#relay-destination', DEST.hex())
+    tap(page, '#relay-prepare')
+    expect(page.locator('#relay-start')).to_be_enabled()
+    assert ops(page) == [1, 2, 1, 1, 4, 2]
+
+
+def test_relay_start_rechecks_the_lease_at_the_confirming_tap(page):
+    timed_prepare(page)
+    page.clock.run_for(598500)
+    tap(page, '#relay-start')
+    page.check('#confirm-hardware')
+    page.clock.run_for(1500)
+    tap(page, '#modal-confirm')
+    expect(page.locator('#relay-feedback')).to_contain_text('Relay not started')
+    expect(page.locator('#relay-start')).to_be_disabled()
+    assert ops(page) == [1, 2]
+
+
+def test_relay_active_countdown_is_an_estimate_and_never_becomes_off(page):
+    timed_prepare(page)
+    start(page)
+    page.clock.run_for(50)
+    age, status = page.locator('#relay-age'), page.locator('#relay-status')
+    expect(status).to_contain_text('300 s left at this check')
+    page.clock.run_for(100000)
+    expect(age).to_contain_text(re.compile(r'Checked 1 min (39|40) s ago · about 3 min 2[01] s left'))
+    expect(age).to_contain_text('estimate')
+    assert age.get_attribute('role') is None and not age.get_attribute('aria-live')
+    # A reply restarts the estimate from what the board said.
+    page.evaluate('mock.relay.set([3,0,150,0,2],14)')
+    tap(page, '#relay-check')
+    expect(age).to_contain_text('about 2 min 30 s left')
+    page.clock.run_for(151000)
+    expect(age).to_contain_text('not confirmed')
+    expect(page.locator('#relay-label')).to_have_text('Check required')
+    expect(status).not_to_contain_text(re.compile('relay off', re.I))
+    expect(page.locator('#relay-stop')).to_have_text('Stop relay')
+    assert ops(page) == [1, 2, 3, 1]
+    tap(page, '#relay-stop')
+    expect(status).to_contain_text('Relay off')
+    assert ops(page) == [1, 2, 3, 1, 4]
+
+
+@pytest.mark.parametrize('event', ['background', 'sleep', 'profile'])
+def test_relay_needs_a_new_check_after_an_interruption(page, event):
+    timed_prepare(page)
+    page.clock.run_for(5000)
+    if event == 'background':
+        background(page)
+    elif event == 'sleep':
+        page.clock.fast_forward(30000)  # one jump, as timers see it after a sleep
+    else:
+        page.evaluate('()=>{state.device.live.sf=state.device.live.sf===9?10:9;renderAll()}')
+    page.clock.run_for(50)
+    expect(page.locator('#relay-start')).to_be_disabled()
+    expect(page.locator('#relay-age')).to_contain_text('Check status')
+    expect(page.locator('#relay-stop')).to_be_enabled()
+    assert ops(page) == [1, 2]  # nothing is asked by itself
+    tap(page, '#relay-check')
+    expect(page.locator('#relay-start')).to_be_enabled()
+    expect(page.locator('#relay-age')).to_contain_text('Prepared ' + ('35' if event == 'sleep' else '5') + ' s ago')
+    tap(page, '#relay-start')
+    page.check('#confirm-hardware')
+    background(page)
+    tap(page, '#modal-confirm')
+    expect(page.locator('#relay-feedback')).to_contain_text('Relay not started')
+    assert ops(page) == [1, 2, 1]
+    tap(page, '#relay-check')
+    start(page)
+    page.clock.run_for(50)
+    expect(page.locator('#relay-status')).to_contain_text('Active')
+    background(page)
+    expect(page.locator('#relay-age')).to_contain_text('Check status')
+    expect(page.locator('#relay-age')).not_to_contain_text('left')
+    tap(page, '#relay-stop')
+    expect(page.locator('#relay-status')).to_contain_text('Relay off')
+    assert ops(page) == [1, 2, 1, 1, 3, 4]
+
+
+def test_relay_prepared_elsewhere_starts_only_soon_after_a_check(page):
+    timed(page)
+    page.evaluate("""([id,dest])=>{
+        mock.relay[14]=1; mock.relay.set([1,44],15); mock.relay.set([0,20],21);
+        mock.relay.set(id,23); mock.relay.set(dest,39);
+    }""", [list(ONWARD), list(DEST)])
+    tap(page, '#relay-check')
+    age, button = page.locator('#relay-age'), page.locator('#relay-start')
+    expect(age).to_contain_text('did not see when')
+    expect(button).to_be_enabled()
+    page.clock.run_for(61000)
+    expect(button).to_be_disabled()
+    expect(age).to_contain_text('Check status')
+    tap(page, '#relay-check')
+    expect(button).to_be_enabled()
+    assert ops(page) == [1, 1, 1]
+
+
+def test_relay_late_old_board_reply_leaves_the_new_board_alone(page):
+    transport = prepare(page)
+    page.evaluate('()=>{mock.modify=p=>{mock.late=p}}')
+    page.click('#relay-check')
+    page.wait_for_function('!!mock.late')
+    page.evaluate('identify(124)')
+    page.evaluate('()=>{mock.feed(mock.late);mock.modify=p=>p}')
+    for selector in ('#relay-id', '#relay-age'):
+        expect(page.locator(selector)).to_be_empty()
+    expect(page.locator('#relay-start')).to_be_hidden()
+    assert transport not in page.locator('#relay').inner_text()
+    assert ops(page) == [1, 2, 1]

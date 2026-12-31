@@ -1,0 +1,3137 @@
+{
+  "reviewed": {
+    "sketch_tree": "65f227f8eb6aa4ca8eaaa81f6708eefc6e514797",
+    "sketch_files_sha256": "17a59f36bfcb2c5b1e84b8b7c10ae99373aaa3f5d47335ee11acf32ff0fc2cca",
+    "lock_sha256": "7554619707f3c4de1605ee465fb3546c1e877bb67b0dc83f88af97ccc255d275",
+    "elf_sha256": "2d6b5979a9e1b148eb9a3c3c1939d333e50e4b315250568a31b3e1a8db932f74",
+    "method": "The linker map of that ELF selected 981 members from 60 archives (sanitized list SHA-256 989b2b0a23f8d70328c2658369f1d272151adef3d73b616ccb9d3dfa9ef7b1e6). Selection is conservative: the linker can still discard a selected member's code. Each member of a precompiled ESP-IDF or ESP Insights archive in the locked bundle names its source file in its debug information. That file was read from the exact ESP-IDF v4.4.7, submodule or ESP Insights commit, compared by Git blob ID, and its copyright and license lines were reviewed: 583 source files for 953 library members, 263 with third-party notices, 297 with only Espressif's Apache 2.0 notice and 23 with none. Five member names match two source files each, and both are listed. The ELF's line tables also name 79 ESP-IDF and submodule headers and included files whose code reached the image, 53 of them also shipped, unchanged, in the bundle. They were reviewed the same way: 20 with third-party notices, 58 with only Espressif's notice and 1 with none. Every reviewed file with third-party notices is carried here unchanged. Arduino core members were matched to the carried core source by name. The 158 members of binary-only archives, and those archives, equal the upstream archives by Git blob ID. OBJECTS.tsv lists every selected member and reviewed header, its source and the notices that cover it. Limits: the bundle does not record the esp32-arduino-lib-builder revision or any patch it applied, so library sources match by path and version, not by a rebuild; macros and data from headers leave no line rows of their own; toolchain sources and headers are covered only by the compiler's license files."
+  },
+  "sources": [
+    {
+      "from": "user/hardware/esp32/esp32/cores/esp32",
+      "to": "third_party/arduino-esp32/cores/esp32",
+      "sha256": "e9b72fa50e323abe9bae0288fd0f77e296f33d2da510450cb43434118d633be3",
+      "repository": "https://github.com/espressif/arduino-esp32",
+      "commit": "5e19e086c43d0fa5e5a596497ff8f11a0a43f6c2",
+      "upstream_tree": "340ab344ba7c2e599ab7ac740cec018e65f6eafe",
+      "note": "Every file equals the tag's file, plus core_version.h, which the 2.0.17 release package adds"
+    },
+    {
+      "from": "user/hardware/esp32/esp32/variants/esp32s3",
+      "to": "third_party/arduino-esp32/variants/esp32s3",
+      "sha256": "d7b069a8f0395c5264a4cef30d851593e0768f701327be6f361cb2f3ad70ca0f",
+      "repository": "https://github.com/espressif/arduino-esp32",
+      "commit": "5e19e086c43d0fa5e5a596497ff8f11a0a43f6c2",
+      "upstream_tree": "539b0b59eec9ee30f9cd91338841f1580e06e16e"
+    },
+    {
+      "from": "user/hardware/esp32/esp32/libraries/BLE",
+      "to": "third_party/arduino-esp32/libraries/BLE",
+      "sha256": "09695c5911e4143b2edb60fde0e56e51abef987826b256585aff4e08caf62b3a",
+      "repository": "https://github.com/espressif/arduino-esp32",
+      "commit": "5e19e086c43d0fa5e5a596497ff8f11a0a43f6c2",
+      "upstream_tree": "ecb7d278d02f5b5d1129c8da8b6d868c7e1c55bc"
+    },
+    {
+      "from": "user/hardware/esp32/esp32/libraries/EEPROM",
+      "to": "third_party/arduino-esp32/libraries/EEPROM",
+      "sha256": "1addf6cd5bff0cd4fb7d7631051e9a221d73eb737dc61ca5a8c21b3efac86bc0",
+      "repository": "https://github.com/espressif/arduino-esp32",
+      "commit": "5e19e086c43d0fa5e5a596497ff8f11a0a43f6c2",
+      "upstream_tree": "9b356124bd3ecc5f4eeb649615e1da6f450cb7d9"
+    },
+    {
+      "from": "user/hardware/esp32/esp32/libraries/FS",
+      "to": "third_party/arduino-esp32/libraries/FS",
+      "sha256": "865d636d4fdac1a450e30bfca407f4b3176e0b7ef70cc29fbb1d77485eb9a729",
+      "repository": "https://github.com/espressif/arduino-esp32",
+      "commit": "5e19e086c43d0fa5e5a596497ff8f11a0a43f6c2",
+      "upstream_tree": "80cd62992c69321a309ee4cf51a6248994e05d11"
+    },
+    {
+      "from": "user/hardware/esp32/esp32/libraries/SD",
+      "to": "third_party/arduino-esp32/libraries/SD",
+      "sha256": "273edd1f5b2a35ca575291ef3ecabd8e37b128bdaca0bbf9cdbf33f7996786e9",
+      "repository": "https://github.com/espressif/arduino-esp32",
+      "commit": "5e19e086c43d0fa5e5a596497ff8f11a0a43f6c2",
+      "upstream_tree": "a83fbbe8bb2f3d379554ea4e0f57d013a6198e7b"
+    },
+    {
+      "from": "user/hardware/esp32/esp32/libraries/SPI",
+      "to": "third_party/arduino-esp32/libraries/SPI",
+      "sha256": "18346ae67fc38be965d06625bb078affee1e2792034d289a9fda36ec8361e449",
+      "repository": "https://github.com/espressif/arduino-esp32",
+      "commit": "5e19e086c43d0fa5e5a596497ff8f11a0a43f6c2",
+      "upstream_tree": "71aed7217828ee7b9bc73711f3815262c519bd83"
+    },
+    {
+      "from": "user/hardware/esp32/esp32/libraries/SPIFFS",
+      "to": "third_party/arduino-esp32/libraries/SPIFFS",
+      "sha256": "a0bd6529126f6eba6db43da016c3b98d43e50c930c33902d49e53f5a14f55cfa",
+      "repository": "https://github.com/espressif/arduino-esp32",
+      "commit": "5e19e086c43d0fa5e5a596497ff8f11a0a43f6c2",
+      "upstream_tree": "c538e17b2392f75cfd5fe16b4c7d6f0996194271"
+    },
+    {
+      "from": "user/hardware/esp32/esp32/libraries/WebServer",
+      "to": "third_party/arduino-esp32/libraries/WebServer",
+      "sha256": "20cc942243589f53348a3a7fbaffd1a7106014c7ce3c075e3e480a2e257a7c0e",
+      "repository": "https://github.com/espressif/arduino-esp32",
+      "commit": "5e19e086c43d0fa5e5a596497ff8f11a0a43f6c2",
+      "upstream_tree": "71529d02033162b36d9d8b357a6f154bcf5ae82b"
+    },
+    {
+      "from": "user/hardware/esp32/esp32/libraries/WiFi",
+      "to": "third_party/arduino-esp32/libraries/WiFi",
+      "sha256": "79c210877ce9111dce4b746d59ead96872de9a421f3124ac75103df3240af08c",
+      "repository": "https://github.com/espressif/arduino-esp32",
+      "commit": "5e19e086c43d0fa5e5a596497ff8f11a0a43f6c2",
+      "upstream_tree": "de1e8142f7e49377a2d7cb7ba1576a8934993063"
+    },
+    {
+      "from": "user/hardware/esp32/esp32/libraries/Wire",
+      "to": "third_party/arduino-esp32/libraries/Wire",
+      "sha256": "d84cd8a8300c778a7ce78e82d734c6805fb5b286c0ccd4997732e79ed11e8757",
+      "repository": "https://github.com/espressif/arduino-esp32",
+      "commit": "5e19e086c43d0fa5e5a596497ff8f11a0a43f6c2",
+      "upstream_tree": "98d337544eec1a9c4a3c4615420d1d68bbf01d8e"
+    },
+    {
+      "from": "user/libraries/Adafruit_BusIO",
+      "to": "third_party/arduino-libraries/Adafruit_BusIO",
+      "sha256": "4eb8ca005dd5855a64759a768ab54040b5faf4f21499c25e84cdbc49dff8f033",
+      "version": "1.17.4",
+      "archive": "https://downloads.arduino.cc/libraries/github.com/adafruit/Adafruit_BusIO-1.17.4.zip",
+      "archive_sha256": "c7bab1b6c6eee64b50964c8e149b795719a01f1d9dfcdcef170b35daa696349b",
+      "note": "Every file equals the archive the locked library index names"
+    },
+    {
+      "from": "user/libraries/Adafruit_GFX_Library",
+      "to": "third_party/arduino-libraries/Adafruit_GFX_Library",
+      "sha256": "251785c06b3c6116346aaef3837f928a1270408acdf769b3822fdbf617e2f5f8",
+      "version": "2.0.1",
+      "archive": "https://downloads.arduino.cc/libraries/github.com/adafruit/Adafruit_GFX_Library-2.0.1.zip",
+      "archive_sha256": "335081ecf86f2c47b7f931c06480ebb0ef20e72e22722c8f255613eefa1f1ad2",
+      "note": "Every file equals the archive the locked library index names"
+    },
+    {
+      "from": "user/libraries/Adafruit_SSD1306",
+      "to": "third_party/arduino-libraries/Adafruit_SSD1306",
+      "sha256": "c75c768ba4028c0652f240387f5164426afc031e69edb5bc7d0680318175aa7a",
+      "version": "2.5.18",
+      "archive": "https://downloads.arduino.cc/libraries/github.com/adafruit/Adafruit_SSD1306-2.5.18.zip",
+      "archive_sha256": "a10def273f62ebb915a4803c0280d64323f325b2d805efcba890983c1e0d4a9c",
+      "note": "Every file equals the archive the locked library index names"
+    },
+    {
+      "from": "user/libraries/Crypto",
+      "to": "third_party/arduino-libraries/Crypto",
+      "sha256": "22185b48b6e908094024e50f9d28343a7af5a30508970475f478d54d8b1ead35",
+      "version": "0.4.0",
+      "archive": "https://downloads.arduino.cc/libraries/github.com/OperatorFoundation/Crypto-0.4.0.zip",
+      "archive_sha256": "87dad2075e8c92b8599a501d23d7b5d887d212ef177b9da127eb6d28958a5f26",
+      "note": "Every file equals the archive the locked library index names"
+    }
+  ],
+  "notices": [
+    {
+      "from": "kit",
+      "path": "notices/arduino-esp32/LICENSE.md",
+      "sha256": "994ce1902a23c74519b5d118c6bbb657edabce91dd6b7cc825d86bb8f5c9780f",
+      "repository": "https://github.com/espressif/arduino-esp32",
+      "commit": "5e19e086c43d0fa5e5a596497ff8f11a0a43f6c2",
+      "upstream_path": "LICENSE.md",
+      "blob": "d55f6088e5e96fe5933ad3ac1025f32c9055d01f"
+    },
+    {
+      "from": "kit",
+      "path": "notices/cJSON/LICENSE",
+      "sha256": "a36dda207c36db5818729c54e7ad4e8b0c6fba847491ba64f372c1a2037b6d5c",
+      "repository": "https://github.com/DaveGamble/cJSON",
+      "commit": "87d8f0961a01bf09bef98ff89bae9fdec42181ee",
+      "upstream_path": "LICENSE",
+      "blob": "78deb0406d713ab9730e3c2447be1abdbd70b9a2"
+    },
+    {
+      "from": "kit",
+      "path": "notices/cJSON/cJSON.c",
+      "sha256": "de63e951ce3bc9b6938c7635575a6c90c3b364595b0b0f4c5ae8f9c83a43c17d",
+      "repository": "https://github.com/DaveGamble/cJSON",
+      "commit": "87d8f0961a01bf09bef98ff89bae9fdec42181ee",
+      "upstream_path": "cJSON.c",
+      "blob": "4e4979e99d56f471a07fef903378c8303e549e27"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "LICENSE",
+      "blob": "d645695673349e3947e8e5ae42332d0ac3164cd7"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/common/osi/alarm.c",
+      "sha256": "01125a20b2bc3fd2fe951c94672789dfe9f7f2b5d19434331992aa3f79511f42",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/common/osi/alarm.c",
+      "blob": "464bbc2c8973f768e53c4d0a195455a18bea59a0"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/common/osi/allocator.c",
+      "sha256": "bb106f1380fdea9a39271836f3eeac6d4919fd2fcc00ab055f286ce58fdfebda",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/common/osi/allocator.c",
+      "blob": "4d10e10f47eb31b48aebdaaa2afdc369c488941c"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/common/osi/fixed_queue.c",
+      "sha256": "5ae9cd99bc1d98f0a433722c583f73d350b824e89b823087e3e7dc4b6f92348c",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/common/osi/fixed_queue.c",
+      "blob": "0f1ba9b7c228a883be721162b710eb9061dd219c"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/common/osi/future.c",
+      "sha256": "c420a90e97c246f6790df0aea3886a79a89627822c71b54701f94f3abdbcdf97",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/common/osi/future.c",
+      "blob": "aee33b1c01ec75891b4895ee4847fcbccd5930ac"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/common/osi/hash_functions.c",
+      "sha256": "fdc9cd227b32eacb8e15cb88d2e7047efa24ee432eebf48e4f6de5621be58f3f",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/common/osi/hash_functions.c",
+      "blob": "d4a39ed462e611a2f7be66e4643ba8312c2d7e30"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/common/osi/hash_map.c",
+      "sha256": "b55e8c4cfd9e29e138c04b150a4307ec3cadcd00d3aad97c41df83cdd30f3a36",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/common/osi/hash_map.c",
+      "blob": "59942bfd41ba0c69d5c958e29f28da8de4f62cb8"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/common/osi/mutex.c",
+      "sha256": "021722cf2ef7f28772b31d8ef554179ef54aa8cadc46e563f8f49f7956f97112",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/common/osi/mutex.c",
+      "blob": "b7fe38a1ee334d2edc5332d3f33adadb115fe5b9"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/common/osi/semaphore.c",
+      "sha256": "7938a00c7eb2f110f8d196731e309e26230c78cac65dc360a15edc41a7150be9",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/common/osi/semaphore.c",
+      "blob": "14823160e34bc5c21eb874e2bd4cbe92c8918f83"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/common/osi/thread.c",
+      "sha256": "42702b54271f07e9e2b7116eaa4631d1e19586798b1672199e99df42cb9fffd1",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/common/osi/thread.c",
+      "blob": "dcbaf65f64a8ea26f2b3fd5a7515729f91c3afc0"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_common/include/mesh_atomic.h",
+      "sha256": "cbea591a76ad49071460637a6e4ac294bc81e4897ce9c5344325793c6bc71a44",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_common/include/mesh_atomic.h",
+      "blob": "6d62840e46e4ebc983617649f827302c5d70be69"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_common/include/mesh_buf.h",
+      "sha256": "8fe85e0a62b47f0779955f0059c575b278e7c8b084639f299ace85acb1bf8fbc",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_common/include/mesh_buf.h",
+      "blob": "33baa8cc81dd0f6cc6a992000791c5d1be6cb068"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_common/include/mesh_byteorder.h",
+      "sha256": "b3eef5f1587a32882c3a966a790a8283ca7dbb63881fe90740219d0c05a112a4",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_common/include/mesh_byteorder.h",
+      "blob": "0ccf2b5b9ea7b458d0a4de74611dd2424947b1c1"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_common/include/mesh_slist.h",
+      "sha256": "648d03315e16d7ce3aa451705a89ca6a9310af251da25605c787e8faaab2b8ba",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_common/include/mesh_slist.h",
+      "blob": "aaeb5407cb0a15eda64341721930a48f4abe98c8"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_common/include/mesh_timer.h",
+      "sha256": "d227969334e0baad8294ded545d499af67d6e6baf8f59877fc7c7b301ff25ab4",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_common/include/mesh_timer.h",
+      "blob": "5399c4e5c737798858f03aec09b95dc5b8993a86"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_common/mesh_atomic.c",
+      "sha256": "1cb664e0fa42b525e0b48dea1d1b4911ee1e4be70d412fd2cff121ca4697580b",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_common/mesh_atomic.c",
+      "blob": "67562bcc93b277992a8f35e9363804f4b1b6bc85"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_common/mesh_buf.c",
+      "sha256": "b64047994339ada2efd3c9f94326c4f7647e1c7b0ed4d7e51ebb361e32efba10",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_common/mesh_buf.c",
+      "blob": "7b01aa0ae4fa9bf9dafd9bb0ae2ed03d276b19f2"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_common/mesh_kernel.c",
+      "sha256": "26e90509fcf06b43f69b3bb5f21774f869939e47940df1c90f00851f4dd82e84",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_common/mesh_kernel.c",
+      "blob": "8d0e8b963df3829e78de6a8318fa6736f1404510"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_common/mesh_timer.c",
+      "sha256": "380c71acafc9e5dedec427f6ceb91768bfe4b2e6e40ac31f1167653a71eefb5d",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_common/mesh_timer.c",
+      "blob": "8b4fc75d2e2da101eee30a5fc203f14527777e59"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_common/mesh_util.c",
+      "sha256": "1dd262693860e804296bf8c9ca143eeda75452b331bd5c2719a24e11a160563d",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_common/mesh_util.c",
+      "blob": "24904023b91aa28993d49d5f60753fd8fc1bf87e"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_common/tinycrypt/src/aes_encrypt.c",
+      "sha256": "14dea6f1f075b94be9aa2801dcbd04a54135d60d47f175c4ffa73e437e1c3e08",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_common/tinycrypt/src/aes_encrypt.c",
+      "blob": "33c57079527e17b36f895ea188c9bc49aa7213c4"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_common/tinycrypt/src/cmac_mode.c",
+      "sha256": "70e8bc24bb8a286a9de0efb75c328d0bb6bbbde6596b4cdbacdf0f8c5ae8519a",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_common/tinycrypt/src/cmac_mode.c",
+      "blob": "a4e040428f9b57d88f267134ef0dd875a45b9dfe"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_common/tinycrypt/src/utils.c",
+      "sha256": "afd75980a1f55d33a30121024beacd749e93f185614464390339522ff283d59b",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_common/tinycrypt/src/utils.c",
+      "blob": "117ad7f57933edd3e9f2d95f5b94eb8c74c3af98"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/access.c",
+      "sha256": "b6f1698839b73316046ec829198aa3c38d75ffae58380fe3ada546ced66cd6c2",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_core/access.c",
+      "blob": "f110862d0839eac90518c93f8c6595f02c1ec15e"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/adv.c",
+      "sha256": "87794da69b5eba36d45f8dc015f4cdcc0e704b88d330aeead9f3668dcdd70541",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_core/adv.c",
+      "blob": "b8bcf38966e70760479fd5a2f9fa55f4180609d9"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/beacon.c",
+      "sha256": "a4ca19e1462914a016e93a2e5f907d5a1b46cb87c8a0918477f43ae27f04deec",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_core/beacon.c",
+      "blob": "981f88edcde10d8b5dc2100825c358343f3d71ef"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/bluedroid_host/mesh_bearer_adapt.c",
+      "sha256": "6b84ba02e8c512ee324a244a2ff9109ec307069d1d8dceedc73ccc481282b54f",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_core/bluedroid_host/mesh_bearer_adapt.c",
+      "blob": "1b0972c73ff682ab3dbf7fa1474228cad55b2a3a"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/cfg_srv.c",
+      "sha256": "6cda61f0e62eed037ae805aaa8c6aa52d30bd7738ac115f1a7903a1d2c16cc97",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_core/cfg_srv.c",
+      "blob": "1cbb569ee66c321bdcced499ec845100208d2849"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/crypto.c",
+      "sha256": "be29042d6e294a9c115e772f9fc1c12f16d8e4cb8fd1745d883864360eba162c",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_core/crypto.c",
+      "blob": "df3de5a2e7c635c4ccd6ab990545b59f82ee2ed8"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/crypto.h",
+      "sha256": "4e2a14c1ad5a4e7c88241f0acb88daa94f06898387a7b540d3fbc66b8804192f",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_core/crypto.h",
+      "blob": "e8b3450728c6639d60435a422696a55f388c4add"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/foundation.h",
+      "sha256": "9d033b0c15cefa0a588581f10a4fec81857bec426908bfbdbed31e0886f1d1ee",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_core/foundation.h",
+      "blob": "3855d93fb6fce21e2f2cdbd316d52d9356058159"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/health_srv.c",
+      "sha256": "02e32309d6775e962616882fdae6a963270e1e4f6192fa0ad81e421d7f08e2fa",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_core/health_srv.c",
+      "blob": "742948d5f9d5274ccd9fe675f65c46f6fc5050f7"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/include/mesh_access.h",
+      "sha256": "830e50e47c8c4a947b326650da68e36dd82488b5ea399105b9da01476237060c",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_core/include/mesh_access.h",
+      "blob": "66fbb7e43fba6e2c63b3d61c7abea5dbc5c54080"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/local_operation.c",
+      "sha256": "3d3c0c9fe588af4725f184e402b6346f4dccbe80b98ea8e0058ddf5ab66e07c2",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_core/local_operation.c",
+      "blob": "10f985f609b9d8a047b7befd51a3f8ac754b21e8"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/lpn.h",
+      "sha256": "535988208f5859842fa8b27e54a3f9d4dbd902658ecf69ef72800c06a98d2fe0",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_core/lpn.h",
+      "blob": "dbff49d624d464c2f15324f86a58d364f8368f57"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/main.c",
+      "sha256": "7461a7844299b87b101f766a37b7f58055ac75c7ba3eca68899a9d1f2ed7e5fe",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_core/main.c",
+      "blob": "a0a1b83813b32f4e63152ce9f028699debc7dd0a"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/net.c",
+      "sha256": "a3203a483dc315f838556ca373e3da5a2e48f0cbfc08fbb5ad5663098585d9bb",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_core/net.c",
+      "blob": "93b02a515e8c592bd3318f28d07f7ce571201b4c"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/scan.c",
+      "sha256": "11bb846df751134ec8d5a3d9b0216b310e2cb626f9e1afd93e310279e697c301",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_core/scan.c",
+      "blob": "b840eff9d0dcde35c96e0a74c5c3c5e22c7eaa49"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/transport.c",
+      "sha256": "44e82c895133d42ca4160bc6aca3f407a69e856bbd8bca64a382a8e357df7c76",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_core/transport.c",
+      "blob": "6cbf7d9fd51dc52eb5aa48fd170cbf59cf54e459"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_models/server/generic_server.c",
+      "sha256": "fda9f7f9ec23858555f7f12696c979d6a63ecab9291de83656e0bbb3f5d7594a",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_models/server/generic_server.c",
+      "blob": "2b04265a5b215c9b160782346cac213f80518eb5"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_models/server/lighting_server.c",
+      "sha256": "1daf13e1a9a6b8975bb1180c114a4a0c7dc0ed25da780fc0b587e033ff3c6f69",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_models/server/lighting_server.c",
+      "blob": "f0f034e5291da519fbafa51e2d7a0d850f39cb25"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_models/server/state_binding.c",
+      "sha256": "766bb31f6e2a8893be5f53402b16aa66e6654899be11992a80c59958dba2c4ac",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_models/server/state_binding.c",
+      "blob": "2bb1ba1950aaaa243d16bbb0150a2abddfe13d68"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/esp_ble_mesh/mesh_models/server/state_transition.c",
+      "sha256": "7bf6e00ac4be206bc91df08ab4e5a5846dc19ea5e8119290935d61416b255159",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/esp_ble_mesh/mesh_models/server/state_transition.c",
+      "blob": "3a819361bc1ab8c83437c373d12a3c0698b12cd9"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/bta/dm/bta_dm_act.c",
+      "sha256": "e4412697e7b20d69843e895bded47cb0a5be0fa58c722cc2c5e0627e936c3cb0",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/bta/dm/bta_dm_act.c",
+      "blob": "0af3cc602ddc470f478cbc7e43e3890f3e90df50"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/bta/dm/bta_dm_api.c",
+      "sha256": "a03901b9cce360993994d6b06e0924a55e7fbf4ca16aa4908622116619f5b7d0",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/bta/dm/bta_dm_api.c",
+      "blob": "3264fcccf57b1e685b32bf3bdb7294fcc9443b47"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/bta/dm/bta_dm_cfg.c",
+      "sha256": "f0519a19022d76f3483bb244ba41be5822174981ca225345f44c3fbf8827acbf",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/bta/dm/bta_dm_cfg.c",
+      "blob": "7586ef00f094378b7ff9eac7f501c7c82e0d0bc1"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/bta/dm/bta_dm_ci.c",
+      "sha256": "01d8b15c1823d21cf18211fbca4ef935db0f51d0d1062a9e7b0b036d35f34687",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/bta/dm/bta_dm_ci.c",
+      "blob": "f10787ad0362f1bfd1374e93bf32219eb656d95d"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/bta/dm/bta_dm_co.c",
+      "sha256": "ea9a9bf1e7d4e959362af0fb1074cff12a8f728c221e985f970a563e243e0cd1",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/bta/dm/bta_dm_co.c",
+      "blob": "08f745bd1106a4fb0d03ca6cb7978efe33c41757"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/bta/dm/bta_dm_main.c",
+      "sha256": "f12bbbbb0a3bc51bbf4ba3707056dc8e596071218fc06b4fa6bb70765373ac95",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/bta/dm/bta_dm_main.c",
+      "blob": "2f4fc9071e7e8e93138d612300c994743da22939"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/bta/dm/bta_dm_pm.c",
+      "sha256": "a431f807444ebc2d92e71b533aa4440a41152fe83ddf6472882be3e725ecfdbc",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/bta/dm/bta_dm_pm.c",
+      "blob": "149b4fac65e6908d4a6f9d01a498405879d9330e"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/bta/gatt/bta_gattc_act.c",
+      "sha256": "f9c7a133d915920f14c3dc34ddbb99ff9b23a4e0841a0c11c3a505687651e2bc",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/bta/gatt/bta_gattc_act.c",
+      "blob": "e667de72d31fae17cab87376725f307f00a88418"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/bta/gatt/bta_gattc_api.c",
+      "sha256": "42d30876ae01d3fc077545b66c7ddd1a3d2b41a8936d73b156cd8b19732ba5a1",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/bta/gatt/bta_gattc_api.c",
+      "blob": "6e2586d69c0e1fef32cfacfcf1ede1bae9066f88"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/bta/gatt/bta_gattc_cache.c",
+      "sha256": "2b95e406580c532f06e46190f1b3d14c930fee69f93e255b6dc0b8f641ca701d",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/bta/gatt/bta_gattc_cache.c",
+      "blob": "7af5e6beeed6ed69c9051a95e229927c86810b78"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/bta/gatt/bta_gattc_co.c",
+      "sha256": "7e1674e8ec7579d1166fde92d4a23d27f2f8afe954d287c82f0a123ddcb39438",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/bta/gatt/bta_gattc_co.c",
+      "blob": "8ec3a55dffd9fc7d0f947ddded5952eb5a72edbe"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/bta/gatt/bta_gattc_main.c",
+      "sha256": "7df42c911b9790a738174fc87a1da82843ae18c8f000e0ce84be2598638d9e3b",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/bta/gatt/bta_gattc_main.c",
+      "blob": "0cc55995a5f68be8e1155e6f3bb9c6ca453a06d0"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/bta/gatt/bta_gattc_utils.c",
+      "sha256": "8467402605fd356b7e36dd35609805be1acf85896cb5986bb71d6fdbad802545",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/bta/gatt/bta_gattc_utils.c",
+      "blob": "9b4723c5b7670898838cac7a61f15dd1fa5e44cd"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/bta/gatt/bta_gatts_act.c",
+      "sha256": "fc1a3d2c44f20cb660ee44567c6ddda503db86557a8e3490a2eace50bee36d25",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/bta/gatt/bta_gatts_act.c",
+      "blob": "b1460c7de82de171c4fdf772b4a207de58e50509"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/bta/gatt/bta_gatts_api.c",
+      "sha256": "13557431a854d0a4303d100da392258a4dc7dd873be5d37f2da2760bcd7e9e47",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/bta/gatt/bta_gatts_api.c",
+      "blob": "ffe3abec6a992543af2da8f2620b5668edcabe5b"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/bta/gatt/bta_gatts_co.c",
+      "sha256": "a851a97c7239425ecbeb0a1e40dbff366a2594d2e04d2d2ac47fa40d68a3a106",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/bta/gatt/bta_gatts_co.c",
+      "blob": "a5a73b521ee740fcab5d534eefdcc2092dfac53a"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/bta/gatt/bta_gatts_main.c",
+      "sha256": "01b85c54d26a5168abd3a11baaf42395cc8d3e5e30b153fffe425b8a9003a803",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/bta/gatt/bta_gatts_main.c",
+      "blob": "fe83d151bbd80de6ad82b8c7c1acc0891ddbc555"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/bta/gatt/bta_gatts_utils.c",
+      "sha256": "566ea711d96093cd971e98633f0c22e8488db43ecd0cac58ee5224bbc588d131",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/bta/gatt/bta_gatts_utils.c",
+      "blob": "224e887334e7d2872cc32d38d597693dd84768b6"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/bta/sys/bta_sys_conn.c",
+      "sha256": "36a16ebdae347aef3e70f30a896b849ae96c6382dbea81081a5c127f8e0de289",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/bta/sys/bta_sys_conn.c",
+      "blob": "2d55dec48a33aae98ccc019d96d27d8995d9399b"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/bta/sys/bta_sys_main.c",
+      "sha256": "50f54343171cfd1126619603ca1cb049377cd54b2bb684863048ba830b0072b7",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/bta/sys/bta_sys_main.c",
+      "blob": "db6ee48972892026eb769f2bc9860a3fde13eccc"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/device/bdaddr.c",
+      "sha256": "6f8c37e5943aa2862d1b0f630478fd706ea39238b9979969f6e0601c9da55a21",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/device/bdaddr.c",
+      "blob": "6317979ab582e627d0d24efdd0a2ae38a32d2b2c"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/device/controller.c",
+      "sha256": "a404504626a2507fc6da664a2c5b6bb0532f56963561923ff83d1c17808faa38",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/device/controller.c",
+      "blob": "8d2349b4cd5e5867df2f400278bade75be3cfc45"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/device/interop.c",
+      "sha256": "21f1ec9404ac0b4bb43c3c8073798dfc60fadbb8c860fd59d2099028c70e5622",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/device/interop.c",
+      "blob": "f56013543431a67b156e8c77dd62987774dde032"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/hci/hci_hal_h4.c",
+      "sha256": "e7c4dbd20e9214e90c7ca8075f09d14ac11eda5400180fd0dbfc7d1d3934c993",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/hci/hci_hal_h4.c",
+      "blob": "4c6e09af3410209ff7ace26f34c115001a04d5e2"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/hci/hci_layer.c",
+      "sha256": "1ecbdc67d1e90c1709777ed58b1a4a205144aba5ed338e7f06093b23170ffe8a",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/hci/hci_layer.c",
+      "blob": "b5c1bab66a9474e5225372175a1481ed3e8664dd"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/hci/hci_packet_factory.c",
+      "sha256": "1888ad1a1f4e7ecf2cc9fac2940564bb3b019e76d09fcab6bf86259f0a660030",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/hci/hci_packet_factory.c",
+      "blob": "5010e99d2f3bb2169a6ce4a139eee2c89cf66427"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/hci/hci_packet_parser.c",
+      "sha256": "de235e837fd4874a8a41eff508e844d3e2cd8dfacc713c240ca1cf23c74b8f89",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/hci/hci_packet_parser.c",
+      "blob": "885153764e2f207a004e441f7eeac1c2aea45706"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/hci/packet_fragmenter.c",
+      "sha256": "88bb098cf253f142a88002f15f69ced0568fac9aed0ea79843720c49eee4a318",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/hci/packet_fragmenter.c",
+      "blob": "78b6151e51a18e7e582b998d684efe0e879b69d3"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/main/bte_init.c",
+      "sha256": "467208e74141a7dfccb00ebf41fdb714be1a79e520e89bee6162439f2c5543b8",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/main/bte_init.c",
+      "blob": "80c4357b6a57b2988e19f4726dbb87646afcfa91"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/main/bte_main.c",
+      "sha256": "d25e02671af575fbd47d671ce85bc2f17d610f8cfaf889b544a2c220c8e7dc43",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/main/bte_main.c",
+      "blob": "c47bdc15f906b48b3d42ca222c0003db958b82f9"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_acl.c",
+      "sha256": "39b0fffde06970958b70a75157a3627c3ef3fb092994fc10e808109511efd217",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/btm/btm_acl.c",
+      "blob": "6af8be754a429ca3dd739615108dd872dc6c8aff"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_ble.c",
+      "sha256": "feb8d85375702b36cf4ca63d6faecaae0bf53350a2857b7e1bff1c8946a4b0bd",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/btm/btm_ble.c",
+      "blob": "54a7d086ec4032a266bc53601aa0e06fed6c3520"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_ble_addr.c",
+      "sha256": "00505e877419db8a189c462389c9ea598bbdb099a6beadf39137598b86fabaec",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/btm/btm_ble_addr.c",
+      "blob": "d7ed2095cd7540aba1562724a66cb50bd1faea82"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_ble_adv_filter.c",
+      "sha256": "7a8b6b4c05960e03b4c84b5972d80715afc2435f31cc1fe7b2eb817acdfa1fc7",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/btm/btm_ble_adv_filter.c",
+      "blob": "c0ae0aaa2ee2708e53e28002ae8bdb3ddc81c70a"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_ble_batchscan.c",
+      "sha256": "e67ba699884bae644c616c763811f5242a37a9b14d652d9ed9416dcc2479196e",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/btm/btm_ble_batchscan.c",
+      "blob": "5b0fcd8ff0f6dcaf0cb3fe87d8d8e4fd0b3bff5b"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_ble_bgconn.c",
+      "sha256": "c07619f3e959fbb43469a02b24541560aabe50c7e2dece5fc9219d1ff733dc7c",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/btm/btm_ble_bgconn.c",
+      "blob": "4cb282b79ad69ba8f74e4afac6f4f9710012edf2"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_ble_cont_energy.c",
+      "sha256": "f1d7900df8493d8557f4db8ba370edfc426fddf878a7cf19a57fda1b0226cac7",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/btm/btm_ble_cont_energy.c",
+      "blob": "dd23d3e932b8205cdce745a5a944049c098ea699"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_ble_gap.c",
+      "sha256": "7e75c8c0c4adf6174552dc6accdca8f4da34c76b45cc7ed635fa391d831bc5d2",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/btm/btm_ble_gap.c",
+      "blob": "fb27ba0f696c583ec6e565a030c068336b72aff0"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_ble_multi_adv.c",
+      "sha256": "e538245a30ee05b7935a65e3ab129ac547cc266f8912443bcb410b846ae8a0a1",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/btm/btm_ble_multi_adv.c",
+      "blob": "443dd64edfad0965123f8d74f18b8c4d4ecba64d"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_ble_privacy.c",
+      "sha256": "f3e6667852568cfc34bebfa1b12d7f95c37cce176f8d930576f25e4c3e61270f",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/btm/btm_ble_privacy.c",
+      "blob": "7058df20fcc96aedf4f314bbd4d75cd9e50a2e0b"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_dev.c",
+      "sha256": "c37fbf0d0f5e07b1b373f09e08f13216028f00edd52ad969863e2424e95762d4",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/btm/btm_dev.c",
+      "blob": "3d139cc4f4a2911a9f97ccb7951185361deb1970"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_devctl.c",
+      "sha256": "bdb30e7659e1907781c448f2da99e6a91d93098e4bdb8cff6e0b0389969bc156",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/btm/btm_devctl.c",
+      "blob": "31d7d15287d4090a93b4ede36a1fe0db650e44df"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_inq.c",
+      "sha256": "07379111c103e716f32aabf0cdca4dfe6cebf915fab4e3432a47ea0346b98985",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/btm/btm_inq.c",
+      "blob": "21ebe81b9b2d57e79492d66f196b9f4acb70b51e"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_main.c",
+      "sha256": "98359e17393cbb76dde794d88d3c75089fb327e629d1b7404f209a8df96e3edb",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/btm/btm_main.c",
+      "blob": "05ef1837fa6c5bef134862b93c5e077f1b832125"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_pm.c",
+      "sha256": "7cb387c427b9df815a58db099acd18584ef5422bc85d645a6c5411f7e4885777",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/btm/btm_pm.c",
+      "blob": "4c52348ecd1f4a6af203c84faffa5c27e76e518f"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_sco.c",
+      "sha256": "38c855ea3cd6e04d7b696da1090bde7eba8cb62d1412219c9c83451c35823753",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/btm/btm_sco.c",
+      "blob": "6496560b33cc712e8b4b8cec8200f16aaf1fb3ed"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_sec.c",
+      "sha256": "d3207f4b4a369cf534f128c124fca8192979769a01986ed46bcb15ace4c8b394",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/btm/btm_sec.c",
+      "blob": "e84d523b20aa721aa001de0a2f43cbcf17eb0a60"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/btu/btu_hcif.c",
+      "sha256": "e4485a0f4a035119827050596c0ac707158ebafc3946afecd22725efc8e1d81f",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/btu/btu_hcif.c",
+      "blob": "1bfa1a81e03bfa5dafa6e3adaa0ce37b8c9694b9"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/btu/btu_init.c",
+      "sha256": "5f971525a52e3a5f9985456708a97390ed8e53a9b2464f5384484d8aaf3fb4bc",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/btu/btu_init.c",
+      "blob": "615fbf8019f0e490d36d6a40e435b14141c6a246"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/btu/btu_task.c",
+      "sha256": "a1669a352dff01f0fb412aeb54e98eed566f5dda2355f10dbdf69285870bba03",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/btu/btu_task.c",
+      "blob": "064c781590476972d55b9d65919b0bc20c3a52c8"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/gap/gap_api.c",
+      "sha256": "e382215b5733ca94fe51574da51a9584cf24a6c15b4453a2357ceb138a1b3d50",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/gap/gap_api.c",
+      "blob": "75d5b5d1db26cbab08c62384501b35fc0dc9d536"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/gap/gap_ble.c",
+      "sha256": "2e3ee5813712190751f774cdc0a4d61bcd7a5f165fd461ff160b279ab65382e1",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/gap/gap_ble.c",
+      "blob": "5bac86f0c2f7e2834bff8bb32caf40bf2d2f54d7"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/gatt/att_protocol.c",
+      "sha256": "2c05d16316b509a46834c0146b5003a5610e22da7000f85cf6320d0e29addc9a",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/gatt/att_protocol.c",
+      "blob": "310a9756efea5e44822f721f1f822d9b69d4d3e6"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/gatt/gatt_api.c",
+      "sha256": "758a719f3ada3cce42ab1c976b50ac11c33552594ad2987d5a5be82e04524e83",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/gatt/gatt_api.c",
+      "blob": "8d8056f6d0ffb8c3bcd8e0658ee5b58213a8764f"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/gatt/gatt_attr.c",
+      "sha256": "b26cdfd1bdb6af64a192f3b72ce5824777b42b9dc847cad1d63c416aa7300420",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/gatt/gatt_attr.c",
+      "blob": "3ab573426a96a380da0298cc9aabf8fa5815324c"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/gatt/gatt_auth.c",
+      "sha256": "017af15dadc36eeba0b9516d13577340b0f5119c81cbb231a09d9aeadef2ba3a",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/gatt/gatt_auth.c",
+      "blob": "4db0a554d5e4de108dcb8835ff6fb14cc2bc48c8"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/gatt/gatt_cl.c",
+      "sha256": "52ab3bd46e810ad1eb6ceb359c5a6067ff1fd8533f4c8965e985be2f81825b43",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/gatt/gatt_cl.c",
+      "blob": "12168dc00d22b0e7a3b0c1b2621d69c94ccbfc19"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/gatt/gatt_db.c",
+      "sha256": "806498466669790f56794f42f2017084f562c5a8fec2a22be26ac974209962e4",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/gatt/gatt_db.c",
+      "blob": "e84580bc95b12d0ced1be41844dfe955d1245c5a"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/gatt/gatt_main.c",
+      "sha256": "a4554658f0076c0f0f2ac8db779fd5866977bbb5a1cafeb8563ffe09337ed817",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/gatt/gatt_main.c",
+      "blob": "d76aefe95b56daf3f1a0179aec1cedd1d67c9b9b"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/gatt/gatt_sr.c",
+      "sha256": "9bf0b3d23aa61c2b762511530578c85efde82f9fbfc2fedcf3d902ffbd6add3a",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/gatt/gatt_sr.c",
+      "blob": "79e161c1e380b4020c5fe3a9fc61c5af50855630"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/gatt/gatt_utils.c",
+      "sha256": "cd70b01aceea77214816b6ab98180b71d05e494565cb6f0740fc9ae9c017130d",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/gatt/gatt_utils.c",
+      "blob": "621b2468886d31259cd52c65eb927544eb231ebf"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/hcic/hciblecmds.c",
+      "sha256": "a5a81687279e55911f5f136b1d0016844743b536742cd3fac999257040f8841c",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/hcic/hciblecmds.c",
+      "blob": "e8ce10ca6b5df127e0ddf13b60f73bf60d6c9fc8"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/hcic/hcicmds.c",
+      "sha256": "b3b4c0216cfebcd23b5a67f615a827b398c7d16d82229c991f19ccd02826b225",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/hcic/hcicmds.c",
+      "blob": "0763937c9fc278e88c8631ecd13ecd0bd657fb8c"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/include/stack/bt_types.h",
+      "sha256": "b1a8d8c8d84155be65646f2cac35a1bd8abdd656f194c2309b58866999d319a0",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/include/stack/bt_types.h",
+      "blob": "be803d50d22402f34257e88c03ecc131f159ba8d"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/include/stack/hcimsgs.h",
+      "sha256": "9d065958555f36be0f36a1ab60597b5913367cc29c74e1bc24f2e1f92eac6da4",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/include/stack/hcimsgs.h",
+      "blob": "b896dbcd2554c7b6ef77bbef45bcd11d83da0262"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/l2cap/l2c_api.c",
+      "sha256": "0f2a7336e61d074723ba07e31cd03d69f2a3b47f1ec8122028e0b334e214c422",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/l2cap/l2c_api.c",
+      "blob": "f88d58956ba8811a7880104dbf4b2314996201c3"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/l2cap/l2c_ble.c",
+      "sha256": "69af68cc628055c65dbc4a05cfd5506407a0087f4414271f1d4bc5b92f757bdd",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/l2cap/l2c_ble.c",
+      "blob": "4e6c8534ec5f7e3e0bc968675a71acaad15c3561"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/l2cap/l2c_csm.c",
+      "sha256": "a2ddc4d4d0fd366b3881311132b677972f187ef9b7bddb846e7597da3091ba8b",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/l2cap/l2c_csm.c",
+      "blob": "9abe72e2853d75d28ec4739bc8fb0dac9237d640"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/l2cap/l2c_link.c",
+      "sha256": "7cd71fb3016916cc93b346ed6f0717c873ddaf243539743374a706295843ea37",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/l2cap/l2c_link.c",
+      "blob": "4b81b4b3b2529b5de996b0d07ef7f85c8f297408"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/l2cap/l2c_main.c",
+      "sha256": "ecd5d89eecfe31c0cb74edb0d308869bcede0e9f1e87d1215747ff37940572e7",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/l2cap/l2c_main.c",
+      "blob": "364aac8467da4ef6af0e9031a24de17b38c776f0"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/l2cap/l2c_utils.c",
+      "sha256": "f44d1e7ae11e75d36de6332ae631acafd5e9230b75ac5a61c6a7234d694560d9",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/l2cap/l2c_utils.c",
+      "blob": "f80a14861518503f7529d798a75c25f24e773d3a"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/smp/aes.c",
+      "sha256": "df158a3c38ffa97bed2044c85650831709c1ba21b5be4aaa7d449e2e85641439",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/smp/aes.c",
+      "blob": "18b56b877d0037c92d950649fc7fcd8a0819d531"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/smp/p_256_curvepara.c",
+      "sha256": "62bd749a5ae54e028600a3dc8f614d80f70857e2dfacef597eaad367db70e592",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/smp/p_256_curvepara.c",
+      "blob": "abf9a8eecc8cfef03b53497e4f21cb5802a4d9dc"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/smp/p_256_ecc_pp.c",
+      "sha256": "2a470bcbe3ad4a26231308999c586d5b37ed4c3e37a43449d1576df859b9bd7e",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/smp/p_256_ecc_pp.c",
+      "blob": "1f49c652bd390d9491f915e55a8f5061570ddebf"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/smp/p_256_multprecision.c",
+      "sha256": "70e3f7a1ba8a73ad1b4fbd69a61d157b123cdcbac0ed90aae288d81f56ec215e",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/smp/p_256_multprecision.c",
+      "blob": "1dbca1375600fe7c38cef1f159a5cf4fb74ea2cb"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/smp/smp_act.c",
+      "sha256": "f77085870a25a0928fcd9603a9093e3d65b0da0b358a9ba55c4ed06b424dec12",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/smp/smp_act.c",
+      "blob": "0e7dcd5b3f24b3f8483beb4b3c0d07e5a8adcfa0"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/smp/smp_api.c",
+      "sha256": "256788edb995df42cdaa151d73cf9e748f567dc1cc03d53c78d8ca5652df600e",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/smp/smp_api.c",
+      "blob": "78e295f4f1f6b7b858b93e0f508b1c3383b73c42"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/smp/smp_cmac.c",
+      "sha256": "4e29030de3dc43dc1db71f8f7f7492eecf6138a15a340f2adda3ea30b86b14ad",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/smp/smp_cmac.c",
+      "blob": "e47c56b71f2585b5e46ee7c1bfd74f3624061532"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/smp/smp_keys.c",
+      "sha256": "e49e9976ce6e47ec364d00ebdf1eb1bd76cc4c4a96352722568ee893d169a3ad",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/smp/smp_keys.c",
+      "blob": "aec6f709c5602fcb5688d52a36feb0b3a2765eb9"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/smp/smp_l2c.c",
+      "sha256": "c0a9346fecc7b75b9bde59d7644b7c98d0e115d61eb4de22e61e1afa3ab5b231",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/smp/smp_l2c.c",
+      "blob": "67dd1ac5ae8df5752a73899318f316552c7333e6"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/smp/smp_main.c",
+      "sha256": "e250704e794568441868c6d4e2913328d39a22b5c30491217bcbb5a2eae09e12",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/smp/smp_main.c",
+      "blob": "512aca0a8c5ca90cf536f0fb3c323a843dcb22d9"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/bt/host/bluedroid/stack/smp/smp_utils.c",
+      "sha256": "1398344ad9afa3c958267a7d31d3b9df5e19f4c4cc6fb92c996ae59aa3c08c2a",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/bt/host/bluedroid/stack/smp/smp_utils.c",
+      "blob": "2e9fac77c9a6b727f7d9757f46847477f4e51277"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/esp_system/ubsan.c",
+      "sha256": "d66b60862f7299f01055c52809ed764a9f0158b9a43cc1ff49bd1fb453cb4aa5",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/esp_system/ubsan.c",
+      "blob": "8f5e123cc776de489dbdc79567cac347e205eb60"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/fatfs/diskio/diskio.c",
+      "sha256": "cc50214c573f438cdb865b946f56dabea641eb0eb80f4f3e7a8b274ee7a4aff7",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/fatfs/diskio/diskio.c",
+      "blob": "c8075166d60e12894499d126d7d0d40951140fa3"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/fatfs/port/freertos/ffsystem.c",
+      "sha256": "ea7ab77a0ef9b0a067cef7f9f2db7117ec807508b6296febbcc9c7e9ff29204d",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/fatfs/port/freertos/ffsystem.c",
+      "blob": "e64195851abb2cd5947354bfc8ddd73a37b57206"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/fatfs/src/ff.c",
+      "sha256": "a1d3a33542c84e6ca7568960ed1e6dee50d3c5e017fe361cfb0946239d0b5e57",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/fatfs/src/ff.c",
+      "blob": "2730b2c5ba40b58676e37c378b65b2b0f2ca8178"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/fatfs/src/ffunicode.c",
+      "sha256": "061fccd0f7c230df9fe7543408a149777e0c6091492ce4ac28fabd8cfdc5ea70",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/fatfs/src/ffunicode.c",
+      "blob": "349901b1f35a37f302ae83461bb17f53e7359f99"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/freertos/LICENSE.md",
+      "sha256": "508a77d2e7b51d98adeed32648ad124b7b30241a8e70b2e72c99f92d8e5874d1",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/freertos/LICENSE.md",
+      "blob": "9cf106272ac3b56b0c4c80218e8fc10a664ca5f4"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/freertos/event_groups.c",
+      "sha256": "acd8a08149c26b9c80aa7705fbbcd25457d96035c8f69aec902b0ef6df595473",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/freertos/event_groups.c",
+      "blob": "906fa0a1101b963ebed8b06be6c16e7736bd0070"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/freertos/include/freertos/task.h",
+      "sha256": "7bb7ecfae47900bb10e6e38e4fb1ddba04b95adc14f43704f1972c2c41f7397b",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/freertos/include/freertos/task.h",
+      "blob": "89841757d493c8d8995c379c5cc07fa8ec930a10"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/freertos/list.c",
+      "sha256": "ddc73e552ae0af28908399d2e5da58901b1b38183db12423de02a8fb647e6816",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/freertos/list.c",
+      "blob": "5eec52316289d225880cb4197eed0561e51bba5a"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/freertos/port/xtensa/include/freertos/portmacro.h",
+      "sha256": "a5f5927cf10238a164ee23c7835803d97394caeb4c942217404e56f7196b78a9",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/freertos/port/xtensa/include/freertos/portmacro.h",
+      "blob": "bce731d331dcfafa7bcd5e46e056054976f9593b"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/freertos/port/xtensa/port.c",
+      "sha256": "b81102899f12b67b1228ad3ad9deb8ce5a71fb5155691e225672ccdd146a1052",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/freertos/port/xtensa/port.c",
+      "blob": "4bd36de873dd79e8f99aaf72b0daa92eeca46c83"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/freertos/port/xtensa/portasm.S",
+      "sha256": "a500a2d55714c5628fcae0fb76e8674ab625af85d39321205dcb66065ac16694",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/freertos/port/xtensa/portasm.S",
+      "blob": "0fbbdb8d51d3908379bb8a7b638a5b13e9620ff2"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/freertos/port/xtensa/xtensa_context.S",
+      "sha256": "da1dbe7374f692f3cf7881df6782a8e41c6c0df25b5e559a574723dd13985101",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/freertos/port/xtensa/xtensa_context.S",
+      "blob": "7620420317208e2f11278b72b9084165ba4d902d"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/freertos/port/xtensa/xtensa_vectors.S",
+      "sha256": "29b544a01b708ca59af85ec6caa80101fba33345d8ec765e6a8fd832b1728366",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/freertos/port/xtensa/xtensa_vectors.S",
+      "blob": "55be56783858bc2f66218b7e23fd2d9959907181"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/freertos/queue.c",
+      "sha256": "d01b0e36d79c2bba5b69a4822490b927a85f1d43728d49522a88ed31bc67efb8",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/freertos/queue.c",
+      "blob": "47889284f6d2cc36497a9e7d885984143aa00abd"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/freertos/tasks.c",
+      "sha256": "c5a171bf3ceb6107d7ad923daeab3612220aad917b749a1e02db68e7ab40a224",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/freertos/tasks.c",
+      "blob": "455495288e82d390447c297a54bb358c29fe645f"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/heap/heap_tlsf.c",
+      "sha256": "008e2f4f868ab40ffe4c1dac4786e9d0f535633378fc89c3b558c816362be651",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/heap/heap_tlsf.c",
+      "blob": "fec557a743da9ff97650862e95abdacce9897a11"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/heap/heap_tlsf_block_functions.h",
+      "sha256": "4e9edca3a3d108f8e5c8f6d17f9a851b1739e5aeac9ef326542c9ade898b6c99",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/heap/heap_tlsf_block_functions.h",
+      "blob": "18211c997fd901e3b43bc63adc00c9d611cc2dfb"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/lwip/port/esp32/freertos/sys_arch.c",
+      "sha256": "3765cf64976ff58d23580699bf0465fb8b29421b1440bf97c0271e5a22903e2a",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/lwip/port/esp32/freertos/sys_arch.c",
+      "blob": "c0b6adf49ed1028626f9139a0766c1d8e704a44f"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/lwip/port/esp32/hooks/tcp_isn_default.c",
+      "sha256": "47d33b04f49d1e3bac27e00a8a001ff15390b8f00c270a13d6ace3a751acc81a",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/lwip/port/esp32/hooks/tcp_isn_default.c",
+      "blob": "2646ab93b518d6dc185069ba0c4298dadf6e0fcc"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/lwip/port/esp32/include/lwipopts.h",
+      "sha256": "401ba8966ec48fdb3bba7b459f959448b12639a53ee214090c3fcec665d93fa6",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/lwip/port/esp32/include/lwipopts.h",
+      "blob": "ef838b65a7b888f925df4115e5c45d6b3ce7decd"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/lwip/port/esp32/netif/ethernetif.c",
+      "sha256": "7112644d2ab5dd195e474dd2b085864e784d96ca1b96c079c905505b3654769e",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/lwip/port/esp32/netif/ethernetif.c",
+      "blob": "f776b53da1a0d45935fdc018662a1c1883a7c4dc"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/lwip/port/esp32/netif/wlanif.c",
+      "sha256": "615f6ba2888034bc6158ce6f6c824a59628c7381ea25059171e8c17385ff9a70",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/lwip/port/esp32/netif/wlanif.c",
+      "blob": "a11fc6323eb01325960a468a4508deef260a392b"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/mbedtls/port/aes/dma/esp_aes.c",
+      "sha256": "dd406089e06e256deeda28f4e0db35fc0490296a2d44f3a04c803a5f4a30f03e",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/mbedtls/port/aes/dma/esp_aes.c",
+      "blob": "253f4c31a864a4a1ba2a8747f156d8c694beccb8"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/mbedtls/port/aes/esp_aes_common.c",
+      "sha256": "4cdb6ca6695f59e179601f70bfc70c132eac82981304f27860103f7bc5460661",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/mbedtls/port/aes/esp_aes_common.c",
+      "blob": "c49a1e4ee41bb6337d934b38ee293689f547bd4d"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/mbedtls/port/aes/esp_aes_gcm.c",
+      "sha256": "7fafa658b9eadcc19f365fe41c32f8087adfef1d16995dce3c1e1be4af96683c",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/mbedtls/port/aes/esp_aes_gcm.c",
+      "blob": "1da767576d88bbe20228f01910dc43395eb1b1ce"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/mbedtls/port/aes/esp_aes_xts.c",
+      "sha256": "b7b61a893134a3e64e17192bdedba29cccf3b2543c207bfb3671db43c8e5d052",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/mbedtls/port/aes/esp_aes_xts.c",
+      "blob": "d91f17e4ee85780c7b80ad1ad3e975e57e7f0daa"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/mbedtls/port/esp32s3/bignum.c",
+      "sha256": "dba80f2468448ea0c9c408d3ed882cd9c42fe6fc39c14d164d3af5952fe6a9b7",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/mbedtls/port/esp32s3/bignum.c",
+      "blob": "a803a1e87d01d433ac88c54c69d567153493976c"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/mbedtls/port/esp_bignum.c",
+      "sha256": "5cd021ed57a4ec816f467815ced1901158058aad77693517ad731393091c7631",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/mbedtls/port/esp_bignum.c",
+      "blob": "2ff246363f61bb72190c490609c920b28549c9e9"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/mbedtls/port/sha/dma/esp_sha1.c",
+      "sha256": "934a38cec1949a9eec59596573a4eda3815404219e23ca564ead738352b41ea4",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/mbedtls/port/sha/dma/esp_sha1.c",
+      "blob": "d6082bf449a24afb55674ab9f1bc23beb1c648f5"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/mbedtls/port/sha/dma/esp_sha256.c",
+      "sha256": "dca8e3daf55b96ef46dd19755040c044b8c7ce8dd31bd58ffd5f41c94e8698b5",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/mbedtls/port/sha/dma/esp_sha256.c",
+      "blob": "12bf5223ae32dd033de8b59e5d0445d70b21bbf4"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/mbedtls/port/sha/dma/esp_sha512.c",
+      "sha256": "1d9bacabedd72d1108b2a3a4012eb3fa6de7decf5927d06219ffcd1111931dc6",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/mbedtls/port/sha/dma/esp_sha512.c",
+      "blob": "b8d5eda1193eadfbbc78003b0ec4827225179a11"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/mbedtls/port/sha/dma/sha.c",
+      "sha256": "eed0badf98bd124ad84823a36eaeebfcd88ceb8829ce2298f6bec291d3928fb7",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/mbedtls/port/sha/dma/sha.c",
+      "blob": "1e873354f92cd84c1bdce4a8ef1066c14c8e9ed5"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/newlib/COPYING.NEWLIB",
+      "sha256": "0681089a556e93791da82718d68011ba452de245f7f59c3846936304756ac0c0",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/newlib/COPYING.NEWLIB",
+      "blob": "86827de4bcecbe78b0ae77d1e381588f9d4effc7"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/COPYING",
+      "sha256": "e9f84e02bb9ba965464e21604014f13d0f3c9299a1b5f7882574a9b4a261abe7",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/COPYING",
+      "blob": "7efce0dee1a727319eb172ff67236e0e6eaf2447"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/include/utils/wpabuf.h",
+      "sha256": "a50ae98509d1bfe3ee384063064823f2c44e0350cd25521780870a53db3b9874",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/include/utils/wpabuf.h",
+      "blob": "092b31e08ba4e17ffa6681de433e4adeb846c7ca"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/port/os_xtensa.c",
+      "sha256": "56b40a8012df0d2480f65912d04d9e68ee18341b96b277e7d626b1f1290bd5b8",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/port/os_xtensa.c",
+      "blob": "53ed080ca847313f24a4048a27fdc9189736fe88"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/ap/ap_config.c",
+      "sha256": "a6a968d3f8a9911740361ef20f83f71103e3bacd9d90875dee4c405254fd7288",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/ap/ap_config.c",
+      "blob": "840334c7716421a1e87aed5852061a34589d9824"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/ap/wpa_auth.c",
+      "sha256": "dc4dc3aa36832abfd62dcd454a395ad0d1c47741bc2313685344855e57a26561",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/ap/wpa_auth.c",
+      "blob": "80ec4731e626739b343f660d97a690947390f89b"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/ap/wpa_auth_ie.c",
+      "sha256": "eab386c2a3cd9e33441c142c082a403f63f8d388ce0d26883b3dc538ebe58997",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/ap/wpa_auth_ie.c",
+      "blob": "6ef4bbe7e74ffbce5b7ccbfbb86be1cd8630cf50"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/common/defs.h",
+      "sha256": "e6f8c23e98ec94dee68136157e9f47e8a6834086d2b60c85c2811c5fc555abc2",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/common/defs.h",
+      "blob": "469c0c3b7ca0de9b0a31500f16732e0fd3b3e4cb"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/common/dragonfly.c",
+      "sha256": "0cbe072f7f1694a414fb79d768431e37f2399947858f314cdec68282d5538ab2",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/common/dragonfly.c",
+      "blob": "1e842716668e139634593f1f8dfdbcd0a3717484"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/common/sae.c",
+      "sha256": "413651bf3668d47ec4dc6b3056c6bb64b724e27d7973961b70f2e4ac6631c213",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/common/sae.c",
+      "blob": "6945606fbec5d1f3d35a76e608855516154b6e62"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/common/wpa_common.c",
+      "sha256": "6052e54fa264d927ae90d3ba23e46dcd9c3b8b1658dc77ad10658c47a740b278",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/common/wpa_common.c",
+      "blob": "837c0fae22429551d60916344a3821daf9477c71"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/crypto/aes-ccm.c",
+      "sha256": "9087ce345ee7fff4ca4aaae22550697a858004300b28789edc1e01960c99ed6b",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/crypto/aes-ccm.c",
+      "blob": "e5bb94ca0868a9e83c7880b8b95cadf11a40441f"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/crypto/aes-omac1.c",
+      "sha256": "7aa7e111406394c81eed0ed70e68bebcba1c73886ac5674455c0b754d2caa3a8",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/crypto/aes-omac1.c",
+      "blob": "8642516340c69e2ad0e93757b7b679d21e0c695b"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/crypto/aes-unwrap.c",
+      "sha256": "3df86f1b5573998a49e09bcad1b5b6ccccefb86811160aad5b4659f85b2b3202",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/crypto/aes-unwrap.c",
+      "blob": "ec793d9dbf78b74a96579efcf73d83397bfcfdba"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/crypto/aes-wrap.c",
+      "sha256": "0ec94ce24727a4f6355c1aeba363485f233577e66acec39aede445b89014200b",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/crypto/aes-wrap.c",
+      "blob": "7ed34e803e4e53383793d3f4278b033636090f6d"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/crypto/ccmp.c",
+      "sha256": "73658e7b0db15f3c3bc1bdb6668491090a08141acf6c7e9f133a55e0fa7c691b",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/crypto/ccmp.c",
+      "blob": "3b66d5fc1848a305861fc269c023344bd7da3c43"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/crypto/des-internal.c",
+      "sha256": "fceaf2566eeced040cca07fb795b56f6f08ec73ddbab0e73a0f287ba5934c142",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/crypto/des-internal.c",
+      "blob": "5d7cddae1fc8aeddb79d073e75d086a02f67ac7d"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/crypto/dh_groups.c",
+      "sha256": "fb348619e888e996fbe3d0f2bce29b049e240c634cce03b00790004a4864f7bc",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/crypto/dh_groups.c",
+      "blob": "cd82dc28c1817728c2138afc20e3b7e552f22746"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/crypto/fastpbkdf2.c",
+      "sha256": "152a561b9dc9f3e65598978ec9f4bcd1dc08a001c6789313de33f10ff47294f2",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/crypto/fastpbkdf2.c",
+      "blob": "9084eef09c1882136aa80c44e0bc1d94c0d4a5a8"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/crypto/md4-internal.c",
+      "sha256": "a7c873fcaa9f7d656161006c94479a0df98bc4689771125e2f2ec2c6c44631de",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/crypto/md4-internal.c",
+      "blob": "cf408e84fae6a70184c1015ec41ce5ac827c181c"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/crypto/ms_funcs.c",
+      "sha256": "148443d17babd47bb4d699494c198c26ff03d80e585596813ea043eea5d381f2",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/crypto/ms_funcs.c",
+      "blob": "aff7d33f4ea42eaf867190ea0230319087c62c09"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/crypto/rc4.c",
+      "sha256": "f73882ee60b7c296d609dd3d57d62c71d5cfb3b1a414f89acf8b19d83098f892",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/crypto/rc4.c",
+      "blob": "98ae269a633f05ba86d89c570c07cf4702a5b5f0"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/crypto/sha1-prf.c",
+      "sha256": "47a71e33e3bca4bf41e302f441c023b8534efdf003aba241e1364887d374a890",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/crypto/sha1-prf.c",
+      "blob": "13851494fb92372f8cb97ae22cd28b9f0cfed4c9"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/crypto/sha1-tlsprf.c",
+      "sha256": "01dcf3eab94c15363a5b2eeed17479c579bf87cbbae8e3912b793a3d785e3498",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/crypto/sha1-tlsprf.c",
+      "blob": "5e8d15920c3d77334b8d5cc2b568e5b11b33e397"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/crypto/sha256-kdf.c",
+      "sha256": "6959cfad78bbfa30eae333f760ddfa2ac99d3819815ae1ca856579a52a9a77d8",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/crypto/sha256-kdf.c",
+      "blob": "5a6b744552d6a7c9e4c5445535d44d32c81c7605"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/crypto/sha256-prf.c",
+      "sha256": "16b164a37ea77b11d4586d1b02537127bdd49f5d86fe28dab63cc8c60927128e",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/crypto/sha256-prf.c",
+      "blob": "d665a9983cf8a798cbc86dca8070018f8e9d1402"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/crypto/sha256-tlsprf.c",
+      "sha256": "d6784f3015f52f7490a13365e706dad4a3372f3c9cb14202246f999b1625937d",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/crypto/sha256-tlsprf.c",
+      "blob": "9045cd36b4893703008ba1cc2e975330de9cb092"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/crypto/sha384-tlsprf.c",
+      "sha256": "31e8a371f29fa4bab326325018825d0dc11df830f31c60bfe4102d75ee0969ac",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/crypto/sha384-tlsprf.c",
+      "blob": "9ff96ac2c7b2cfb88f16d6ad40f0b52174236dc8"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/eap_peer/eap.c",
+      "sha256": "a489c816ca822c5e633f3cb35753625aff0ba710b92aca27a39f41ad4339d683",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/eap_peer/eap.c",
+      "blob": "5600649962419c43dd15124d86bb142ea7d63099"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/eap_peer/eap_common.c",
+      "sha256": "4891c06f5ac926813ed0f3d77f8f09f900f46b1c4463f288c0a7566fc2b6523c",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/eap_peer/eap_common.c",
+      "blob": "e6973fac6e02bbcea411c593655f813bf5f5c641"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/eap_peer/eap_mschapv2.c",
+      "sha256": "32f7cc105454997df04ab74bfe4de4b782ac88298adda206656b434a59274a1f",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/eap_peer/eap_mschapv2.c",
+      "blob": "d8b6400ede192cad1296d6787aa34983dbcbb47a"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/eap_peer/eap_peap.c",
+      "sha256": "ad38a1c386d33425795dcb206f10aa623526736f3710194b0d9ce56afe11307e",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/eap_peer/eap_peap.c",
+      "blob": "14bdf584235fe9553ef4f82d598706859a7e4caa"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/eap_peer/eap_peap_common.c",
+      "sha256": "d5fffbcf6b69a48724ce5b684f67b66012a88d75dc7a734f0e5a7f8e1b95c813",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/eap_peer/eap_peap_common.c",
+      "blob": "2cafe719755edb34a5ce60f2fab10b204a6485e7"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/eap_peer/eap_tls.c",
+      "sha256": "35f0e609dc847762a1b1cd692de1988db456979a79eea172a749615c4e2b7b58",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/eap_peer/eap_tls.c",
+      "blob": "bad1e6d6409dd97a812f0adf6173d06f18cf3f56"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/eap_peer/eap_tls_common.c",
+      "sha256": "b47560e9d8d4f847070879400bd2f8c251418cf91d233f4f5dc9084a677ae7dc",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/eap_peer/eap_tls_common.c",
+      "blob": "d6a535d9139a9734bcad307ab34a8731ae74e92c"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/eap_peer/eap_ttls.c",
+      "sha256": "bd07690602761e054843a11b45c319ed197a62127990d1337b70c9b90036d437",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/eap_peer/eap_ttls.c",
+      "blob": "933f035e665397daed496a73bf75fd39eef20d78"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/rsn_supp/pmksa_cache.c",
+      "sha256": "553e498589dfd8dba8b5259fbe47f0533cc97e6e3ef2d42d12ec68d10b2ac3f0",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/rsn_supp/pmksa_cache.c",
+      "blob": "0b1ec408d5406be14d6312f5557da9196f32553b"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/rsn_supp/wpa.c",
+      "sha256": "e7fa9482c5cd6c773c457ede3c29893fa5e7f3edc0337501b883bfd3b030bd33",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/rsn_supp/wpa.c",
+      "blob": "fb41b65d3969438a22f7418bcdf3c9c7065c275c"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/rsn_supp/wpa_ie.c",
+      "sha256": "37cf9b3a863103ed0813580c158c14b7986a786df209fb748bfd688245a27dd4",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/rsn_supp/wpa_ie.c",
+      "blob": "95582e4f2f4e4c86d844987c1e1e4d2254449d2d"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/utils/common.c",
+      "sha256": "0dd416b0ecd97dafcfbbfb3b2fe3dde94aa4b0aa7c4d0094245e3a3901a620aa",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/utils/common.c",
+      "blob": "1c619f5cc6f265b29714127dc467eec18c65f47e"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/utils/common.h",
+      "sha256": "4a8f7a8932566d7c99c1bb6f6efcf99a7e28515e7f0adcb04b932801d9550594",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/utils/common.h",
+      "blob": "0596b6ab4f359b94a220438585bdf19d1a55431c"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/utils/const_time.h",
+      "sha256": "0902bc663f991f48deb787bcc2adf56238248637f6e5bc8ce6acde04a00b3cf1",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/utils/const_time.h",
+      "blob": "ab8f611ef6931c47ebabf7dc0c00943e8874e6af"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/utils/wpa_debug.c",
+      "sha256": "90b919e7accd97da79b3cf5cadd63a92b7a0c9324074ae94cef8aaebd70ca512",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/utils/wpa_debug.c",
+      "blob": "6436938cd7ba4d2fb58951eb59cc23312ca3063d"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/wpa_supplicant/src/utils/wpabuf.c",
+      "sha256": "a0e993857735bf33e6c9fada3b048dab797d7804da409ffb73623d890d803a24",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/wpa_supplicant/src/utils/wpabuf.c",
+      "blob": "17ebdafc5fa53df88f8d2cd122bdbd12745998ac"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/xtensa/xtensa_intr.c",
+      "sha256": "28deecd9a32f237df26e5d789576075e4b8bd85f5257e5b015d0930be8729fb1",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/xtensa/xtensa_intr.c",
+      "blob": "c94a70eb9dfb734fb1aa6a431add9c073b034e9e"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/components/xtensa/xtensa_intr_asm.S",
+      "sha256": "df4ca0b852dbc63cec8f752779aa5aed2c4f094f693abefd2a3af3d2957ca3ad",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "components/xtensa/xtensa_intr_asm.S",
+      "blob": "cc627622753f9d35e7b9084d6e8c4604410d2281"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-idf/docs/en/COPYRIGHT.rst",
+      "sha256": "a1db55f6af33968650e8c53553fc58386bf3d871d740ccfe464c73c60779acc7",
+      "repository": "https://github.com/espressif/esp-idf",
+      "commit": "38eeba213aa695aabfd6d89aa9f5078dbe5a94c3",
+      "upstream_path": "docs/en/COPYRIGHT.rst",
+      "blob": "871cc197eda9f7513a2a959de50a2c7248e35585"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-insights/LICENSE",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "repository": "https://github.com/espressif/esp-insights",
+      "commit": "203a87f671710295579404f7d4c62a8a5e25ae7c",
+      "upstream_path": "LICENSE",
+      "blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/COPYING",
+      "sha256": "8fb15ebdb19eb669e1d37fcd8e57a44c477fcc0e93a9ab0d181760965f94d5ed",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "COPYING",
+      "blob": "e23898b5e8feaec5b3d7e5066bab64fd82bf99a6"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/api/api_lib.c",
+      "sha256": "4a7b1f53ad30fbcf935030a3efe403c86ac4472e8e65d71a63acf3087b03ce6f",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/api/api_lib.c",
+      "blob": "8c934f8abcf5021ddb601f42df0230715edc0bbf"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/api/api_msg.c",
+      "sha256": "3026e9b3347a09a9dab81f39d9015bdaeac4ec2d8f02d91cc19d73f04aecec59",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/api/api_msg.c",
+      "blob": "0fa08b5705c1c8a18bca9cdad9e747fc275f91d9"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/api/err.c",
+      "sha256": "5dd20e93a89f5cf4492e6cc3de49a5b6de6a9b15136963cef2a08a5e411a1f15",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/api/err.c",
+      "blob": "dd2b62dab12297fd4bce230051b856581e9acf52"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/api/netbuf.c",
+      "sha256": "c5285906a4b52280b127ae1b2a4950e597cad7443668bbfe009c7bb37221df4e",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/api/netbuf.c",
+      "blob": "3b910de10661f2a3143dff9326eaf4528c9a3fb5"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/api/netdb.c",
+      "sha256": "a1b3c078fd9a6598ccce63f2ea99046cdc83e24c9d41a5adfe499e7d5e55aa00",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/api/netdb.c",
+      "blob": "6ed5d75d30d0346df280ca1c3eeea22cd3fea0b1"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/api/sockets.c",
+      "sha256": "bd9087980973935a8229f040d323463a077617b20b8a214c8a40c70806e8bc60",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/api/sockets.c",
+      "blob": "9a11668c400fc3beffc80fb7c8895de07aabc87d"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/api/tcpip.c",
+      "sha256": "96cb16299ec7b720ee117df81281167b3d8c14f4822eaf721866b81de8fcfa6a",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/api/tcpip.c",
+      "blob": "3cacff2582411338c81b25a1b49ffe845e2255e6"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/apps/sntp/sntp.c",
+      "sha256": "bc887d53a7524249ce740ff33be28676a8de09a36c500e482d93f9c5b7767787",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/apps/sntp/sntp.c",
+      "blob": "10cb14a23c3694a55183240a5e0a7f47d09219d1"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/core/def.c",
+      "sha256": "a262c8e884b5b03238cbbad0e09c9406b47795855c5a14b834c0b254e53e8358",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/core/def.c",
+      "blob": "9da36fee8a146a77485909fd50ed78460ddca182"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/core/dns.c",
+      "sha256": "475de435ca7615db45ed3ed7119cd3b553a7acbf93e607f2c449705274d27716",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/core/dns.c",
+      "blob": "c794045159edf54cb9cde4862653c6c35fa93a58"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/core/inet_chksum.c",
+      "sha256": "5dc6ec80183ee66e03517d6ff2a531634f60f48f8e4b56baa1ee7519884d9617",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/core/inet_chksum.c",
+      "blob": "818c68f45055d2eeba0bc9db6b7d8cdd3d85bc36"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/core/init.c",
+      "sha256": "00c2ce9b71b2afc41b0dc9624acf77736723be35bd2a166bbf68cf46e2f551fa",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/core/init.c",
+      "blob": "b3737a356de6c703cf2439216a95af309c86f81f"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/core/ip.c",
+      "sha256": "82d0fc6b45c6d1af88bdece3229fc9821274263c261369de4f81b8d6c80751e7",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/core/ip.c",
+      "blob": "18514cf32cbaa5df7276cfc54c6c4e090865cec4"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/core/ipv4/dhcp.c",
+      "sha256": "c5bce97527c2aa1e2599f39c4ed9a691e3029680cb9695e1f26195da03c2b3da",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/core/ipv4/dhcp.c",
+      "blob": "68ac4107b98f8d3e3b3d424a7d83f9ed10037c07"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/core/ipv4/etharp.c",
+      "sha256": "ee74a342f406e829776420a0aa14f90d75d2d293217f40760dd4e267d4a154c4",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/core/ipv4/etharp.c",
+      "blob": "c8c9052f90fdfb027e922cbeaaa80880882ea54c"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/core/ipv4/icmp.c",
+      "sha256": "3072098d2bdcc364a1ff79493c5bb6c26470226d3dea98c6a8bb15269a3df0ec",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/core/ipv4/icmp.c",
+      "blob": "a462ccd34cd74b0bad461bb90439e0e6dfa3bce6"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/core/ipv4/igmp.c",
+      "sha256": "055eb94dce3c2e752fe1414d3916919f465e2cbbc7053ae4598aba2f87d598ed",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/core/ipv4/igmp.c",
+      "blob": "859e027b934c9c77b4e30fc3d213b5a4aaac61dd"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/core/ipv4/ip4.c",
+      "sha256": "917b20125ddab7e0dc545d7d30c019da266c9e72281608bf3be1656446108b67",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/core/ipv4/ip4.c",
+      "blob": "738c94dd09e21e046140162d6a0291b0344f3be5"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/core/ipv4/ip4_addr.c",
+      "sha256": "44d5dabfeda2558860fe831107040148f111b20bf372dfedaa370086e0aa588f",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/core/ipv4/ip4_addr.c",
+      "blob": "33204d11410a69b14853f7f6e8f67c1e2868328c"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/core/ipv4/ip4_frag.c",
+      "sha256": "ad47cf0bbcf8f3f5fe106a1ddc528a4ac5e3b245194c86b07566a7796d88ea1e",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/core/ipv4/ip4_frag.c",
+      "blob": "8c98d6e254577e90081b85ee261301590c1e1631"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/core/ipv6/ethip6.c",
+      "sha256": "548b460688f824015b5b30401cf907828f1dc088a8442d8ee43e4049c1e1401d",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/core/ipv6/ethip6.c",
+      "blob": "fec8b28a9ddd934a9d28c0756962a35fd37ad2bf"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/core/ipv6/icmp6.c",
+      "sha256": "9e86f116ba0adae387aa192afcf210c0992e7023e44014179ea2736795bf5163",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/core/ipv6/icmp6.c",
+      "blob": "4fd10216aed35b80bd931d5933143ec596edc804"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/core/ipv6/ip6.c",
+      "sha256": "a28c29a89118d8b6b5d9cf7bd7fd726d4bf9ada04a29bac097c4d15d2ae7c73e",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/core/ipv6/ip6.c",
+      "blob": "37ec666550151f1a1cc8520659ae504b45cd20f8"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/core/ipv6/ip6_addr.c",
+      "sha256": "fb4be0a5b3b048bc4b9ad1b4a18ff18f56c80c0337bd4a88fcca5f029872f46c",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/core/ipv6/ip6_addr.c",
+      "blob": "687c02f76fd5873b7d35d64e08020909189430d4"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/core/ipv6/ip6_frag.c",
+      "sha256": "f258b11786c3bad33435eaabed9b228f363833f756923f41061ea4e8ea66f6ba",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/core/ipv6/ip6_frag.c",
+      "blob": "f2dff3e93831cde5f7eddbc978e21d42593a6c36"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/core/ipv6/mld6.c",
+      "sha256": "3f7f694acc9e9f8b9a0f5116a07825f831474d8762c701e6662323343a4570ff",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/core/ipv6/mld6.c",
+      "blob": "9be6103a0f6c99141650d360300342c0bc4a64b7"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/core/ipv6/nd6.c",
+      "sha256": "a8bdc1111ec4b4e456655a7f49ff4ace4f388acdbca92e410247ffce92eaeacc",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/core/ipv6/nd6.c",
+      "blob": "ff718c9dc1fb901b60bc2759f14bd9af2c31614e"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/core/mem.c",
+      "sha256": "7a7adf339376038f4096bf98b48f341d46313ce1d8d9dc8f1b0804ab03255803",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/core/mem.c",
+      "blob": "960b2e10576336fbabf79b9b14567a49f15c4168"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/core/memp.c",
+      "sha256": "91ca3a00487d61849324ae571ac9ede550a879365c557aba38667ace122b6c00",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/core/memp.c",
+      "blob": "352ce5a55127a658b6b3c9d8541298c42df332ff"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/core/netif.c",
+      "sha256": "b800db47771550a0fb2dfeb9b8c172e9392886d13a910971383c143d3532e9b8",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/core/netif.c",
+      "blob": "45f8e34f3ab6e26494db1e405b63bee83bc0e414"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/core/pbuf.c",
+      "sha256": "cd56c9b9ba5bc8ba0e4e397edc92f8aa2e0c9957a9ea06d5420c4aa6eded9030",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/core/pbuf.c",
+      "blob": "2a3ea971bb3344f1721fc1db0f2ef2cca79eeaaa"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/core/raw.c",
+      "sha256": "0010abf2460283092870e543ea3a94fdf4278f35c81c8eb6abfd5d541bb6c911",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/core/raw.c",
+      "blob": "3b34544b0450a2f7687f21d7eedf94d6bee3dd7b"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/core/tcp.c",
+      "sha256": "d73277738b100ab297d4608063b84f89a54c4a93c57395909845a8736bfb7889",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/core/tcp.c",
+      "blob": "2c6bb276ebe8b774cbdb18e7bac62dbe3ea873ae"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/core/tcp_in.c",
+      "sha256": "af0b3fd7c6b03b2e15f7123785d8bf24d1fa7057ed112872a070daff8b269ea5",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/core/tcp_in.c",
+      "blob": "2e93ee5a0260d6debf8b14e4c637078ea42522c5"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/core/tcp_out.c",
+      "sha256": "894814e50ec242c1243f6b6049f16747ce150f9427f15dac937c23b3bd3a796e",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/core/tcp_out.c",
+      "blob": "724df1097ca42f794253f49788188cd8b1871612"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/core/timeouts.c",
+      "sha256": "f7e41ae2e3aa169f9e2a4c6364307c6cc145af51a84290b187195fa0c0726bae",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/core/timeouts.c",
+      "blob": "ff4edc441fda376d64475a4adadf0538929f063f"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/core/udp.c",
+      "sha256": "9787009c4e54e04ebedfa17e280800d80dd519aab463ba702e2a0a4f1078271d",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/core/udp.c",
+      "blob": "8011c0a454e00c62aee1ea932f5bbb503642f0ac"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/include/lwip/sockets.h",
+      "sha256": "bfe5bc86a5074b5e0347c21f49c3c8c21e90b524a7a2f7d1e4cba3470835545d",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/include/lwip/sockets.h",
+      "blob": "f342d8a534a41bb8cb16ba990429b65ad74358ff"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-lwip/src/netif/ethernet.c",
+      "sha256": "89ca8a0f91d68cee4993f86834016dc63f96ee8464eca8ea39003379c3df4bd0",
+      "repository": "https://github.com/espressif/esp-lwip",
+      "commit": "a45be9e438f6cf9c54ec150581819c3b95d5af6b",
+      "upstream_path": "src/netif/ethernet.c",
+      "blob": "dd171e2806ff4399881dd322b7bb2e16b42b7eeb"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp-phy-lib/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "repository": "https://github.com/espressif/esp-phy-lib",
+      "commit": "dcfdccf6cc2fc02d0886624b7998c890d1a19b28",
+      "upstream_path": "LICENSE",
+      "blob": "d645695673349e3947e8e5ae42332d0ac3164cd7"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp32-wifi-lib/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "repository": "https://github.com/espressif/esp32-wifi-lib",
+      "commit": "f2aae4d44ec7908013066e69d29b9948846c335c",
+      "upstream_path": "LICENSE",
+      "blob": "d645695673349e3947e8e5ae42332d0ac3164cd7"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp32-wifi-lib/README.rst",
+      "sha256": "022e8b5b4aef443c7284f09ad3b5f78db534b42c7d018bc19c274b8af01cf46e",
+      "repository": "https://github.com/espressif/esp32-wifi-lib",
+      "commit": "f2aae4d44ec7908013066e69d29b9948846c335c",
+      "upstream_path": "README.rst",
+      "blob": "68b0668bf06c13ca796f6ddb528c63f103c9fb3a"
+    },
+    {
+      "from": "kit",
+      "path": "notices/esp32c3-bt-lib/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "repository": "https://github.com/espressif/esp32c3-bt-lib",
+      "commit": "e5c0f7256ecf5b5f8eb28c1793051a6b88f95124",
+      "upstream_path": "LICENSE",
+      "blob": "d645695673349e3947e8e5ae42332d0ac3164cd7"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/LICENSE",
+      "sha256": "9b405ef4c89342f5eae1dd828882f931747f71001cfba7d114801039b52ad09b",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "LICENSE",
+      "blob": "776ac77eaf5a0da545f95ad7386b9954378fa8ae"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/asn1parse.c",
+      "sha256": "18ab79ae0673348759cf114bc585aa11e42de2c880d4c8b53ece80250fc2887d",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/asn1parse.c",
+      "blob": "c7f7f0b33a5b8be3b60acbebf8b967a5f8dadf2c"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/asn1write.c",
+      "sha256": "24fc429d764b9882b1c5e5da91589c84703d7da306d7f62615a34c63fc0ba524",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/asn1write.c",
+      "blob": "0147c49f688aed4e5bef45b9f4ed4e5d2545228f"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/base64.c",
+      "sha256": "01d1d7b0d853f7e9d27647fe21815e336030c1e437ee0f2bd80aadb38527db50",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/base64.c",
+      "blob": "1f1a90a9374477399cfa80d365da67425443eaf3"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/bignum.c",
+      "sha256": "ea389204763ab3539c54f109bc429d14dee8be4fa99ab27c5e8e5812f6d44c0d",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/bignum.c",
+      "blob": "0e662b7918211ba823cf608ba31125eee5c56599"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/camellia.c",
+      "sha256": "e50c1186db722878bfba87226974dc08e61491899e0ca7738e655301d0ab3541",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/camellia.c",
+      "blob": "bd76ea874f7f2b308d5b3b9bc6c4473bdb601501"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/ccm.c",
+      "sha256": "99a433fcb068bb7471a46adaf45fb36f3f2d597a82b9ee2670e4c89fc8e6e952",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/ccm.c",
+      "blob": "2ba21c7e71d82c0af2aeafda2aae6357bc22a9c9"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/certs.c",
+      "sha256": "a11c0dc43dea7addc8efa255bcfebedd2d5f33a78c83342a182598ab8b14f291",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/certs.c",
+      "blob": "79856cd6cf905c419c35d6bfbfb8779d78d0c04e"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/cipher.c",
+      "sha256": "3f0f225415f3cf16c712f379b417b9c70e0443b3b88254941d63bbfde8b00895",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/cipher.c",
+      "blob": "37a2effc8f5c6e0059a2fbda78e996ceaac41dac"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/cipher_wrap.c",
+      "sha256": "7bacbe82be07def8495582affce33698b68730bdafeac757a4182052801a21b2",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/cipher_wrap.c",
+      "blob": "5f8dde3f4a3bd5ba16690607053d21ebf4c46def"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/constant_time.c",
+      "sha256": "112e5f666688082b3e53b1dbc6dc4f1aa46f87d82b1387471303d4b743e788f8",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/constant_time.c",
+      "blob": "002ca491c6f5d8967bc81e9689f7767fda084e1c"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/ctr_drbg.c",
+      "sha256": "7a3c02a06f2b498a1a9ee6db123937ac8d750539ff3be874b80856d37eaa5e0c",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/ctr_drbg.c",
+      "blob": "53987a22fff1e4bb5db099b3a7e99a1959356c40"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/dhm.c",
+      "sha256": "7948fc0e17eb4d65b01bd08ac3f0265f0ee42cdc441d23ca22095eee55a06f59",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/dhm.c",
+      "blob": "1a41b91a90b625e0bbf784d9441c62a9ae7eac64"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/ecdh.c",
+      "sha256": "f11458b0c265ab7e4191dc844ccd623699b403ea134dcf1dace1887b88716581",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/ecdh.c",
+      "blob": "29a732a08fddab0ff1aa452ea4f0176e15ac60ae"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/ecdsa.c",
+      "sha256": "75ca12889befa286cbaa7c7c6b67eee0b2d9d057dfbc32a9ccbc5198043dad4e",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/ecdsa.c",
+      "blob": "51aba0ed9a998e0618e13232a0630858837d10ce"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/ecp.c",
+      "sha256": "b794ee7cc59cf2464aecffb1ca98c964dd42b9beb6482b821c545b4e1c3ce28d",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/ecp.c",
+      "blob": "07784f92fda901b6a0f5505387dd72068850865c"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/ecp_curves.c",
+      "sha256": "76faf4daff4cb0b1c6e44654047f44689504c3380ee50f3d73dae41e9213ff1d",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/ecp_curves.c",
+      "blob": "c7565cce5dc0bab629e46d0cce446998021d7c3d"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/entropy.c",
+      "sha256": "6fe5e774501075d4104019b5b3289f49580ca662dbf0c60749d07b3158981441",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/entropy.c",
+      "blob": "339dc0e038fc276bd35b24398a20d42006238e05"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/hmac_drbg.c",
+      "sha256": "6165252af8f7b852be893123e30bd3b8f959f81e51dfefb6140211702a3c3c44",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/hmac_drbg.c",
+      "blob": "ee8f8e3325389ee8a1956facbd7a2f517aa078e3"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/md.c",
+      "sha256": "68dd76ca177cc4235abe2be33c3a0964bb41bdc320c6a5f720fb4c77293b3b9f",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/md.c",
+      "blob": "3e4a1c10a35ee7daaf03eb5a2bd8d2cb47ea30e4"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/md5.c",
+      "sha256": "0ed84c7fc09d5225901bcebf4aa3f7a39e1e2067a7a87a3570f44cff1d3d42c0",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/md5.c",
+      "blob": "4ad24fc8b1b1b174c1d418854d283be679df2e35"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/oid.c",
+      "sha256": "d26d9e3526ef92d2a7b2bbd7c75f94416076f9cb1d74c70f0ae0f5e554f880f6",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/oid.c",
+      "blob": "7d7f1bfdaecf8be3c8cea0fefb02ea67dac9b33a"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/pem.c",
+      "sha256": "d80131e06b5f65bb5fa5cee8175f9f64105376008194251f83c720b1b8716d04",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/pem.c",
+      "blob": "c1a47b0da47c7d331adae02bdacc6914a2bc8321"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/pk.c",
+      "sha256": "35949720795b4c2466eee4df54d449a9b29f3859bad67a0998da54b9a12ca64d",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/pk.c",
+      "blob": "6b5008df2aabe6ab8dade153a08647d9a015ac79"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/pk_wrap.c",
+      "sha256": "973645d4a75158802b4395949dc98ba725e2e1df29572308f6f9c580b837aec5",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/pk_wrap.c",
+      "blob": "14c6d3f99cdbb9a6b5ce95c383d42d13fae653d4"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/pkcs12.c",
+      "sha256": "8f0c62f0bbb9696bd92387194e67510562421b9d7925f8e097ec09f3e9c12cb2",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/pkcs12.c",
+      "blob": "712488233f5fe15b8eb1ced67e6812b47964ff64"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/pkcs5.c",
+      "sha256": "f87c1a36f30bcbbfe623cf40a4327cc5f0f48166df0edce04cceb4b483c1910a",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/pkcs5.c",
+      "blob": "8e5b751a38c7453b3f19c0ed5f9d49ee57f2d2c7"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/pkparse.c",
+      "sha256": "dff2f1a1ff92dcdd430611ad9e24c00b14957d84ad6b57b67687a9ce4a3b3a0f",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/pkparse.c",
+      "blob": "37d501640d24b8e2843fe55d744a5351cdfe6513"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/pkwrite.c",
+      "sha256": "0d2b67da964185d50236ad6be8e80141c47ce177dc639ef49cb98a562594dd76",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/pkwrite.c",
+      "blob": "fafcf0e1a76474d603819bf68f17549adc1bdaf2"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/platform.c",
+      "sha256": "4d85fe95a92d53d3447cf220de93f414f6e26a006d6abeb15ac27430402d56b4",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/platform.c",
+      "blob": "e82cbeb6c6197b3962bbd6194ce660192184861e"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/platform_util.c",
+      "sha256": "1cdcfdf0f75331aabe0770af6722f1a84180677ea20b08f58e58b11e1700fc6e",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/platform_util.c",
+      "blob": "a86b07fa3fcb78f661f70ab5910778caaf83dc2f"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/rsa.c",
+      "sha256": "6f158d9f7a6814dbf704da0bca11ebee4345c5ba8b3de67abcde16f8409e08a6",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/rsa.c",
+      "blob": "0a0c2e3880973cd8f60ee7d395ce444dbb90d9f2"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/rsa_internal.c",
+      "sha256": "b4a7b8f7f1d44649afbda3ef3be45cac3d3818e52f669801b43e940223094a87",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/rsa_internal.c",
+      "blob": "5a9e5c34fc06c754e9ec82ae8118ace37d9a0c40"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/sha1.c",
+      "sha256": "d181e7fc43d625a7aa9159111e41ec231bd55954baddfe0419c9150c62b9157c",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/sha1.c",
+      "blob": "9dd958ef4c4f7880249c298f4cb42f6cffc344c8"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/sha256.c",
+      "sha256": "d9f4fc60ca752bfeb2f966aa91a0395a2412eb6df68670cb01c78e281248392a",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/sha256.c",
+      "blob": "74f32369bb72319e00ce60b1e47a4c1dcc594c4a"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/sha512.c",
+      "sha256": "f031e4397aab648361e82eb6d798ff620551c412136fa5f903e4d821677aa2dc",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/sha512.c",
+      "blob": "77bdc2ec234206a17bbcf0bfeeece4378f0eccb8"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/ssl_ciphersuites.c",
+      "sha256": "89b7cd5658da58afc4df5efd04647c81f3869e5574c35c5e5b32e64b332e9cd6",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/ssl_ciphersuites.c",
+      "blob": "7a46537809cdf40bc6d198c13394624a2e21e45f"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/ssl_cli.c",
+      "sha256": "122d8e8198091bee8be505987a2bfbc4ac387889a602d8cf0b4b78d64557cf1a",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/ssl_cli.c",
+      "blob": "4fde783d3e72c007ab7f504f23dbce9031011ac6"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/ssl_msg.c",
+      "sha256": "0d424c196bec5d3975770d4cec91a320e817dae1b505e9d5e37bdb93ae94ad18",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/ssl_msg.c",
+      "blob": "5e85679593171ae58bce8697220eb9917c0a9020"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/ssl_srv.c",
+      "sha256": "c18b4f3bcd5af0e98f52b7768a1ebd7dcd66db9263c1c088d1176badd188cecf",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/ssl_srv.c",
+      "blob": "544e50e67531fa3c0c06c21cd650c8c4cc3c90ea"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/ssl_tls.c",
+      "sha256": "5b3a413bc4c14a4c3d6df543b391034f661c5e4e734886da0e62efab5acb4c2a",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/ssl_tls.c",
+      "blob": "1a2bc7bc9ebd1c6c58833a6ce07b7c186c59429d"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/x509.c",
+      "sha256": "6621c6933be9448391c2935e1a868c96dcdb05841a0c22a59eb25302b2de7aaf",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/x509.c",
+      "blob": "4233e53723b483681787f698548103381fa4d829"
+    },
+    {
+      "from": "kit",
+      "path": "notices/mbedtls/library/x509_crt.c",
+      "sha256": "775c25456678fdc32960761ef6d18cc18e32fe283fe0c578bc3ceeb77b9f38a5",
+      "repository": "https://github.com/espressif/mbedtls",
+      "commit": "2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9",
+      "upstream_path": "library/x509_crt.c",
+      "blob": "a3a4525b94780ebc45ea0a37a43d5ea544a4dcb9"
+    },
+    {
+      "from": "kit",
+      "path": "notices/protobuf-c/LICENSE",
+      "sha256": "b8999cb392cc5bbe8cd679de59584ad8d2f26033123e76f1d662fa14b9d4f287",
+      "repository": "https://github.com/protobuf-c/protobuf-c",
+      "commit": "abc67a11c6db271bedbb9f58be85d6f4e2ea8389",
+      "upstream_path": "LICENSE",
+      "blob": "c84ada6d02889703c44750ec95d04db7f5df0ca4"
+    },
+    {
+      "from": "kit",
+      "path": "notices/protobuf-c/protobuf-c/protobuf-c.c",
+      "sha256": "5af483efb77b6c60afce921ff361cff5320b2a80698f6e7fb0356c49b48933a7",
+      "repository": "https://github.com/protobuf-c/protobuf-c",
+      "commit": "abc67a11c6db271bedbb9f58be85d6f4e2ea8389",
+      "upstream_path": "protobuf-c/protobuf-c.c",
+      "blob": "0606cf677da28e91052d0d32754b4b6a93e3d3e8"
+    },
+    {
+      "from": "kit",
+      "path": "notices/spiffs/LICENSE",
+      "sha256": "d19257540156a51ed50c2378e7159066415d8bbbe147779f8deb0d3e73f1b0a7",
+      "repository": "https://github.com/pellepl/spiffs",
+      "commit": "0dbb3f71c5f6fae3747a9d935372773762baf852",
+      "upstream_path": "LICENSE",
+      "blob": "5fb2427b41ac6efc9ffd9cdfcd79d38d3e3cda1f"
+    },
+    {
+      "from": "compiler",
+      "path": "share/licenses/gcc/COPYING.RUNTIME",
+      "sha256": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74"
+    },
+    {
+      "from": "compiler",
+      "path": "share/licenses/gcc/COPYING3",
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    {
+      "from": "compiler",
+      "path": "share/licenses/newlib/COPYING.NEWLIB",
+      "sha256": "dec5d419a7a4b27c064c8367a21e5d7b58aefc162719dc169bc4f82a88994859"
+    }
+  ],
+  "objects_sha256": "8b3b7af8e85962554a4db2c72519c5a93466c07e30e274672325ad7dacd62ec8",
+  "components": [
+    {
+      "name": "Arduino ESP32 core: cores/esp32, the esp32s3 variant and its BLE, EEPROM, FS, SD, SPI, SPIFFS, WebServer, WiFi and Wire libraries",
+      "version": "2.0.17, commit 5e19e086c43d",
+      "terms": "LGPL 2.1 or later, Apache 2.0, MIT, BSD and public domain, per file",
+      "linked": "Compiled from the source in third_party/arduino-esp32, including the 28 selected core.a members",
+      "notices": [
+        "notices/arduino-esp32/LICENSE.md",
+        "third_party/arduino-esp32/cores/esp32/libb64/LICENSE",
+        "third_party/arduino-esp32/libraries/BLE/LICENSE",
+        "notices/esp-idf/LICENSE"
+      ]
+    },
+    {
+      "name": "Adafruit BusIO",
+      "version": "1.17.4",
+      "terms": "MIT",
+      "linked": "Compiled from the source in third_party; no symbol survives in the image",
+      "notices": [
+        "third_party/arduino-libraries/Adafruit_BusIO/LICENSE"
+      ]
+    },
+    {
+      "name": "Adafruit GFX Library",
+      "version": "2.0.1",
+      "terms": "BSD",
+      "linked": "Compiled from the source in third_party",
+      "notices": [
+        "third_party/arduino-libraries/Adafruit_GFX_Library/license.txt"
+      ]
+    },
+    {
+      "name": "Adafruit SSD1306",
+      "version": "2.5.18",
+      "terms": "BSD",
+      "linked": "Compiled from the source in third_party",
+      "notices": [
+        "third_party/arduino-libraries/Adafruit_SSD1306/license.txt"
+      ]
+    },
+    {
+      "name": "Crypto by Rhys Weatherley",
+      "version": "0.4.0",
+      "terms": "MIT, two notices",
+      "linked": "Compiled from the source in third_party",
+      "notices": [
+        "third_party/arduino-libraries/Crypto/LICENSE.txt",
+        "third_party/arduino-libraries/Crypto/LICENSE"
+      ]
+    },
+    {
+      "name": "ESP-IDF components by Espressif",
+      "version": "v4.4.7, commit 38eeba213aa6",
+      "terms": "Apache 2.0, with the third-party terms in COPYRIGHT.rst and in the source files' own notices",
+      "linked": "Precompiled archives app_update, bootloader_support, cxx, driver, efuse, esp_adc_cal, esp_common, esp_eth, esp_event, esp_hw_support, esp_ipc, esp_netif, esp_phy, esp_pm, esp_ringbuf, esp_rom, esp_system, esp_timer, esp_wifi, espcoredump, hal, heap, log, newlib, nvs_flash, protocomm, pthread, soc, spi_flash, tcpip_adapter, vfs, wifi_provisioning, xtensa",
+      "notices": [
+        "notices/esp-idf/LICENSE",
+        "notices/esp-idf/docs/en/COPYRIGHT.rst",
+        "notices/esp-idf/components/newlib/COPYING.NEWLIB",
+        "notices/esp-idf/components/"
+      ]
+    },
+    {
+      "name": "Bluetooth host in ESP-IDF: Bluedroid, its OSI layer and ESP-BLE-MESH",
+      "version": "v4.4.7",
+      "terms": "Apache 2.0 with Broadcom, Google, Intel, Wind River, Nordic and other per-file notices; Intel's BSD-style terms in TinyCrypt; Brian Gladman's terms in stack/smp/aes.c",
+      "linked": "Precompiled archive bt",
+      "notices": [
+        "notices/esp-idf/LICENSE",
+        "notices/esp-idf/components/bt/"
+      ]
+    },
+    {
+      "name": "FreeRTOS in ESP-IDF, with the Xtensa port",
+      "version": "v4.4.7",
+      "terms": "MIT (Amazon); MIT (Cadence) in the Xtensa port",
+      "linked": "Precompiled archive freertos",
+      "notices": [
+        "notices/esp-idf/components/freertos/LICENSE.md",
+        "notices/esp-idf/components/freertos/"
+      ]
+    },
+    {
+      "name": "lwIP, with the ESP-IDF port",
+      "version": "esp-lwip a45be9e438f6",
+      "terms": "BSD, per file",
+      "linked": "Precompiled archive lwip",
+      "notices": [
+        "notices/esp-lwip/COPYING",
+        "notices/esp-lwip/src/",
+        "notices/esp-idf/components/lwip/"
+      ]
+    },
+    {
+      "name": "wpa_supplicant in ESP-IDF",
+      "version": "v4.4.7",
+      "terms": "BSD, per file; some files GPL 2.0 or, alternatively, BSD; CC0 in fastpbkdf2.c; public domain in md4-internal.c",
+      "linked": "Precompiled archive wpa_supplicant",
+      "notices": [
+        "notices/esp-idf/components/wpa_supplicant/COPYING",
+        "notices/esp-idf/components/wpa_supplicant/"
+      ]
+    },
+    {
+      "name": "Mbed TLS, with the ESP-IDF port",
+      "version": "espressif/mbedtls 2b8e772fc1cb",
+      "terms": "Apache 2.0 or GPL 2.0 or later",
+      "linked": "Precompiled archives mbedcrypto, mbedtls_2, mbedx509",
+      "notices": [
+        "notices/mbedtls/LICENSE",
+        "notices/mbedtls/library/",
+        "notices/esp-idf/components/mbedtls/"
+      ]
+    },
+    {
+      "name": "cJSON",
+      "version": "1.7.17, 87d8f0961a01",
+      "terms": "MIT",
+      "linked": "Precompiled archive json",
+      "notices": [
+        "notices/cJSON/LICENSE",
+        "notices/cJSON/cJSON.c"
+      ]
+    },
+    {
+      "name": "SPIFFS",
+      "version": "0dbb3f71c5f6",
+      "terms": "MIT",
+      "linked": "Precompiled archive spiffs",
+      "notices": [
+        "notices/spiffs/LICENSE"
+      ]
+    },
+    {
+      "name": "FatFs by ChaN",
+      "version": "in ESP-IDF v4.4.7",
+      "terms": "FatFs BSD-style license, per file",
+      "linked": "Precompiled archive fatfs. The map selects it; no FatFs symbol was found in the ELF",
+      "notices": [
+        "notices/esp-idf/components/fatfs/"
+      ]
+    },
+    {
+      "name": "protobuf-c",
+      "version": "abc67a11c6db",
+      "terms": "BSD 2-clause",
+      "linked": "Precompiled archive protobuf-c. The map selects it; no protobuf-c symbol was found in the ELF",
+      "notices": [
+        "notices/protobuf-c/LICENSE",
+        "notices/protobuf-c/protobuf-c/protobuf-c.c"
+      ]
+    },
+    {
+      "name": "Xtensa libhal by Tensilica",
+      "version": "ESP-IDF v4.4.7 components/xtensa/esp32s3/libxt_hal.a",
+      "terms": "MIT, as reproduced in COPYRIGHT.rst",
+      "linked": "Binary archive xt_hal",
+      "notices": [
+        "notices/esp-idf/docs/en/COPYRIGHT.rst"
+      ]
+    },
+    {
+      "name": "Espressif Wi-Fi libraries, which include FreeBSD net80211 code",
+      "version": "esp32-wifi-lib f2aae4d44ec7",
+      "terms": "Apache 2.0; net80211 under a BSD license",
+      "linked": "Binary archives core, net80211, pp, smartconfig, coexist, mesh",
+      "notices": [
+        "notices/esp32-wifi-lib/LICENSE",
+        "notices/esp32-wifi-lib/README.rst",
+        "notices/esp-idf/docs/en/COPYRIGHT.rst"
+      ]
+    },
+    {
+      "name": "Espressif Bluetooth controller",
+      "version": "esp32c3-bt-lib e5c0f7256ecf",
+      "terms": "Apache 2.0",
+      "linked": "Binary archive btdm_app",
+      "notices": [
+        "notices/esp32c3-bt-lib/LICENSE"
+      ]
+    },
+    {
+      "name": "Espressif PHY libraries",
+      "version": "esp-phy-lib dcfdccf6cc2f",
+      "terms": "Apache 2.0",
+      "linked": "Binary archives phy, btbb",
+      "notices": [
+        "notices/esp-phy-lib/LICENSE"
+      ]
+    },
+    {
+      "name": "ESP Insights diagnostics, from esp-rainmaker d8e93454f495",
+      "version": "esp-insights 203a87f67171",
+      "terms": "Apache 2.0",
+      "linked": "Precompiled archive esp_diagnostics",
+      "notices": [
+        "notices/esp-insights/LICENSE"
+      ]
+    },
+    {
+      "name": "newlib C and math libraries of the Xtensa ESP32-S3 GCC toolchain",
+      "version": "8.4.0 esp-2021r2-patch5",
+      "terms": "Several, per file",
+      "linked": "Toolchain archives c, m (no-rtti)",
+      "notices": [
+        "notices/compiler/share/licenses/newlib/COPYING.NEWLIB"
+      ]
+    },
+    {
+      "name": "GCC runtime libraries libgcc and libstdc++",
+      "version": "8.4.0",
+      "terms": "GPL v3 with the GCC Runtime Library Exception",
+      "linked": "Toolchain archives gcc, stdc++ (no-rtti)",
+      "notices": [
+        "notices/compiler/share/licenses/gcc/COPYING.RUNTIME",
+        "notices/compiler/share/licenses/gcc/COPYING3"
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "name": "Firmware source, including the GPL sketch the receipt names",
+      "status": "carried",
+      "kit": [
+        "source/firmware"
+      ],
+      "identity": "Commit 06ed8e1089a25c3a07eedd952c9b8abedc076196, sketch tree 65f227f8eb6aa4ca8eaaa81f6708eefc6e514797"
+    },
+    {
+      "name": "Arduino ESP32 core source compiled into the image: cores/esp32, the esp32s3 variant and nine libraries",
+      "status": "carried",
+      "kit": [
+        "third_party/arduino-esp32"
+      ],
+      "identity": "Tag 2.0.17, commit 5e19e086c43d0fa5e5a596497ff8f11a0a43f6c2, plus the release's core_version.h"
+    },
+    {
+      "name": "Arduino library source compiled into the image: BusIO, GFX, SSD1306 and Crypto",
+      "status": "carried",
+      "kit": [
+        "third_party/arduino-libraries"
+      ],
+      "identity": "Release archives named, with SHA-256, under sources"
+    },
+    {
+      "name": "ESP-IDF, submodule and ESP Insights source of the selected precompiled objects",
+      "status": "external",
+      "identity": "https://github.com/espressif/esp-idf commit 38eeba213aa695aabfd6d89aa9f5078dbe5a94c3 and its gitlinks esp-lwip a45be9e438f6cf9c54ec150581819c3b95d5af6b, mbedtls 2b8e772fc1cb0732cda3bae7d1e9d6f4cfaf63d9, cJSON 87d8f0961a01bf09bef98ff89bae9fdec42181ee, spiffs 0dbb3f71c5f6fae3747a9d935372773762baf852 and protobuf-c abc67a11c6db271bedbb9f58be85d6f4e2ea8389; https://github.com/espressif/esp-insights commit 203a87f671710295579404f7d4c62a8a5e25ae7c. OBJECTS.tsv gives each file's path and Git blob ID",
+      "note": "Only the 283 files with third-party notices are carried, under notices/, as notices, not as a buildable tree. The archives were built by esp32-arduino-lib-builder, whose revision and any build-time patches are not recorded in the bundle, so the match is by path and version, not by rebuild",
+      "decision": "Whether a distribution must carry or offer this source"
+    },
+    {
+      "name": "Precompiled ESP-IDF libraries, headers and linker scripts for the ESP32-S3, needed to relink",
+      "status": "external",
+      "identity": "tools/sdk/esp32s3 of arduino-esp32 2.0.17 (Git tree dcac31828c1f6e934f63abae0de72afe6d078f9b), in https://github.com/espressif/arduino-esp32/releases/download/2.0.17/esp32-2.0.17.zip, 254,658,377 bytes, SHA-256 1f8658d4b18a8001ce782142ad08164af2991d70b83a147c3437a6ee30a9b225, as the lock-pinned package index states",
+      "decision": "Whether a distribution must ship these for relinking"
+    },
+    {
+      "name": "Binary-only libraries linked into the image: Espressif Wi-Fi with FreeBSD net80211 code and mesh, Bluetooth controller and PHY, and Tensilica's Xtensa libhal",
+      "status": "external",
+      "identity": "esp32-wifi-lib f2aae4d44ec7908013066e69d29b9948846c335c, esp32c3-bt-lib e5c0f7256ecf5b5f8eb28c1793051a6b88f95124 and esp-phy-lib dcfdccf6cc2fc02d0886624b7998c890d1a19b28 (esp32s3 archives), and ESP-IDF v4.4.7 components/xtensa/esp32s3/libxt_hal.a. OBJECTS.tsv gives each archive's Git blob ID, equal to the bundle's copy",
+      "note": "No source is published for these archives",
+      "decision": "Whether these binary-only components are acceptable in a distribution of this GPL image"
+    },
+    {
+      "name": "ELF and object files of this build, for relinking",
+      "status": "withheld",
+      "identity": "ELF SHA-256 2d6b5979a9e1b148eb9a3c3c1939d333e50e4b315250568a31b3e1a8db932f74",
+      "note": "The ELF contains build host paths",
+      "decision": "Whether a distribution must provide relinkable object files or other relink material"
+    },
+    {
+      "name": "Compiler, with the newlib, libgcc and libstdc++ archives linked into the image",
+      "status": "external",
+      "identity": "Xtensa ESP32-S3 GCC 8.4.0 esp-2021r2-patch5, PlatformIO package toolchain-xtensa-esp32s3 8.4.0+2021r2-patch5. The lock pins its installed files. No download URL or archive digest is recorded",
+      "decision": "Whether a distribution must ship or identify a download of the compiler"
+    },
+    {
+      "name": "Source of the compiler's linked runtime libraries: newlib 3.3.0, libgcc and libstdc++ of GCC 8.4.0",
+      "status": "unavailable",
+      "identity": "The compiler's embedded crosstool-NG configuration names Espressif-internal Git repositories, newlib branch esp-2021r2-patch5 and GCC branch esp-2021r2-patch4, without a revision",
+      "decision": "Whether this source must be identified exactly and offered, and from where"
+    },
+    {
+      "name": "Build driver, tool bundle and package indexes for a byte-for-byte rebuild",
+      "status": "external",
+      "identity": "Arduino CLI 1.6.0 and the bundle files pinned by firmware/tools/r2-3c2ec00.lock.json"
+    }
+  ],
+  "gaps": [
+    "FreeBSD net80211 code in libnet80211.a (esp32-wifi-lib f2aae4d44ec7, esp32s3/libnet80211.a, Git blob f9950825e7a6806133d16162b207be262c85886c, equal to the bundle's copy). ESP-IDF v4.4.7 COPYRIGHT.rst attributes it as \"Copyright (c) 2004-2008 Sam Leffler, Errno Consulting\" under \"the BSD license\" and links only to a moving FreeBSD master tree. Neither ESP-IDF v4.4.7 nor esp32-wifi-lib at that commit carries the license text or names the FreeBSD files or revision used, and the archive holds no copyright or FreeBSD version strings. Only Espressif can supply the exact text. Hold the kit until it does. No text from any FreeBSD revision has been substituted"
+  ]
+}

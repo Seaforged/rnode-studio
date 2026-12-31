@@ -1,0 +1,243 @@
+package org.seaforged.rnode.messenger;
+
+import static org.seaforged.rnode.messenger.MailboxFlowTest.drain;
+import static org.seaforged.rnode.messenger.MessengerHostTest.PEER;
+import static org.seaforged.rnode.messenger.MessengerHostTest.poll;
+import static org.seaforged.rnode.messenger.MessengerHostTest.replies;
+import static org.seaforged.rnode.messenger.MessengerHostTest.session;
+import static org.seaforged.rnode.messenger.MessengerHostTest.settle;
+import static org.seaforged.rnode.messenger.MessengerHostTest.status;
+
+import com.chaquo.python.Python;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * Leave a message through the real LeaveMessage, DepositAction and MessengerHost, around leaving and returning. The
+ * engine is scripted with the replies mailbox_deposit.dispatch writes. MainActivity and the widgets are stand-ins.
+ * No phone, node, radio or network. Synthetic addresses and text.
+ */
+public final class DepositFlow {
+    static final String NODE = MailboxFlowTest.NODE, MARKER = LeaveMessageTest.MARKER, BODY = LeaveMessageTest.BODY;
+    static final String ONLINE = status(true, "");
+    static final Check CHECK = new Check("DepositFlow");
+    static final List<Object[]> asked = new ArrayList<>();
+    static String lookup, outcome;
+    static CountDownLatch entered, release;
+
+    static AlertDialog shown() { return AlertDialog.shown; }
+    static long acted(String action) { return asked.stream().filter(a -> a[0].equals(action)).count(); }
+
+    static MainActivity online() throws Exception {
+        asked.clear();
+        lookup = LeaveMessageTest.CLEAR;
+        release = null;
+        AlertDialog.shown = null;
+        replies.put("status", ONLINE);
+        Python.reply = call -> {
+            if (!call.equals("dispatch")) return replies.getOrDefault(call, ONLINE);
+            Object[] a = Python.args.clone();
+            asked.add(a);
+            if (a[0].equals("inspect")) return lookup;
+            if (a[0].equals("review_retry"))
+                return "{\"status\":\"retry_review\",\"marker\":\"" + MARKER + "\",\"text\":\""
+                        + BODY.replace("\n", "\\n") + "\"}";
+            CountDownLatch gate = release;
+            if (gate != null) {
+                entered.countDown();
+                try { gate.await(5, TimeUnit.SECONDS); } catch (InterruptedException e) { throw new AssertionError(e); }
+            }
+            return outcome;
+        };
+        MainActivity page = new MainActivity();
+        page.app = session(MessengerHost.TCP, ONLINE);
+        Lifecycle.resume(page.app, page);
+        return page;
+    }
+
+    /** Until the engine has answered everything asked so far, a trailing status included. */
+    static void idle(MessengerHost host) throws Exception { while (host.busy || host.polling) settle(); }
+
+    /** One started submission or retry whose answer the engine still holds. */
+    static MainActivity sending(boolean retry) throws Exception {
+        MainActivity page = online();
+        if (retry) lookup = LeaveMessageTest.RETRYABLE;
+        page.open().fill(PEER, NODE, BODY).review();
+        if (retry) { shown().tap("Review retry"); idle(page.app); }
+        entered = new CountDownLatch(1);
+        release = new CountDownLatch(1);
+        shown().all(CheckBox.class).get(0).tick(true);
+        shown().tap(retry ? "Retry same message" : "Submit once");
+        if (!entered.await(5, TimeUnit.SECONDS)) throw new AssertionError("nothing dispatched");
+        return page;
+    }
+
+    /** The outcome kept for a return is worded for the action that ran, a retry apart from a first attempt. */
+    static void notes() throws Exception {
+        for (boolean retry : new boolean[]{false, true}) {
+            for (String[] c : new String[][]{{"accepted", "true", "Accepted:", "Retry acknowledged:"},
+                    {"rejected", "true", "Rejected:", "Retry rejected:"}, {"expired", "false", "Not submitted:", "Not retried:"}}) {
+                MainActivity page = sending(retry);
+                outcome = "{\"status\":\"" + c[0] + "\",\"handed_over\":" + c[1] + "}";
+                release.countDown();
+                settle();
+                drain();
+                String note = page.app.mailboxNote;
+                boolean same = shown() != null && shown().title.equals("Mailbox result") && shown().words().contains(note);
+                page.pause();
+                page = page.back();
+                CHECK.that(same && note.startsWith(c[retry ? 3 : 2]) && note.equals(page.app.mailboxNote)
+                                && retry == note.contains(LeaveMessageTest.HELD) && acted(retry ? "retry" : "leave") == 1,
+                        (retry ? "retry " : "first ") + c[0] + ": the result shown and the one kept after leaving say the same", note);
+                if (!page.app.acknowledgeMailbox(page, page.app.mailboxOutcome)) throw new AssertionError("acknowledge");
+            }
+        }
+    }
+
+    static void away() throws Exception {
+        for (boolean retry : new boolean[]{false, true}) for (String way : new String[]{"while away", "after returning"}) {
+            for (String[] c : new String[][]{{"accepted", "true"}, {"expired", "false"}, {"no_receipt", "true"}}) {
+                MainActivity page = sending(retry);
+                outcome = "{\"status\":\"" + c[0] + "\",\"handed_over\":" + c[1] + "}";
+                page.pause();
+                boolean gone = shown() == null;
+                if (way.equals("after returning")) page = page.back();
+                release.countDown();
+                settle();
+                if (way.equals("while away")) page = page.back();
+                drain();
+                String note = page.app.mailboxNote, start = retry
+                        ? c[0].equals("accepted") ? "Retry acknowledged:" : c[1].equals("false") ? "Not retried:" : "No receipt for this retry:"
+                        : c[0].equals("accepted") ? "Accepted:" : c[1].equals("false") ? "Not submitted:" : "No receipt:";
+                CHECK.that(gone && note != null && note.startsWith(start) && acted(retry ? "retry" : "leave") == 1 && asked.size() == (retry ? 3 : 2)
+                                && !page.app.busy && !page.app.checkingMailbox() && page.app.mailboxResult == null && shown() == null,
+                        (retry ? "retry " : "first ") + c[0] + " " + way + " keeps its known outcome and dispatches nothing more", note);
+                boolean read = page.app.acknowledgeMailbox(page, page.app.mailboxOutcome);
+                page.open();
+                String left = page.fields().get(2).getText();
+                CHECK.that(read && left.equals(!retry && c[1].equals("true") ? "" : BODY),
+                        (retry ? "retry " : "first ") + c[0] + ": the typed text is kept only if it cannot have been submitted", null);
+            }
+        }
+        // The worker finds the approval gone before it reaches the engine.
+        MainActivity page = online();
+        page.open().fill(PEER, NODE, BODY).review();
+        shown().all(CheckBox.class).get(0).tick(true);
+        CountDownLatch busy = new CountDownLatch(1);
+        java.util.function.Function<String, String> engine = Python.reply;
+        Python.reply = call -> {
+            if (call.equals("status")) try { busy.await(5, TimeUnit.SECONDS); } catch (InterruptedException e) { throw new AssertionError(e); }
+            return engine.apply(call);
+        };
+        page.app.poll();
+        shown().tap("Submit once");
+        page.pause();
+        busy.countDown();
+        settle();
+        settle();
+        page = page.back();
+        CHECK.that(acted("leave") == 0 && page.app.mailboxNote != null && page.app.mailboxNote.startsWith("Not submitted:"),
+                "an approval that ended before the engine was asked is a known non-handoff", page.app.mailboxNote);
+    }
+
+    static void fields() throws Exception {
+        for (String way : new String[]{"left", "rotated", "connection"}) for (boolean reviewed : new boolean[]{false, true}) {
+            MainActivity page = online();
+            page.open().fill(PEER, reviewed ? NODE : "12", BODY);
+            if (reviewed) {
+                page.review();
+                shown().all(CheckBox.class).get(0).tick(true);
+            }
+            AlertDialog old = shown();
+            if (way.equals("connection")) {
+                poll(page.app, status(true, ",\"reconnects\":1"));
+            } else {
+                page.pause();
+                page = way.equals("rotated") ? page.back() : page.same();
+            }
+            int before = asked.size();
+            boolean closed = shown() == null && page.panel == null;
+            old.visible = true;
+            if (reviewed) old.tap("Submit once");  // already on its way
+            page.open();
+            List<EditText> now = page.fields();
+            String words = shown().words();
+            CHECK.that(closed && shown().title.equals("Leave a message") && now.get(0).getText().equals(PEER)
+                            && now.get(1).getText().equals(reviewed ? NODE : "12") && now.get(2).getText().equals(BODY)
+                            && words.contains("review closed") && words.contains(way.equals("connection") ? "connection changed" : "left the screen")
+                            && asked.size() == before && acted("leave") == 0,
+                    way + ", reviewed " + reviewed + ": the fields return with the reason, no approval and no request", null);
+            page.fill(PEER, NODE, BODY).review();
+            shown().tap("Submit once");
+            CHECK.that(shown().title.equals("Review message") && acted("leave") == 0, way + ": a fresh tick is needed", shown().title);
+            shown().tap("Cancel");
+            page.changed("view");
+            page.open();
+            boolean kept = page.fields().get(2).getText().equals(BODY) && !shown().words().contains("review closed");
+            shown().tap("Cancel");
+            page.changed("view");
+            page.open();
+            CHECK.that(kept && page.fields().stream().allMatch(e -> e.getText().isEmpty()),
+                    way + ": Cancel in the review keeps the fields without a reason, Cancel in the form discards them", null);
+        }
+    }
+
+    public static void main(String[] args) {
+        try {
+            notes();
+            away();
+            fields();
+            CHECK.done();
+        } catch (Throwable failure) {
+            failure.printStackTrace();
+            System.exit(1);
+        }
+        System.exit(0);
+    }
+}
+
+/** As much of MainActivity as the sender panel uses. */
+class MainActivity extends Activity implements MessengerHost.Listener {
+    interface SenderPanel {
+        boolean isOpen();
+        void changed();
+        void close();
+    }
+    MessengerHost app;
+    SenderPanel panel;
+    boolean isFinishing() { return false; }
+    @Override public void changed(String event) {
+        if (panel == null) return;
+        panel.changed();
+        if (!panel.isOpen()) panel = null;
+    }
+    MainActivity open() {
+        panel = DepositAction.open(this, app);
+        if (panel == null) throw new AssertionError("no panel");
+        return this;
+    }
+    List<EditText> fields() { return AlertDialog.shown.all(EditText.class); }
+    MainActivity fill(String to, String node, String text) {
+        fields().get(0).setText(to);
+        fields().get(1).setText(node);
+        fields().get(2).setText(text);
+        return this;
+    }
+    void review() throws Exception {
+        AlertDialog.shown.tap("Review");
+        DepositFlow.idle(app);
+    }
+    void pause() {
+        if (panel != null) panel.close();
+        panel = null;
+        Lifecycle.pause(app, this);
+    }
+    MainActivity same() { Lifecycle.resume(app, this); return this; }
+    MainActivity back() {
+        MainActivity next = new MainActivity();
+        next.app = app;
+        return next.same();
+    }
+}

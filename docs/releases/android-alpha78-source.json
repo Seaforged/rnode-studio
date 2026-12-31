@@ -1,0 +1,4357 @@
+{
+  "format_version": 1,
+  "kind": "pre_documentation_import_snapshot_provenance",
+  "release": "RNode Messenger 78 (Android alpha 78) source snapshot",
+  "this_file": {
+    "path": "docs/releases/android-alpha78-source.json",
+    "not_covered": "This file is added by the snapshot. No map, count or tree ID below covers it, and it states no hash of itself or of the commit that contains it. Those are recorded outside the repository, in the handoff for the snapshot."
+  },
+  "git_object_format": "sha1",
+  "public_parent_commit": "6b5975a6742c6aef74b2660bcd952b630f2b391e",
+  "candidate": {
+    "commit": "bfefed2c74111a4e0b278a2fc21a32b3bad0beda",
+    "tree": "3a99fa951b065ab43a51a3a9c8346153318bb59e",
+    "commit_epoch": 1798674805,
+    "history": "Not published. The candidate commit and its history are not ancestors of this snapshot. Only the file contents listed below were taken from it."
+  },
+  "selection_manifest": {
+    "sha256": "c7600b990e7659b3925ed4ac018e41dc39ce8eedc877039e11858a0b868c5742",
+    "files": 739,
+    "bytes": 27207836
+  },
+  "source_epoch": 1798674805,
+  "build_provenance": "Nothing was built, tested, signed or installed from this snapshot when it was made. The alpha 78 APK that existed then was built from the candidate commit, not from this history. What is shown here is file equality only: each selected path has the candidate's exact Git blob and mode. A release build has to be made from the final public commit and recorded under that commit.",
+  "tree_without_this_file": "7fdd97000771da59f18d8d8f168e950a77cd7b09",
+  "counts": {
+    "selected": 739,
+    "android": 110,
+    "messenger": 9,
+    "selected_same_as_public_parent": 198,
+    "selected_changed_from_public_parent": 59,
+    "selected_new_to_public": 482,
+    "retained_public_extras": 1,
+    "deleted_public_parent_paths": 0,
+    "public_parent_paths": 258,
+    "candidate_paths": 1675,
+    "candidate_paths_not_selected": 936
+  },
+  "candidate_paths_not_selected": {
+    "by_reason": {
+      "archive_or_generated_binary": 1,
+      "outside_explicit_product_and_user_guide_allowlist": 1,
+      "private_checkpoint_and_review_work": 78,
+      "private_validation_evidence": 856
+    },
+    "note": "Validation evidence, checkpoint and review records and one archive. Their names and contents are not listed here. The one archive is the retained public extra below, kept from the public parent with an identical blob."
+  },
+  "retained_public_extras": [
+    {
+      "path": "firmware/RNode_Firmware/Console/assets/stl/Handheld_RNode_Parts.7z",
+      "source_ref": "6b5975a6742c6aef74b2660bcd952b630f2b391e",
+      "blob": "df861b638a907da68d243425b08f9020ee3ee7f3",
+      "mode": "100644",
+      "size": 6252,
+      "reason": "Already public at the parent with this exact blob, and unchanged in the candidate. It is the optional handheld case CAD archive that the selected Console build page and handheld recipe refer to. It is not code or a build input and shares no path with a selected file. The selection left it out only as an archive."
+    }
+  ],
+  "deleted_public_parent_paths": [],
+  "selected": {
+    ".gitattributes": {
+      "blob": "4da64349e7f9c95b750106c4dd8d50f3ce2898f1",
+      "mode": "100644",
+      "size": 78
+    },
+    ".gitignore": {
+      "blob": "df59be5effd35ee2946ea6277a3e5e9fbfe5ebad",
+      "mode": "100644",
+      "size": 261
+    },
+    "LICENSE": {
+      "blob": "52d6dcea8ee479c71e918f82dbe9537f42ecdc7c",
+      "mode": "100644",
+      "size": 1079
+    },
+    "README.md": {
+      "blob": "a28857493f18e2b74f67f9ee2321b599d8d15e6a",
+      "mode": "100644",
+      "size": 11067
+    },
+    "TESTING.md": {
+      "blob": "7eab6641fe8eed0dfd7f275dfca2877157342e22",
+      "mode": "100644",
+      "size": 150752
+    },
+    "THIRD_PARTY.md": {
+      "blob": "32cca5b26469e773f8e87a5d67b99880ef58dfe3",
+      "mode": "100644",
+      "size": 1795
+    },
+    "android/.gitignore": {
+      "blob": "767fc9b479151386d431f60783ca591b7548710a",
+      "mode": "100644",
+      "size": 104
+    },
+    "android/MAILBOX-RECIPIENT.md": {
+      "blob": "812b62355e5a4ec21cd197281667ade947dac574",
+      "mode": "100644",
+      "size": 3322
+    },
+    "android/MAILBOX-SENDER.md": {
+      "blob": "75fce1df13cdde48948e1704333e2b8565dd6306",
+      "mode": "100644",
+      "size": 2958
+    },
+    "android/README.md": {
+      "blob": "952ebd1031c027e98f90ffd45a5a681c7ab735cc",
+      "mode": "100644",
+      "size": 65196
+    },
+    "android/app/build.gradle": {
+      "blob": "706468cda14a3ac0182aed6930795d05345e9a4f",
+      "mode": "100644",
+      "size": 3325
+    },
+    "android/app/src/main/AndroidManifest.xml": {
+      "blob": "5bcf026d9e512d3b4c8d3661b5747a9484ca92ec",
+      "mode": "100644",
+      "size": 1626
+    },
+    "android/app/src/main/assets/THIRD_PARTY.txt": {
+      "blob": "b7e2aa64935ab2f5373bf296d281f0c8b3ca4789",
+      "mode": "100644",
+      "size": 52205
+    },
+    "android/app/src/main/java/org/seaforged/rnode/messenger/BlePort.java": {
+      "blob": "9920d3b05340caaf4694768df366663b98bb09e9",
+      "mode": "100644",
+      "size": 22756
+    },
+    "android/app/src/main/java/org/seaforged/rnode/messenger/DraftKeeper.java": {
+      "blob": "97132b527643a4f72fa66c78f3d52f221aab17c2",
+      "mode": "100644",
+      "size": 17909
+    },
+    "android/app/src/main/java/org/seaforged/rnode/messenger/MailboxText.java": {
+      "blob": "7d8aa058c76422f212c71d6b8d14be1b7dc21b2a",
+      "mode": "100644",
+      "size": 8570
+    },
+    "android/app/src/main/java/org/seaforged/rnode/messenger/MainActivity.java": {
+      "blob": "4872a8545d8e30680d1b24359a7708a3ebf543b6",
+      "mode": "100644",
+      "size": 148046
+    },
+    "android/app/src/main/java/org/seaforged/rnode/messenger/MessengerHost.java": {
+      "blob": "85cd6e27130ae807010678c015e263bc2bfb34dd",
+      "mode": "100644",
+      "size": 96685
+    },
+    "android/app/src/main/java/org/seaforged/rnode/messenger/PeerList.java": {
+      "blob": "57958e0281902acb06baf7c693f4aadc8ff5ac88",
+      "mode": "100644",
+      "size": 9083
+    },
+    "android/app/src/main/java/org/seaforged/rnode/messenger/SessionService.java": {
+      "blob": "2a60fe04ac3470a2bbe90720ee75dca7e3a26b92",
+      "mode": "100644",
+      "size": 6937
+    },
+    "android/app/src/main/java/org/seaforged/rnode/messenger/Ux.java": {
+      "blob": "6bad42db00f845753e91d72dd6f6df6cd2ea22a3",
+      "mode": "100644",
+      "size": 32863
+    },
+    "android/app/src/main/java/org/seaforged/rnode/messenger/WifiAccess.java": {
+      "blob": "3699ba11d766842de69b5f60f022f66e539b2084",
+      "mode": "100644",
+      "size": 4440
+    },
+    "android/app/src/main/java/org/seaforged/rnode/messenger/WifiRoute.java": {
+      "blob": "3f441faac447e6c7f9311c6292e4e07c31c09b8e",
+      "mode": "100644",
+      "size": 5597
+    },
+    "android/app/src/main/python/android_runtime.py": {
+      "blob": "a51e57a3cbc5b6c3bd858d52f3362feab960e3fc",
+      "mode": "100644",
+      "size": 459
+    },
+    "android/app/src/main/python/radio_runtime.py": {
+      "blob": "979cdf6a962ce3699dfc9e2e644147e979fe9deb",
+      "mode": "100644",
+      "size": 57255
+    },
+    "android/app/src/main/res/drawable/ic_radio.xml": {
+      "blob": "fd711bf7289c25c0f2991503a6632fc18dd1e998",
+      "mode": "100644",
+      "size": 467
+    },
+    "android/app/src/main/res/drawable/ic_session.xml": {
+      "blob": "5a35982586672ba7755f344232e44eb78a1ef26c",
+      "mode": "100644",
+      "size": 440
+    },
+    "android/app/src/main/res/values/background.xml": {
+      "blob": "59bf3c869f5a153ed86329e5ea8dc29e687c6955",
+      "mode": "100644",
+      "size": 166
+    },
+    "android/app/src/main/res/values/saved_messages.xml": {
+      "blob": "112d4d923a523962a8064b09cf41523c6a38b210",
+      "mode": "100644",
+      "size": 593
+    },
+    "android/app/src/main/res/values/strings.xml": {
+      "blob": "6d9b21906552ad606e588aae58f5a32f702b750f",
+      "mode": "100644",
+      "size": 240
+    },
+    "android/app/src/main/res/xml/data_extraction_rules.xml": {
+      "blob": "fa03183b88802cbb3a03c554948ffa3db5857632",
+      "mode": "100644",
+      "size": 536
+    },
+    "android/app/src/privateMode/AndroidManifest.xml": {
+      "blob": "1b275861981d3d8aa741792a707eb9567f28d2a4",
+      "mode": "100644",
+      "size": 1179
+    },
+    "android/app/src/privateMode/java/org/seaforged/rnode/messenger/DepositAction.java": {
+      "blob": "92fd437ad5cd0b3d8046fc4456518eff83ebc195",
+      "mode": "100644",
+      "size": 4966
+    },
+    "android/app/src/privateMode/java/org/seaforged/rnode/messenger/LeaveMessage.java": {
+      "blob": "0f906ea3061062c9cceb3595fc6632cb06d22f0c",
+      "mode": "100644",
+      "size": 29845
+    },
+    "android/build.gradle": {
+      "blob": "32bc087268ea5670d4bd743618236735b1a3c478",
+      "mode": "100644",
+      "size": 129
+    },
+    "android/check_apk.py": {
+      "blob": "9cb0f2eac826c0b04cca532b84a8372fe0da6f00",
+      "mode": "100644",
+      "size": 16310
+    },
+    "android/gradle.properties": {
+      "blob": "b274ba9f4364bc915f1f17138525d58954883b42",
+      "mode": "100644",
+      "size": 101
+    },
+    "android/settings.gradle": {
+      "blob": "7e9a8c5897d65e22d8bebfac8f0c75e3bce57d5a",
+      "mode": "100644",
+      "size": 334
+    },
+    "android/tests/boot_check.py": {
+      "blob": "7e52fe538b2c54205d51f15cb4999b760583c2e1",
+      "mode": "100644",
+      "size": 1999
+    },
+    "android/tests/handlers/AttendedRecovery.java.in": {
+      "blob": "0965650460d352fc31dc77f8ce3998a0f2956c8d",
+      "mode": "100644",
+      "size": 36849
+    },
+    "android/tests/handlers/DepositFlow.java.in": {
+      "blob": "91121863ad2b655d17fe335a3d3abdd32c1ff63a",
+      "mode": "100644",
+      "size": 11982
+    },
+    "android/tests/handlers/DiscoveredPeers.java.in": {
+      "blob": "48a56113e60ba3bd995b83a35603f02c945d67e3",
+      "mode": "100644",
+      "size": 25517
+    },
+    "android/tests/handlers/LeaveMessageTest.java.in": {
+      "blob": "090fce196f1617bba3f784cc000945d65e094b59",
+      "mode": "100644",
+      "size": 34586
+    },
+    "android/tests/handlers/MailboxRecipient.java.in": {
+      "blob": "fb73603b272ace96f15225f26c2cd12c8b5e6d3a",
+      "mode": "100644",
+      "size": 15822
+    },
+    "android/tests/handlers/ProcessEnd.java.in": {
+      "blob": "33f87cc1630ff2241ae72b51457d4037a6db7434",
+      "mode": "100644",
+      "size": 32174
+    },
+    "android/tests/handlers/RecentSenders.java.in": {
+      "blob": "381b2cc2ce544b67ab71c696dd8f648097fd0a83",
+      "mode": "100644",
+      "size": 23152
+    },
+    "android/tests/handlers/RecoveryReveal.java.in": {
+      "blob": "160c0a63d6523ae203570c0db9a2d55304f580c8",
+      "mode": "100644",
+      "size": 5082
+    },
+    "android/tests/handlers/SavedEdge.java.in": {
+      "blob": "89e98cb7a7f4df16d83449735bcbe05328a3ce09",
+      "mode": "100644",
+      "size": 17226
+    },
+    "android/tests/handlers/ShortScreen.java.in": {
+      "blob": "4d6cb12e2c256030a0bcdb29fee5ba40bda8a88a",
+      "mode": "100644",
+      "size": 26826
+    },
+    "android/tests/handlers/StartInterrupted.java.in": {
+      "blob": "47003a1f80e9f96524601b224d0a369b6f0600e9",
+      "mode": "100644",
+      "size": 10458
+    },
+    "android/tests/handlers/StopChoices.java.in": {
+      "blob": "a808b71fd0c1c947a48e61e4a236a445d894b03c",
+      "mode": "100644",
+      "size": 19965
+    },
+    "android/tests/java/fake/android/Manifest.java": {
+      "blob": "debeb715eb0335b2f1807b0d37a6047f9879d478",
+      "mode": "100644",
+      "size": 356
+    },
+    "android/tests/java/fake/android/annotation/SuppressLint.java": {
+      "blob": "8693f00cee45fe28b3348996b139f94edbfc869d",
+      "mode": "100644",
+      "size": 82
+    },
+    "android/tests/java/fake/android/app/Application.java": {
+      "blob": "786a175170f42c9ee1ad2b62cb44539dea7169e1",
+      "mode": "100644",
+      "size": 332
+    },
+    "android/tests/java/fake/android/app/Notification.java": {
+      "blob": "93e34c7b37eec478ad3a891c55e43407505d3747",
+      "mode": "100644",
+      "size": 1154
+    },
+    "android/tests/java/fake/android/app/NotificationChannel.java": {
+      "blob": "77c3b40f5c0cfc488381bc545046ce17bcf2c056",
+      "mode": "100644",
+      "size": 415
+    },
+    "android/tests/java/fake/android/app/NotificationManager.java": {
+      "blob": "4f23f2fa5d37a84d8379c67994c01fa0de62cfa2",
+      "mode": "100644",
+      "size": 750
+    },
+    "android/tests/java/fake/android/app/PendingIntent.java": {
+      "blob": "06ddfb3fb035774954cb8bb151764db58322bdfc",
+      "mode": "100644",
+      "size": 514
+    },
+    "android/tests/java/fake/android/app/Service.java": {
+      "blob": "efe7df57a9eec5f2b36fd0f3b4c096daf44e042c",
+      "mode": "100644",
+      "size": 1250
+    },
+    "android/tests/java/fake/android/bluetooth/BluetoothAdapter.java": {
+      "blob": "3512b8014f023ce181cb9a390036b84f2bea9616",
+      "mode": "100644",
+      "size": 148
+    },
+    "android/tests/java/fake/android/bluetooth/BluetoothDevice.java": {
+      "blob": "5d81b25ff6e72086d62fedc061e0ad85515b1d3b",
+      "mode": "100644",
+      "size": 1490
+    },
+    "android/tests/java/fake/android/bluetooth/BluetoothGatt.java": {
+      "blob": "6f6eb82fe14e695cb0d71277e9ada119fee6bff9",
+      "mode": "100644",
+      "size": 7034
+    },
+    "android/tests/java/fake/android/bluetooth/BluetoothGattCallback.java": {
+      "blob": "5f2b3bd666481ce096267a5c286252202cd50091",
+      "mode": "100644",
+      "size": 816
+    },
+    "android/tests/java/fake/android/bluetooth/BluetoothGattCharacteristic.java": {
+      "blob": "4d074b1c1f4630ef92d99fb25b9b91b19da26a9e",
+      "mode": "100644",
+      "size": 933
+    },
+    "android/tests/java/fake/android/bluetooth/BluetoothGattDescriptor.java": {
+      "blob": "be646f18a6ca414a0d9e67e3e7dac0c979c7c96f",
+      "mode": "100644",
+      "size": 492
+    },
+    "android/tests/java/fake/android/bluetooth/BluetoothGattService.java": {
+      "blob": "096d99d31ba2db5e674702f86628dfb1ca772f30",
+      "mode": "100644",
+      "size": 379
+    },
+    "android/tests/java/fake/android/bluetooth/BluetoothManager.java": {
+      "blob": "b4cbd1fc730bb1f4c61462b3633cbc5056551ed8",
+      "mode": "100644",
+      "size": 191
+    },
+    "android/tests/java/fake/android/bluetooth/BluetoothProfile.java": {
+      "blob": "80cf583cf96b3db5b38a142354debdaa55fd0574",
+      "mode": "100644",
+      "size": 119
+    },
+    "android/tests/java/fake/android/bluetooth/BluetoothStatusCodes.java": {
+      "blob": "dab2d65700bf1d6455394383a84ce55383929348",
+      "mode": "100644",
+      "size": 113
+    },
+    "android/tests/java/fake/android/content/Context.java": {
+      "blob": "4acd9c77d2bd6df00ba3ea00f22d76630cc0c989",
+      "mode": "100644",
+      "size": 2033
+    },
+    "android/tests/java/fake/android/content/Intent.java": {
+      "blob": "30432d1b6c18edc1dab40996bc7002df9ffccbeb",
+      "mode": "100644",
+      "size": 281
+    },
+    "android/tests/java/fake/android/content/pm/PackageManager.java": {
+      "blob": "29c3d7c2a0c2063397b5ba81d709c6699a9e8bae",
+      "mode": "100644",
+      "size": 358
+    },
+    "android/tests/java/fake/android/content/pm/ServiceInfo.java": {
+      "blob": "796769f94ce147a991d0afe1e1b516be3172e3c7",
+      "mode": "100644",
+      "size": 129
+    },
+    "android/tests/java/fake/android/net/ConnectivityManager.java": {
+      "blob": "7af90c936f153749f654e7204285e0aabeed1a3c",
+      "mode": "100644",
+      "size": 2060
+    },
+    "android/tests/java/fake/android/net/LinkAddress.java": {
+      "blob": "d7e417a43eb0c08f6c799e1a1db593f67bdf060e",
+      "mode": "100644",
+      "size": 664
+    },
+    "android/tests/java/fake/android/net/LinkProperties.java": {
+      "blob": "3b04aad8877b884846fd672baf7029f737696b2d",
+      "mode": "100644",
+      "size": 566
+    },
+    "android/tests/java/fake/android/net/Network.java": {
+      "blob": "9e7080c225a2e7826c5f5b766dea9b60a5398be3",
+      "mode": "100644",
+      "size": 805
+    },
+    "android/tests/java/fake/android/net/NetworkCapabilities.java": {
+      "blob": "1b0b53c6634e8362499f25d39a8e26c5095fad2e",
+      "mode": "100644",
+      "size": 465
+    },
+    "android/tests/java/fake/android/net/NetworkRequest.java": {
+      "blob": "6ea5956dba5c7a31da1edfc541c22a0e7695539d",
+      "mode": "100644",
+      "size": 487
+    },
+    "android/tests/java/fake/android/os/Build.java": {
+      "blob": "f4024e77f9788b4bb787032d4f4f76666a67e291",
+      "mode": "100644",
+      "size": 223
+    },
+    "android/tests/java/fake/android/os/Handler.java": {
+      "blob": "d00fdfa8a76609380461fcbc8827fff33fb6cd27",
+      "mode": "100644",
+      "size": 885
+    },
+    "android/tests/java/fake/android/os/IBinder.java": {
+      "blob": "2a3188944e3e140f77b8f2c77f35b4aee23dfd26",
+      "mode": "100644",
+      "size": 49
+    },
+    "android/tests/java/fake/android/os/Looper.java": {
+      "blob": "418070aa1466327c425d46262b5d8616079fc1a9",
+      "mode": "100644",
+      "size": 162
+    },
+    "android/tests/java/fake/android/os/ParcelFileDescriptor.java": {
+      "blob": "5a6e39a6b5fa43d25128b29f730390b813038f20",
+      "mode": "100644",
+      "size": 1061
+    },
+    "android/tests/java/fake/android/os/PowerManager.java": {
+      "blob": "7eecc64b4994f48648ebd92ed2ffee2f64272ec3",
+      "mode": "100644",
+      "size": 1505
+    },
+    "android/tests/java/fake/android/os/SystemClock.java": {
+      "blob": "15b614fb067e74c647519b3ae1ca285018a56a32",
+      "mode": "100644",
+      "size": 270
+    },
+    "android/tests/java/fake/com/chaquo/python/PyObject.java": {
+      "blob": "6a6c0c17448f30aea79a9ebdc5aa906703c9b272",
+      "mode": "100644",
+      "size": 850
+    },
+    "android/tests/java/fake/com/chaquo/python/Python.java": {
+      "blob": "80e068a9f205d0e1b4c2cd007c086b11908ac642",
+      "mode": "100644",
+      "size": 1201
+    },
+    "android/tests/java/fake/com/chaquo/python/android/AndroidPlatform.java": {
+      "blob": "165a93d48c1fd71a2ded96867130bfaa6acbf855",
+      "mode": "100644",
+      "size": 174
+    },
+    "android/tests/java/fake/org/json/JSONArray.java": {
+      "blob": "3c179a6d0daa69e2e14757360aecb8a7e287133e",
+      "mode": "100644",
+      "size": 413
+    },
+    "android/tests/java/fake/org/json/JSONObject.java": {
+      "blob": "765b902188ed40986417ab68559be149162c4106",
+      "mode": "100644",
+      "size": 4543
+    },
+    "android/tests/java/fake/org/seaforged/rnode/messenger/R.java": {
+      "blob": "639c7aeee13786e807dac9249cd5c5716b2cc620",
+      "mode": "100644",
+      "size": 238
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/BlePortTest.java": {
+      "blob": "ab9985c16d40084cffca837be8c6158a68e14952",
+      "mode": "100644",
+      "size": 35281
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/Check.java": {
+      "blob": "47649ae6f90a23e4fd5336faf22bbb2bd39afd47",
+      "mode": "100644",
+      "size": 721
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/DirectModeTest.java": {
+      "blob": "d7dd108e2b9e416404bba1f5834b32f45b067bd4",
+      "mode": "100644",
+      "size": 10200
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/DiscoveryTest.java": {
+      "blob": "1e4b0c68d0526f77c016abfc370b8e3b2bc0534a",
+      "mode": "100644",
+      "size": 13762
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/DraftCleanupTest.java": {
+      "blob": "644a7ca309a4cf1c9eccfbc17e291e7617126f3c",
+      "mode": "100644",
+      "size": 6050
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/DraftKeeperTest.java": {
+      "blob": "a84cf8065da9bcdac6da1b0581d0ea1901cf4bd2",
+      "mode": "100644",
+      "size": 73580
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/ExpiredSessionTest.java": {
+      "blob": "a21f92e4ebe273af19d6aff82f34ce833ad9086b",
+      "mode": "100644",
+      "size": 30170
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/Lifecycle.java": {
+      "blob": "bb12318117b8691ea3c2cac4efa687dfdd9f3365",
+      "mode": "100644",
+      "size": 609
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/LinkStatusTest.java": {
+      "blob": "525fd65d931148458dd0b96a958eb3c71159dcff",
+      "mode": "100644",
+      "size": 42312
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/MailboxFlowTest.java": {
+      "blob": "105f6a96a3652f28e083e725a8dd80e2e9cf94bd",
+      "mode": "100644",
+      "size": 35943
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/MailboxTest.java": {
+      "blob": "f9f99b09f71fe76a87022d34e71c0227172ebc40",
+      "mode": "100644",
+      "size": 9061
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/MessengerHostTest.java": {
+      "blob": "a97c19926ba2a31261f3b643718f9f29472fa62f",
+      "mode": "100644",
+      "size": 68754
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/PeerListTest.java": {
+      "blob": "599d75f92c002d3353f8e410ca253655611c5a18",
+      "mode": "100644",
+      "size": 10400
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/SessionOwnershipTest.java": {
+      "blob": "96eb8c90c1e3688d92ec0598bea4639ea876ab95",
+      "mode": "100644",
+      "size": 19871
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/StaleStatusTest.java": {
+      "blob": "ad61de534e54eae278982e407d5cee7a40892d63",
+      "mode": "100644",
+      "size": 30047
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/UnsavedHistoryTest.java": {
+      "blob": "f3e0032a03d23d5b1e6c8818a6e7cc4f27e3629d",
+      "mode": "100644",
+      "size": 55599
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/UxTest.java": {
+      "blob": "6750ecab88549733efa7d45f4585d05714a37e5d",
+      "mode": "100644",
+      "size": 24438
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/WifiAccessTest.java": {
+      "blob": "aec088aa527e6499d634e5455661e2209be153fb",
+      "mode": "100644",
+      "size": 4456
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/WifiRouteTest.java": {
+      "blob": "271776324b83c3a21bb0e00bfab2a5457b1d2774",
+      "mode": "100644",
+      "size": 41140
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/WordingTest.java": {
+      "blob": "9851d8acb30ee19e23c78cd40b694fd946639ae6",
+      "mode": "100644",
+      "size": 6074
+    },
+    "android/tests/prepare_check.py": {
+      "blob": "841283e0643c022a3521bff9fc2eef2923def722",
+      "mode": "100644",
+      "size": 4840
+    },
+    "android/tests/route_check.py": {
+      "blob": "b0fb42339941845930556763f87938f539e5d2c6",
+      "mode": "100644",
+      "size": 54004
+    },
+    "android/tests/test_android.py": {
+      "blob": "150eb2e3e54037ca2a21d448bd97fde9d55cd585",
+      "mode": "100644",
+      "size": 44631
+    },
+    "android/tests/test_check_apk.py": {
+      "blob": "a288dae14b0a56c7118d8e2ee9f2ca2321f2a881",
+      "mode": "100644",
+      "size": 25869
+    },
+    "docs/direct-engine.md": {
+      "blob": "29711d822fa5995f157a6de4ca82ef178e3acc43",
+      "mode": "100644",
+      "size": 3359
+    },
+    "docs/direct-preview/QUICKSTART-BOARD.md": {
+      "blob": "686f2c9470ba87d3f0814b8055a28b3941d922ca",
+      "mode": "100644",
+      "size": 3501
+    },
+    "docs/direct-preview/QUICKSTART-LINUX.md": {
+      "blob": "ab0236facfb3517f3a07edef9086c1805cbba756",
+      "mode": "100644",
+      "size": 20017
+    },
+    "docs/direct-preview/QUICKSTART-PHONE.md": {
+      "blob": "204ab122d48a13ef53ebf32d0cc49cdfbeb2237e",
+      "mode": "100644",
+      "size": 6626
+    },
+    "docs/direct-preview/README.md": {
+      "blob": "572ba55e7d916e954c04449b8a51f16534edab0c",
+      "mode": "100644",
+      "size": 3449
+    },
+    "docs/direct-preview/SCREENS.md": {
+      "blob": "851ff8cc81ff2f084e5963010061e8718cd925f5",
+      "mode": "100644",
+      "size": 23023
+    },
+    "docs/direct-preview/WORDING.md": {
+      "blob": "1fb1104dc604325d39808c476bf2d61821c0993e",
+      "mode": "100644",
+      "size": 9645
+    },
+    "docs/direct-recovery.md": {
+      "blob": "e20652a601bc597eeb95defba1a1443ee695dbb7",
+      "mode": "100644",
+      "size": 14315
+    },
+    "docs/field-quickstart.md": {
+      "blob": "57d7bc805c0498d8b8c70576f0276253fd518128",
+      "mode": "100644",
+      "size": 18733
+    },
+    "docs/network-kit-field.md": {
+      "blob": "1c31dab5ee333536c0db87186c5c9361680ae7da",
+      "mode": "100644",
+      "size": 23804
+    },
+    "docs/network-kit-handoff.md": {
+      "blob": "7c8464508db7a0fb9a24b4ad571733d658990b77",
+      "mode": "100644",
+      "size": 16304
+    },
+    "docs/network-kit-quickstart.md": {
+      "blob": "57ebfcb19e8957e8ae9e15aea70a16189567b703",
+      "mode": "100644",
+      "size": 43502
+    },
+    "docs/network-quickstart.md": {
+      "blob": "f943a6e33f27001331e1382b523391c950abd5fd",
+      "mode": "100644",
+      "size": 25549
+    },
+    "docs/releases/android-alpha78.md": {
+      "blob": "c85f1f9da592e511ed8fee0a598be3e94b968a07",
+      "mode": "100644",
+      "size": 4428
+    },
+    "firmware/.gitattributes": {
+      "blob": "3cdff48aa37376c66774658c74d9b0a97fe429df",
+      "mode": "100644",
+      "size": 246
+    },
+    "firmware/README.md": {
+      "blob": "e6898347869a62fa4b6435b88c65b86cd282669b",
+      "mode": "100644",
+      "size": 12168
+    },
+    "firmware/RNode_Firmware/.github/ISSUE_TEMPLATE/config.yml": {
+      "blob": "caf32500c04e29d9cf74e834b7f431f650bb77c7",
+      "mode": "100644",
+      "size": 510
+    },
+    "firmware/RNode_Firmware/.github/ISSUE_TEMPLATE/\ud83d\udc1b-bug-report.md": {
+      "blob": "ddb78fc3ff5ea17dbaa3137f4399ec91e959417b",
+      "mode": "100644",
+      "size": 1991
+    },
+    "firmware/RNode_Firmware/.gitignore": {
+      "blob": "c585a0684cdd11d9b35383931d19be8d731beeff",
+      "mode": "100644",
+      "size": 92
+    },
+    "firmware/RNode_Firmware/BLESerial.cpp": {
+      "blob": "35586275ba36c18c94bf310dd95599c2a8e9c23b",
+      "mode": "100644",
+      "size": 7751
+    },
+    "firmware/RNode_Firmware/BLESerial.h": {
+      "blob": "0e815cba707caf6bc348a5f7942889935068cd2f",
+      "mode": "100644",
+      "size": 5657
+    },
+    "firmware/RNode_Firmware/Bluetooth.h": {
+      "blob": "52bfe625c0ddd43df2dd8256c8749011d46724d5",
+      "mode": "100644",
+      "size": 22540
+    },
+    "firmware/RNode_Firmware/Boards.h": {
+      "blob": "c059cd65c9919bc0b1c06a588663e271a4df39b0",
+      "mode": "100644",
+      "size": 27657
+    },
+    "firmware/RNode_Firmware/Builds/Handheld RNode/Case_Battery_Door.stl": {
+      "blob": "a162035a2b40f40751f952a2d6d5bc1ab4e403fd",
+      "mode": "100644",
+      "size": 15884
+    },
+    "firmware/RNode_Firmware/Builds/Handheld RNode/Case_Bottom_Large_Battery.stl": {
+      "blob": "9f235ca633900c7e68a8c566777da53525568d00",
+      "mode": "100644",
+      "size": 275434
+    },
+    "firmware/RNode_Firmware/Builds/Handheld RNode/Case_Bottom_No_Battery.stl": {
+      "blob": "b994b0833fd8fd6aa6f70d66dcb379b5406b0a77",
+      "mode": "100644",
+      "size": 259134
+    },
+    "firmware/RNode_Firmware/Builds/Handheld RNode/Case_Bottom_Small_Battery.stl": {
+      "blob": "2cffaccb0811185d4758284e3066f7e4cdcf807c",
+      "mode": "100644",
+      "size": 279234
+    },
+    "firmware/RNode_Firmware/Builds/Handheld RNode/Case_Top.stl": {
+      "blob": "011f4e714808f4bae995869217f10f6056b8f2e3",
+      "mode": "100644",
+      "size": 218784
+    },
+    "firmware/RNode_Firmware/Builds/Handheld RNode/Handheld_RNode_Recipe.pdf": {
+      "blob": "a1059d398393546923d28e08c4824b76f5a3f23d",
+      "mode": "100644",
+      "size": 1409511
+    },
+    "firmware/RNode_Firmware/Builds/Handheld RNode/LED_Guide.stl": {
+      "blob": "c74a3afdcd56397ef882b224a1913a02fe279213",
+      "mode": "100644",
+      "size": 1084
+    },
+    "firmware/RNode_Firmware/Builds/Handheld RNode/LED_Window.stl": {
+      "blob": "58149da3f38a02727a48191512d170392277f50b",
+      "mode": "100644",
+      "size": 9484
+    },
+    "firmware/RNode_Firmware/Builds/Handheld RNode/Power_Switch.stl": {
+      "blob": "b71bd2272cef63b0298efa64495aac55c6804085",
+      "mode": "100644",
+      "size": 7284
+    },
+    "firmware/RNode_Firmware/Config.h": {
+      "blob": "47863172ace9275040f86d72cf53e7091eb72cb3",
+      "mode": "100644",
+      "size": 7792
+    },
+    "firmware/RNode_Firmware/Console.h": {
+      "blob": "c59d3484148b5702f327a462efc9ebea91f25ce5",
+      "mode": "100644",
+      "size": 5283
+    },
+    "firmware/RNode_Firmware/Console/Makefile": {
+      "blob": "f5a674a9621e4d4eb93af6f1177e8a153bf7c963",
+      "mode": "100644",
+      "size": 1579
+    },
+    "firmware/RNode_Firmware/Console/assets/css/water.css": {
+      "blob": "d8bd13e8d1872fd5c9d82204e1c5cdc86eceff1c",
+      "mode": "100644",
+      "size": 18096
+    },
+    "firmware/RNode_Firmware/Console/assets/css/yond.woff2": {
+      "blob": "88e8992c9273ebb3d5c3fc14dd9aa83c7783d3e3",
+      "mode": "100644",
+      "size": 4556
+    },
+    "firmware/RNode_Firmware/Console/assets/gfx/cs.webp": {
+      "blob": "efa6f747a2fa7b469e2246a84b627a2e89fe31db",
+      "mode": "100644",
+      "size": 806
+    },
+    "firmware/RNode_Firmware/Console/assets/gfx/icon.png": {
+      "blob": "e8bf5d60501caf635c7e0dd52e6720900df462d0",
+      "mode": "100644",
+      "size": 955
+    },
+    "firmware/RNode_Firmware/Console/assets/gfx/nn.webp": {
+      "blob": "27d19d622f80f3949d470d239b42819acd8cf8eb",
+      "mode": "100644",
+      "size": 10182
+    },
+    "firmware/RNode_Firmware/Console/assets/gfx/ph.png": {
+      "blob": "b25b2911a5ced3928c5e675b0e5bb6c915b493d5",
+      "mode": "100644",
+      "size": 747
+    },
+    "firmware/RNode_Firmware/Console/assets/gfx/rnode_iso.webp": {
+      "blob": "d69331a4e5ba69010ccb24e12302930487fd9095",
+      "mode": "100644",
+      "size": 16968
+    },
+    "firmware/RNode_Firmware/Console/assets/gfx/sideband.webp": {
+      "blob": "308b9d139695c07bf6c42624f128ec66ee916320",
+      "mode": "100644",
+      "size": 17606
+    },
+    "firmware/RNode_Firmware/Console/assets/images/3_conv.webp": {
+      "blob": "85d0ecd5cc209abe874cabd526beb841f172304c",
+      "mode": "100644",
+      "size": 17564
+    },
+    "firmware/RNode_Firmware/Console/assets/images/an1.webp": {
+      "blob": "d8ae21e934ded96588b7db7b8b6280d5be52f0cb",
+      "mode": "100644",
+      "size": 2358
+    },
+    "firmware/RNode_Firmware/Console/assets/images/bg1ds1.webp": {
+      "blob": "d878ae1b55f48fba527674a6f1130f4fe7093a19",
+      "mode": "100644",
+      "size": 15600
+    },
+    "firmware/RNode_Firmware/Console/assets/images/bg1ds2.webp": {
+      "blob": "4e9cdc9db0896a5d9078b2def39a94c5a281548d",
+      "mode": "100644",
+      "size": 17382
+    },
+    "firmware/RNode_Firmware/Console/assets/images/bg_h_1.webp": {
+      "blob": "9fa57e3368a9620946cb9e6f3b05c60b3fa9e2f3",
+      "mode": "100644",
+      "size": 33358
+    },
+    "firmware/RNode_Firmware/Console/assets/images/bg_h_2.webp": {
+      "blob": "3057d683ece1ddb025eba98f76378072929ea385",
+      "mode": "100644",
+      "size": 21812
+    },
+    "firmware/RNode_Firmware/Console/assets/images/g1p.webp": {
+      "blob": "e1465eee64916bc0072850e924bd22581cf746a8",
+      "mode": "100644",
+      "size": 23266
+    },
+    "firmware/RNode_Firmware/Console/assets/images/g2p.webp": {
+      "blob": "d6457394ea511ca67a7b227f319567d8389564af",
+      "mode": "100644",
+      "size": 32716
+    },
+    "firmware/RNode_Firmware/Console/assets/images/g3p.webp": {
+      "blob": "e9dac9f2f93056f52920482a8ae497b84c1bee51",
+      "mode": "100644",
+      "size": 20106
+    },
+    "firmware/RNode_Firmware/Console/assets/images/g4p.webp": {
+      "blob": "523c0cd491487ad9557628756291aacca9911357",
+      "mode": "100644",
+      "size": 24556
+    },
+    "firmware/RNode_Firmware/Console/assets/images/lora_rnodes.webp": {
+      "blob": "d475b436429319e3bc71d5039d777e199eeb4995",
+      "mode": "100644",
+      "size": 35548
+    },
+    "firmware/RNode_Firmware/Console/assets/images/nn_an.webp": {
+      "blob": "63c4245ee9cfdfb79f068c9a74c5f679f0a94bd0",
+      "mode": "100644",
+      "size": 7008
+    },
+    "firmware/RNode_Firmware/Console/assets/images/nn_conv.webp": {
+      "blob": "c66d18a63c3d4f05ca0555a48cc87bd46a8c666c",
+      "mode": "100644",
+      "size": 14556
+    },
+    "firmware/RNode_Firmware/Console/assets/images/nn_init.webp": {
+      "blob": "3b3a46f73a38627701118fa43f3f9d7f20da8e52",
+      "mode": "100644",
+      "size": 2930
+    },
+    "firmware/RNode_Firmware/Console/build.py": {
+      "blob": "ec0fb7b4c3cf8f7bbce408f0b85775e1867161d0",
+      "mode": "100644",
+      "size": 13237
+    },
+    "firmware/RNode_Firmware/Console/source/builds/ap.md": {
+      "blob": "73f574166637b679762c8d70775923ae45480682",
+      "mode": "100644",
+      "size": 633
+    },
+    "firmware/RNode_Firmware/Console/source/builds/handheld.md": {
+      "blob": "d2c0663bf5196880d170b8a749a9064493b29a26",
+      "mode": "100644",
+      "size": 13446
+    },
+    "firmware/RNode_Firmware/Console/source/builds/micropylon.md": {
+      "blob": "bf70c519fd0edaebe73185d5af5100c8198cfebb",
+      "mode": "100644",
+      "size": 557
+    },
+    "firmware/RNode_Firmware/Console/source/builds/wallmount.md": {
+      "blob": "e775099a8b99a5ba2b745d8158be1252ddbae299",
+      "mode": "100644",
+      "size": 371
+    },
+    "firmware/RNode_Firmware/Console/source/contact.md": {
+      "blob": "ea366f2c8432d921623d9a663f44ada096575932",
+      "mode": "100644",
+      "size": 913
+    },
+    "firmware/RNode_Firmware/Console/source/contribute.md": {
+      "blob": "2f8b66213060a4ef263e8d4ddc161c71ff3b2e8f",
+      "mode": "100644",
+      "size": 1737
+    },
+    "firmware/RNode_Firmware/Console/source/guides/install_firmware.md": {
+      "blob": "0d77695dc3d3e07e478ec584a921ad85c87c27f9",
+      "mode": "100644",
+      "size": 7637
+    },
+    "firmware/RNode_Firmware/Console/source/guides/loracomms.md": {
+      "blob": "1b5b5b3aea61385113660099d3e2e68c3e6e42f2",
+      "mode": "100644",
+      "size": 17217
+    },
+    "firmware/RNode_Firmware/Console/source/guides/make_rnodes.md": {
+      "blob": "6190b3fe68cdae0f5ef51a2634be30f6e102f49a",
+      "mode": "100644",
+      "size": 9893
+    },
+    "firmware/RNode_Firmware/Console/source/guides/tnc_mode.md": {
+      "blob": "732c890a4a0ae9ff525bc0f817c47f3fef8b4b37",
+      "mode": "100644",
+      "size": 1792
+    },
+    "firmware/RNode_Firmware/Console/source/help.md": {
+      "blob": "d6dd72d84d8e5763801d5ca2c00471f8f2443e06",
+      "mode": "100644",
+      "size": 717
+    },
+    "firmware/RNode_Firmware/Console/source/index.md": {
+      "blob": "e51055df91870b729c748bee75436db4c89229d7",
+      "mode": "100644",
+      "size": 1508
+    },
+    "firmware/RNode_Firmware/Console/source/learn.md": {
+      "blob": "53eda532f8b6e6f2763609e6faed21e5168006d0",
+      "mode": "100644",
+      "size": 648
+    },
+    "firmware/RNode_Firmware/Console/source/qa.md": {
+      "blob": "ec83bcd651c2e32e49446acaf710db1cb078243a",
+      "mode": "100644",
+      "size": 2864
+    },
+    "firmware/RNode_Firmware/Console/source/recipes.md": {
+      "blob": "690602a864c721ad40046992a3c6bd421f77c4a3",
+      "mode": "100644",
+      "size": 248
+    },
+    "firmware/RNode_Firmware/Console/source/replicate.md": {
+      "blob": "5d43ebb6e5224bb744cea44e86a6e5f973f588d0",
+      "mode": "100644",
+      "size": 2616
+    },
+    "firmware/RNode_Firmware/Console/source/rnode.md": {
+      "blob": "a34782ea439923073ef2bcd1776ea9cce16e113e",
+      "mode": "100644",
+      "size": 1641
+    },
+    "firmware/RNode_Firmware/Console/source/s_lxmf.md": {
+      "blob": "717120850167af7d10a539e73e88351e97339176",
+      "mode": "100644",
+      "size": 1675
+    },
+    "firmware/RNode_Firmware/Console/source/s_nn.md": {
+      "blob": "f54e68da702c8de5ebe5471b7f7fe57db679fece",
+      "mode": "100644",
+      "size": 2032
+    },
+    "firmware/RNode_Firmware/Console/source/s_rns.md": {
+      "blob": "7c33a6934538bf2a2accec5df301feaea7d89733",
+      "mode": "100644",
+      "size": 2396
+    },
+    "firmware/RNode_Firmware/Console/source/s_rnsh.md": {
+      "blob": "deb5adbae31aa4046d1824486e8d1b31afd11f38",
+      "mode": "100644",
+      "size": 1060
+    },
+    "firmware/RNode_Firmware/Console/source/s_sideband.md": {
+      "blob": "5b06d2ff0c89c941a0cf4cd8c712bd273df86aa8",
+      "mode": "100644",
+      "size": 829
+    },
+    "firmware/RNode_Firmware/Console/source/sell_rnodes.md": {
+      "blob": "31e2cdb472d50fea5953d457a2d8b594ef68d5ac",
+      "mode": "100644",
+      "size": 1178
+    },
+    "firmware/RNode_Firmware/Console/source/software.md": {
+      "blob": "a3bca99bb41433fd64526e64d336829ad3873824",
+      "mode": "100644",
+      "size": 1796
+    },
+    "firmware/RNode_Firmware/Console/source/supported.md": {
+      "blob": "7be87b9f7e8a982f1d63cae92c68b7f49dc7e7da",
+      "mode": "100644",
+      "size": 824
+    },
+    "firmware/RNode_Firmware/Device.h": {
+      "blob": "02f6d0e6b25da577e853f077424cc1b3e31a2343",
+      "mode": "100644",
+      "size": 8651
+    },
+    "firmware/RNode_Firmware/Display.h": {
+      "blob": "129c20d671b1f22fe4116ad89c4c69f37a846ac4",
+      "mode": "100644",
+      "size": 44043
+    },
+    "firmware/RNode_Firmware/Documentation/README.md": {
+      "blob": "debba1b9481937acaca435d279a28eba1dbae3ba",
+      "mode": "100644",
+      "size": 22
+    },
+    "firmware/RNode_Firmware/Documentation/RNode_v1_Manual.pdf": {
+      "blob": "26101dfc3e21068266ce98d3f5eac388d53268f7",
+      "mode": "100644",
+      "size": 3549054
+    },
+    "firmware/RNode_Firmware/Documentation/images/126dcfe92fb7.webp": {
+      "blob": "31cf5eb5eff55053cddfb986f184585179911c3c",
+      "mode": "100644",
+      "size": 36556
+    },
+    "firmware/RNode_Firmware/Documentation/images/devboards_1.webp": {
+      "blob": "0ba231179053e14f43f4ddeff8b3131982ce4dd1",
+      "mode": "100644",
+      "size": 186478
+    },
+    "firmware/RNode_Firmware/Documentation/images/rnv21_bgp.webp": {
+      "blob": "fe4196ea4b5fa5ee2ca0bda611a10be1a4ad850a",
+      "mode": "100644",
+      "size": 180286
+    },
+    "firmware/RNode_Firmware/Documentation/rnfw_1.jpg": {
+      "blob": "27c9c92c5c62d288c737c15546587ea3b66d164b",
+      "mode": "100644",
+      "size": 114346
+    },
+    "firmware/RNode_Firmware/Fonts/Org_01.h": {
+      "blob": "9b80258e44865e0eb9f81789e0c863445d14ff02",
+      "mode": "100644",
+      "size": 9394
+    },
+    "firmware/RNode_Firmware/Fonts/PicoPixel.h": {
+      "blob": "01c79d5efaf00a83230b989464576382863d2b28",
+      "mode": "100644",
+      "size": 9088
+    },
+    "firmware/RNode_Firmware/Framing.h": {
+      "blob": "afcde41e6f92c91b735e757c75c1132ebcc7e178",
+      "mode": "100644",
+      "size": 3799
+    },
+    "firmware/RNode_Firmware/Graphics.h": {
+      "blob": "6eb00e0cb6166ab2d24991809afd9b5e3dca3114",
+      "mode": "100644",
+      "size": 36148
+    },
+    "firmware/RNode_Firmware/Input.h": {
+      "blob": "996a09cc94e12058ffb73d217d5d02f275f518a7",
+      "mode": "100644",
+      "size": 2837
+    },
+    "firmware/RNode_Firmware/LICENSE": {
+      "blob": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+      "mode": "100644",
+      "size": 35149
+    },
+    "firmware/RNode_Firmware/MD5.cpp": {
+      "blob": "56daa77e4aaabf8f7741c3d0a5a22c53137d88fd",
+      "mode": "100644",
+      "size": 8028
+    },
+    "firmware/RNode_Firmware/MD5.h": {
+      "blob": "3ec8d81226ba277fc62f4f254834195c36848a41",
+      "mode": "100644",
+      "size": 1480
+    },
+    "firmware/RNode_Firmware/MIRROR.md": {
+      "blob": "ef2fdd4a63590391e72057ca0c67c80f7bd18990",
+      "mode": "100644",
+      "size": 3278
+    },
+    "firmware/RNode_Firmware/Makefile": {
+      "blob": "4e5e89ccaf33dc1e30298aab14338257ecc13b1e",
+      "mode": "100644",
+      "size": 42533
+    },
+    "firmware/RNode_Firmware/Modem.h": {
+      "blob": "027e3140494fc61bbb4ec105d27129dae13c6f0e",
+      "mode": "100644",
+      "size": 80
+    },
+    "firmware/RNode_Firmware/PacketIO.h": {
+      "blob": "ddb05d517611c115bb44a63bfb52c3b62eedcc73",
+      "mode": "100644",
+      "size": 11337
+    },
+    "firmware/RNode_Firmware/Power.h": {
+      "blob": "7ce6d8a75a46da519a0a3625859d7f9a2009d1e9",
+      "mode": "100644",
+      "size": 23161
+    },
+    "firmware/RNode_Firmware/Python Module/Example.py": {
+      "blob": "0748736a88dde0d5db6e2a8c9ceeed3548c61a10",
+      "mode": "100644",
+      "size": 1199
+    },
+    "firmware/RNode_Firmware/Python Module/RNode.py": {
+      "blob": "e63e214d28280ef37f2a1f8c949673fbb630ec29",
+      "mode": "100644",
+      "size": 22951
+    },
+    "firmware/RNode_Firmware/README.md": {
+      "blob": "3cd0d0a92516e589e2047c18b7cc5c5069663c9f",
+      "mode": "100644",
+      "size": 10911
+    },
+    "firmware/RNode_Firmware/RNode_Firmware.ino": {
+      "blob": "5ebef18f885941c658e1a534a4cd2b3d5087e59d",
+      "mode": "100644",
+      "size": 55321
+    },
+    "firmware/RNode_Firmware/ROM.h": {
+      "blob": "c8834348eef67b7289425391ee0a4eeb87e7accd",
+      "mode": "100644",
+      "size": 1881
+    },
+    "firmware/RNode_Firmware/Release/README.md": {
+      "blob": "bb773caee3ae0b128c2ee0b176b5bba5aee999ee",
+      "mode": "100644",
+      "size": 470
+    },
+    "firmware/RNode_Firmware/Release/esptool/esptool.py": {
+      "blob": "d1d62b410476dfeb244120baf473e39e14567876",
+      "mode": "100755",
+      "size": 278361
+    },
+    "firmware/RNode_Firmware/Release/esptool/gen_esp32part.py": {
+      "blob": "273f4e312fdd878a11dad3d9ec1fe76e302baa98",
+      "mode": "100644",
+      "size": 22530
+    },
+    "firmware/RNode_Firmware/Release/esptool/spiffsgen.py": {
+      "blob": "45f84492f821f62a11fcb3cf487a90954d523a7a",
+      "mode": "100644",
+      "size": 23766
+    },
+    "firmware/RNode_Firmware/Remote.h": {
+      "blob": "0f448ee531c469ac79764ca39444b27cebf97caa",
+      "mode": "100644",
+      "size": 7769
+    },
+    "firmware/RNode_Firmware/ST7789.h": {
+      "blob": "85012e8fd0712e26156879604b1daee849e62fe4",
+      "mode": "100644",
+      "size": 13010
+    },
+    "firmware/RNode_Firmware/STUDIO_GPS.md": {
+      "blob": "8a2aad0e65c7224115a9d1fae6e1af4b04656d10",
+      "mode": "100644",
+      "size": 15465
+    },
+    "firmware/RNode_Firmware/StudioBeacon.h": {
+      "blob": "6aa3483ed0094f59408f2299374d403e3124d1f3",
+      "mode": "100644",
+      "size": 14717
+    },
+    "firmware/RNode_Firmware/StudioBeaconWire.h": {
+      "blob": "93bbcb462902960606cd02d5a11341761049dfd6",
+      "mode": "100644",
+      "size": 6590
+    },
+    "firmware/RNode_Firmware/StudioGPS.h": {
+      "blob": "6d2da598afff01643005ed7cfaf1dabbf5f5e26e",
+      "mode": "100644",
+      "size": 13586
+    },
+    "firmware/RNode_Firmware/StudioGPSPort.h": {
+      "blob": "3b5b3fab77399df5f8c4b8d5770312d738d01a30",
+      "mode": "100644",
+      "size": 11184
+    },
+    "firmware/RNode_Firmware/StudioRelay.h": {
+      "blob": "996e355db74959bce1e7743ac2164938a1940680",
+      "mode": "100644",
+      "size": 5674
+    },
+    "firmware/RNode_Firmware/Utilities.h": {
+      "blob": "d9eac8d0056706c4f333b96e38c1747003dfe408",
+      "mode": "100644",
+      "size": 60803
+    },
+    "firmware/RNode_Firmware/arduino-cli.yaml": {
+      "blob": "d3580705fffb570e4b67e0e4263d411c60ad5d21",
+      "mode": "100644",
+      "size": 432
+    },
+    "firmware/RNode_Firmware/esp32_btbufs.py": {
+      "blob": "ad0ae70baeaae45c832059e500afe57d5996cbf6",
+      "mode": "100755",
+      "size": 1843
+    },
+    "firmware/RNode_Firmware/partition_hashes": {
+      "blob": "9d8db4baeb8e9faee5260f2e580f98f9b35016ed",
+      "mode": "100755",
+      "size": 1555
+    },
+    "firmware/RNode_Firmware/release_hashes.py": {
+      "blob": "3c08ca9f1d52f19c714b38e5d2cf426d5fe10f44",
+      "mode": "100644",
+      "size": 1730
+    },
+    "firmware/RNode_Firmware/sx126x.cpp": {
+      "blob": "658f8ef908fc23168b70e91909e466f60bd8f172",
+      "mode": "100644",
+      "size": 27848
+    },
+    "firmware/RNode_Firmware/sx126x.h": {
+      "blob": "d0efa7de14bfb80287c9484332e18dffc50ed0c9",
+      "mode": "100644",
+      "size": 3521
+    },
+    "firmware/RNode_Firmware/sx127x.cpp": {
+      "blob": "ef9038d0090ed24f28a064e68530b8c79db8c379",
+      "mode": "100644",
+      "size": 15693
+    },
+    "firmware/RNode_Firmware/sx127x.h": {
+      "blob": "76398575d0222b82e9f43d5cfd649c75b509ffa3",
+      "mode": "100644",
+      "size": 2553
+    },
+    "firmware/RNode_Firmware/sx128x.cpp": {
+      "blob": "59c464ecf0723eab1f485d335bf8d7cece5cae26",
+      "mode": "100644",
+      "size": 25283
+    },
+    "firmware/RNode_Firmware/sx128x.h": {
+      "blob": "ccaeb0463d4cc4f2513fd89ab1144ea4d857c89c",
+      "mode": "100644",
+      "size": 3728
+    },
+    "firmware/RNode_Firmware/tests/PACKETS.md": {
+      "blob": "cbbdc4a8f9843df8b6d345394480564272cbad38",
+      "mode": "100644",
+      "size": 3363
+    },
+    "firmware/RNode_Firmware/tests/beacon_contention.py": {
+      "blob": "382cc9097297069ba8fa1f6ee0561520d6328b71",
+      "mode": "100644",
+      "size": 5419
+    },
+    "firmware/RNode_Firmware/tests/beacon_state.cpp": {
+      "blob": "c794f8c3baa05f8f1a26c669cadfbc09e18a467a",
+      "mode": "100644",
+      "size": 8179
+    },
+    "firmware/RNode_Firmware/tests/beacon_wire.cpp": {
+      "blob": "bb1574b56c5619377d44a7fe6bc0dcb2a51ef9ed",
+      "mode": "100644",
+      "size": 2648
+    },
+    "firmware/RNode_Firmware/tests/beacon_wire.py": {
+      "blob": "b1341b883996138325b72a777406486842298f85",
+      "mode": "100644",
+      "size": 6742
+    },
+    "firmware/RNode_Firmware/tests/beacon_wire_session.cpp": {
+      "blob": "a25e3f8df4b137ed0b77f2e1ec41e4f5caf5d626",
+      "mode": "100644",
+      "size": 3746
+    },
+    "firmware/RNode_Firmware/tests/display_id_test.py": {
+      "blob": "c76f5661aec8e842d7d71e922d8ea396f807e6ca",
+      "mode": "100644",
+      "size": 6715
+    },
+    "firmware/RNode_Firmware/tests/field_button_test.py": {
+      "blob": "3e90bb9dab3fe31895ba3f66755d66134d8e8538",
+      "mode": "100644",
+      "size": 4533
+    },
+    "firmware/RNode_Firmware/tests/gps_test.cpp": {
+      "blob": "77bb11e341a5aae57036c34cfc22b0a68a229f0f",
+      "mode": "100644",
+      "size": 35577
+    },
+    "firmware/RNode_Firmware/tests/packet_test.cpp": {
+      "blob": "8ff4812ef44d8e054ff3b0224f88ef3dc18f3239",
+      "mode": "100644",
+      "size": 10489
+    },
+    "firmware/RNode_Firmware/tests/relay_cases.h": {
+      "blob": "e8772d8c51b5bf8f8f9010560772427558759f51",
+      "mode": "100644",
+      "size": 5295
+    },
+    "firmware/RNode_Firmware/tests/sx126x_irq_test.py": {
+      "blob": "7358772b39bf54bf045f717e1e84cd8ab7c6bc40",
+      "mode": "100644",
+      "size": 4020
+    },
+    "firmware/RNode_Firmware/tests/transport_test.py": {
+      "blob": "31f927ec6698bba18d71a1492c9f6dc8a0133b0b",
+      "mode": "100644",
+      "size": 30381
+    },
+    "firmware/docs/beacon-diagnostics.md": {
+      "blob": "4cf7acfba7c7dfeb7b4acd25d9ea0e92965df39c",
+      "mode": "100644",
+      "size": 8473
+    },
+    "firmware/docs/fixed-relay-contract.md": {
+      "blob": "54987be9f66f6931d5916e8514a547b442719b58",
+      "mode": "100644",
+      "size": 17642
+    },
+    "firmware/docs/relay-contract.md": {
+      "blob": "67df2ee5d977a84eb58b8be1aa0583202b2ab5ba",
+      "mode": "100644",
+      "size": 6978
+    },
+    "firmware/tests/beacon_diag/bgd1.py": {
+      "blob": "321b9659b8ebdb344956eab842faa987e36812d4",
+      "mode": "100644",
+      "size": 3965
+    },
+    "firmware/tests/beacon_diag/bgd1_fixture.json": {
+      "blob": "99b0f4e539c105c519a8b8ad1e03024a32f51ab8",
+      "mode": "100644",
+      "size": 6002
+    },
+    "firmware/tests/beacon_diag/diag_test.cpp": {
+      "blob": "f90e5a400f9adec35316a4cb260f9242143d8fda",
+      "mode": "100644",
+      "size": 14952
+    },
+    "firmware/tests/beacon_diag/harness.h": {
+      "blob": "fcb54565d56eabca863ff6d8b275274bed63b5e0",
+      "mode": "100644",
+      "size": 4357
+    },
+    "firmware/tests/beacon_diag/legacy_transcript.cpp": {
+      "blob": "c20debafdf30176ebf16f23daeabfae3977ff924",
+      "mode": "100644",
+      "size": 7195
+    },
+    "firmware/tests/beacon_diag/run.py": {
+      "blob": "83ba27428335539a82c8ef2513746bdd0adc6097",
+      "mode": "100644",
+      "size": 6627
+    },
+    "firmware/tests/beacon_diag/test_sx126x_timeout.py": {
+      "blob": "9e01d6fd005b3b495e868ab49e38224cb2df8ae8",
+      "mode": "100644",
+      "size": 2953
+    },
+    "firmware/tests/test_build_candidate.py": {
+      "blob": "5d63e4be128c5ed886f6f53f336b6b0a58add99d",
+      "mode": "100644",
+      "size": 5187
+    },
+    "firmware/tests/test_package_candidate.py": {
+      "blob": "5ba7c4177ababd8915307415fcd93cbc17bb159b",
+      "mode": "100644",
+      "size": 21936
+    },
+    "firmware/tests/test_r2_build.py": {
+      "blob": "0598163f6b27ddd5a3069bd8288a1c57560d46ee",
+      "mode": "100644",
+      "size": 5360
+    },
+    "firmware/tests/test_r2_compiler_prefix.py": {
+      "blob": "823e9aa203d9c62c08b6ec3cd6e55c799cd15274",
+      "mode": "100644",
+      "size": 5195
+    },
+    "firmware/tools/R2_BUILD.md": {
+      "blob": "5ad681a563bc6f6e325717532151881fe65cbc6a",
+      "mode": "100644",
+      "size": 6717
+    },
+    "firmware/tools/build_candidate.py": {
+      "blob": "30505921d4c86035fc9564b2e57fa3be1c8c46c7",
+      "mode": "100644",
+      "size": 7213
+    },
+    "firmware/tools/build_r2.py": {
+      "blob": "b76aa111085ed64942e3a94c74bd85e957950762",
+      "mode": "100644",
+      "size": 9031
+    },
+    "firmware/tools/kit/OBJECTS.tsv": {
+      "blob": "9c8e99bae983e49215374eba55094206205aac2f",
+      "mode": "100644",
+      "size": 222563
+    },
+    "firmware/tools/kit/inventory.json": {
+      "blob": "5ac97dfaf29360c8087ac6ba14893703f1290496",
+      "mode": "100644",
+      "size": 151412
+    },
+    "firmware/tools/kit/notices/arduino-esp32/LICENSE.md": {
+      "blob": "d55f6088e5e96fe5933ad3ac1025f32c9055d01f",
+      "mode": "100644",
+      "size": 26338
+    },
+    "firmware/tools/kit/notices/cJSON/LICENSE": {
+      "blob": "78deb0406d713ab9730e3c2447be1abdbd70b9a2",
+      "mode": "100644",
+      "size": 1084
+    },
+    "firmware/tools/kit/notices/cJSON/cJSON.c": {
+      "blob": "4e4979e99d56f471a07fef903378c8303e549e27",
+      "mode": "100644",
+      "size": 78291
+    },
+    "firmware/tools/kit/notices/esp-idf/LICENSE": {
+      "blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "mode": "100644",
+      "size": 11358
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/common/osi/alarm.c": {
+      "blob": "464bbc2c8973f768e53c4d0a195455a18bea59a0",
+      "mode": "100644",
+      "size": 8918
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/common/osi/allocator.c": {
+      "blob": "4d10e10f47eb31b48aebdaaa2afdc369c488941c",
+      "mode": "100644",
+      "size": 7419
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/common/osi/fixed_queue.c": {
+      "blob": "0f1ba9b7c228a883be721162b710eb9061dd219c",
+      "mode": "100644",
+      "size": 5754
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/common/osi/future.c": {
+      "blob": "aee33b1c01ec75891b4895ee4847fcbccd5930ac",
+      "mode": "100644",
+      "size": 2453
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/common/osi/hash_functions.c": {
+      "blob": "d4a39ed462e611a2f7be66e4643ba8312c2d7e30",
+      "mode": "100644",
+      "size": 1701
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/common/osi/hash_map.c": {
+      "blob": "59942bfd41ba0c69d5c958e29f28da8de4f62cb8",
+      "mode": "100644",
+      "size": 7740
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/common/osi/mutex.c": {
+      "blob": "b7fe38a1ee334d2edc5332d3f33adadb115fe5b9",
+      "mode": "100644",
+      "size": 2246
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/common/osi/semaphore.c": {
+      "blob": "14823160e34bc5c21eb874e2bd4cbe92c8918f83",
+      "mode": "100644",
+      "size": 2169
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/common/osi/thread.c": {
+      "blob": "dcbaf65f64a8ea26f2b3fd5a7515729f91c3afc0",
+      "mode": "100644",
+      "size": 11510
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_common/include/mesh_atomic.h": {
+      "blob": "6d62840e46e4ebc983617649f827302c5d70be69",
+      "mode": "100644",
+      "size": 8198
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_common/include/mesh_buf.h": {
+      "blob": "33baa8cc81dd0f6cc6a992000791c5d1be6cb068",
+      "mode": "100644",
+      "size": 54147
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_common/include/mesh_byteorder.h": {
+      "blob": "0ccf2b5b9ea7b458d0a4de74611dd2424947b1c1",
+      "mode": "100644",
+      "size": 17349
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_common/include/mesh_slist.h": {
+      "blob": "aaeb5407cb0a15eda64341721930a48f4abe98c8",
+      "mode": "100644",
+      "size": 13485
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_common/include/mesh_timer.h": {
+      "blob": "5399c4e5c737798858f03aec09b95dc5b8993a86",
+      "mode": "100644",
+      "size": 7634
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_common/mesh_atomic.c": {
+      "blob": "67562bcc93b277992a8f35e9363804f4b1b6bc85",
+      "mode": "100644",
+      "size": 4051
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_common/mesh_buf.c": {
+      "blob": "7b01aa0ae4fa9bf9dafd9bb0ae2ed03d276b19f2",
+      "mode": "100644",
+      "size": 18563
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_common/mesh_kernel.c": {
+      "blob": "8d0e8b963df3829e78de6a8318fa6736f1404510",
+      "mode": "100644",
+      "size": 336
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_common/mesh_timer.c": {
+      "blob": "8b4fc75d2e2da101eee30a5fc203f14527777e59",
+      "mode": "100644",
+      "size": 5464
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_common/mesh_util.c": {
+      "blob": "24904023b91aa28993d49d5f60753fd8fc1bf87e",
+      "mode": "100644",
+      "size": 2264
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_common/tinycrypt/src/aes_encrypt.c": {
+      "blob": "33c57079527e17b36f895ea188c9bc49aa7213c4",
+      "mode": "100644",
+      "size": 7300
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_common/tinycrypt/src/cmac_mode.c": {
+      "blob": "a4e040428f9b57d88f267134ef0dd875a45b9dfe",
+      "mode": "100644",
+      "size": 8308
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_common/tinycrypt/src/utils.c": {
+      "blob": "117ad7f57933edd3e9f2d95f5b94eb8c74c3af98",
+      "mode": "100644",
+      "size": 2559
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/access.c": {
+      "blob": "f110862d0839eac90518c93f8c6595f02c1ec15e",
+      "mode": "100644",
+      "size": 29701
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/adv.c": {
+      "blob": "b8bcf38966e70760479fd5a2f9fa55f4180609d9",
+      "mode": "100644",
+      "size": 32343
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/beacon.c": {
+      "blob": "981f88edcde10d8b5dc2100825c358343f3d71ef",
+      "mode": "100644",
+      "size": 14724
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/bluedroid_host/mesh_bearer_adapt.c": {
+      "blob": "1b0972c73ff682ab3dbf7fa1474228cad55b2a3a",
+      "mode": "100644",
+      "size": 71178
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/cfg_srv.c": {
+      "blob": "1cbb569ee66c321bdcced499ec845100208d2849",
+      "mode": "100644",
+      "size": 106276
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/crypto.c": {
+      "blob": "df3de5a2e7c635c4ccd6ab990545b59f82ee2ed8",
+      "mode": "100644",
+      "size": 22668
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/crypto.h": {
+      "blob": "e8b3450728c6639d60435a422696a55f388c4add",
+      "mode": "100644",
+      "size": 5580
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/foundation.h": {
+      "blob": "3855d93fb6fce21e2f2cdbd316d52d9356058159",
+      "mode": "100644",
+      "size": 9176
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/health_srv.c": {
+      "blob": "742948d5f9d5274ccd9fe675f65c46f6fc5050f7",
+      "mode": "100644",
+      "size": 15022
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/include/mesh_access.h": {
+      "blob": "66fbb7e43fba6e2c63b3d61c7abea5dbc5c54080",
+      "mode": "100644",
+      "size": 21518
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/local_operation.c": {
+      "blob": "10f985f609b9d8a047b7befd51a3f8ac754b21e8",
+      "mode": "100644",
+      "size": 9476
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/lpn.h": {
+      "blob": "dbff49d624d464c2f15324f86a58d364f8368f57",
+      "mode": "100644",
+      "size": 1728
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/main.c": {
+      "blob": "a0a1b83813b32f4e63152ce9f028699debc7dd0a",
+      "mode": "100644",
+      "size": 18639
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/net.c": {
+      "blob": "93b02a515e8c592bd3318f28d07f7ce571201b4c",
+      "mode": "100644",
+      "size": 47578
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/scan.c": {
+      "blob": "b840eff9d0dcde35c96e0a74c5c3c5e22c7eaa49",
+      "mode": "100644",
+      "size": 9832
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_core/transport.c": {
+      "blob": "6cbf7d9fd51dc52eb5aa48fd170cbf59cf54e459",
+      "mode": "100644",
+      "size": 57437
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_models/server/generic_server.c": {
+      "blob": "2b04265a5b215c9b160782346cac213f80518eb5",
+      "mode": "100644",
+      "size": 101162
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_models/server/lighting_server.c": {
+      "blob": "f0f034e5291da519fbafa51e2d7a0d850f39cb25",
+      "mode": "100644",
+      "size": 136863
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_models/server/state_binding.c": {
+      "blob": "2bb1ba1950aaaa243d16bbb0150a2abddfe13d68",
+      "mode": "100644",
+      "size": 12470
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/esp_ble_mesh/mesh_models/server/state_transition.c": {
+      "blob": "3a819361bc1ab8c83437c373d12a3c0698b12cd9",
+      "mode": "100644",
+      "size": 38763
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/bta/dm/bta_dm_act.c": {
+      "blob": "0af3cc602ddc470f478cbc7e43e3890f3e90df50",
+      "mode": "100644",
+      "size": 249264
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/bta/dm/bta_dm_api.c": {
+      "blob": "3264fcccf57b1e685b32bf3bdb7294fcc9443b47",
+      "mode": "100644",
+      "size": 120002
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/bta/dm/bta_dm_cfg.c": {
+      "blob": "7586ef00f094378b7ff9eac7f501c7c82e0d0bc1",
+      "mode": "100644",
+      "size": 24744
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/bta/dm/bta_dm_ci.c": {
+      "blob": "f10787ad0362f1bfd1374e93bf32219eb656d95d",
+      "mode": "100644",
+      "size": 3065
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/bta/dm/bta_dm_co.c": {
+      "blob": "08f745bd1106a4fb0d03ca6cb7978efe33c41757",
+      "mode": "100644",
+      "size": 16253
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/bta/dm/bta_dm_main.c": {
+      "blob": "2f4fc9071e7e8e93138d612300c994743da22939",
+      "mode": "100644",
+      "size": 26628
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/bta/dm/bta_dm_pm.c": {
+      "blob": "149b4fac65e6908d4a6f9d01a498405879d9330e",
+      "mode": "100644",
+      "size": 41819
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/bta/gatt/bta_gattc_act.c": {
+      "blob": "e667de72d31fae17cab87376725f307f00a88418",
+      "mode": "100644",
+      "size": 92807
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/bta/gatt/bta_gattc_api.c": {
+      "blob": "6e2586d69c0e1fef32cfacfcf1ede1bae9066f88",
+      "mode": "100644",
+      "size": 42522
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/bta/gatt/bta_gattc_cache.c": {
+      "blob": "7af5e6beeed6ed69c9051a95e229927c86810b78",
+      "mode": "100644",
+      "size": 82988
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/bta/gatt/bta_gattc_co.c": {
+      "blob": "8ec3a55dffd9fc7d0f947ddded5952eb5a72edbe",
+      "mode": "100644",
+      "size": 24547
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/bta/gatt/bta_gattc_main.c": {
+      "blob": "0cc55995a5f68be8e1155e6f3bb9c6ca453a06d0",
+      "mode": "100644",
+      "size": 22224
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/bta/gatt/bta_gattc_utils.c": {
+      "blob": "9b4723c5b7670898838cac7a61f15dd1fa5e44cd",
+      "mode": "100644",
+      "size": 34637
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/bta/gatt/bta_gatts_act.c": {
+      "blob": "b1460c7de82de171c4fdf772b4a207de58e50509",
+      "mode": "100644",
+      "size": 38589
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/bta/gatt/bta_gatts_api.c": {
+      "blob": "ffe3abec6a992543af2da8f2620b5668edcabe5b",
+      "mode": "100644",
+      "size": 22805
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/bta/gatt/bta_gatts_co.c": {
+      "blob": "a5a73b521ee740fcab5d534eefdcc2092dfac53a",
+      "mode": "100644",
+      "size": 8723
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/bta/gatt/bta_gatts_main.c": {
+      "blob": "fe83d151bbd80de6ad82b8c7c1acc0891ddbc555",
+      "mode": "100644",
+      "size": 5090
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/bta/gatt/bta_gatts_utils.c": {
+      "blob": "224e887334e7d2872cc32d38d597693dd84768b6",
+      "mode": "100644",
+      "size": 7500
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/bta/sys/bta_sys_conn.c": {
+      "blob": "2d55dec48a33aae98ccc019d96d27d8995d9399b",
+      "mode": "100644",
+      "size": 16782
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/bta/sys/bta_sys_main.c": {
+      "blob": "db6ee48972892026eb769f2bc9860a3fde13eccc",
+      "mode": "100644",
+      "size": 25707
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/device/bdaddr.c": {
+      "blob": "6317979ab582e627d0d24efdd0a2ae38a32d2b2c",
+      "mode": "100644",
+      "size": 3324
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/device/controller.c": {
+      "blob": "8d2349b4cd5e5867df2f400278bade75be3cfc45",
+      "mode": "100644",
+      "size": 21784
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/device/interop.c": {
+      "blob": "f56013543431a67b156e8c77dd62987774dde032",
+      "mode": "100644",
+      "size": 2103
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/hci/hci_hal_h4.c": {
+      "blob": "4c6e09af3410209ff7ace26f34c115001a04d5e2",
+      "mode": "100644",
+      "size": 18560
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/hci/hci_layer.c": {
+      "blob": "b5c1bab66a9474e5225372175a1481ed3e8664dd",
+      "mode": "100644",
+      "size": 22335
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/hci/hci_packet_factory.c": {
+      "blob": "5010e99d2f3bb2169a6ce4a139eee2c89cf66427",
+      "mode": "100644",
+      "size": 8440
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/hci/hci_packet_parser.c": {
+      "blob": "885153764e2f207a004e441f7eeac1c2aea45706",
+      "mode": "100644",
+      "size": 9397
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/hci/packet_fragmenter.c": {
+      "blob": "78b6151e51a18e7e582b998d684efe0e879b69d3",
+      "mode": "100644",
+      "size": 8805
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/main/bte_init.c": {
+      "blob": "80c4357b6a57b2988e19f4726dbb87646afcfa91",
+      "mode": "100644",
+      "size": 14117
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/main/bte_main.c": {
+      "blob": "c47bdc15f906b48b3d42ca222c0003db958b82f9",
+      "mode": "100644",
+      "size": 7628
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_acl.c": {
+      "blob": "6af8be754a429ca3dd739615108dd872dc6c8aff",
+      "mode": "100644",
+      "size": 97461
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_ble.c": {
+      "blob": "54a7d086ec4032a266bc53601aa0e06fed6c3520",
+      "mode": "100644",
+      "size": 108097
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_ble_addr.c": {
+      "blob": "d7ed2095cd7540aba1562724a66cb50bd1faea82",
+      "mode": "100644",
+      "size": 21997
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_ble_adv_filter.c": {
+      "blob": "c0ae0aaa2ee2708e53e28002ae8bdb3ddc81c70a",
+      "mode": "100644",
+      "size": 49755
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_ble_batchscan.c": {
+      "blob": "5b0fcd8ff0f6dcaf0cb3fe87d8d8e4fd0b3bff5b",
+      "mode": "100644",
+      "size": 38444
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_ble_bgconn.c": {
+      "blob": "4cb282b79ad69ba8f74e4afac6f4f9710012edf2",
+      "mode": "100644",
+      "size": 30785
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_ble_cont_energy.c": {
+      "blob": "dd23d3e932b8205cdce745a5a944049c098ea699",
+      "mode": "100644",
+      "size": 3506
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_ble_gap.c": {
+      "blob": "fb27ba0f696c583ec6e565a030c068336b72aff0",
+      "mode": "100644",
+      "size": 178692
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_ble_multi_adv.c": {
+      "blob": "443dd64edfad0965123f8d74f18b8c4d4ecba64d",
+      "mode": "100644",
+      "size": 31820
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_ble_privacy.c": {
+      "blob": "7058df20fcc96aedf4f314bbd4d75cd9e50a2e0b",
+      "mode": "100644",
+      "size": 37640
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_dev.c": {
+      "blob": "3d139cc4f4a2911a9f97ccb7951185361deb1970",
+      "mode": "100644",
+      "size": 26818
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_devctl.c": {
+      "blob": "31d7d15287d4090a93b4ede36a1fe0db650e44df",
+      "mode": "100644",
+      "size": 40225
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_inq.c": {
+      "blob": "21ebe81b9b2d57e79492d66f196b9f4acb70b51e",
+      "mode": "100644",
+      "size": 108598
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_main.c": {
+      "blob": "05ef1837fa6c5bef134862b93c5e077f1b832125",
+      "mode": "100644",
+      "size": 4690
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_pm.c": {
+      "blob": "4c52348ecd1f4a6af203c84faffa5c27e76e518f",
+      "mode": "100644",
+      "size": 32326
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_sco.c": {
+      "blob": "6496560b33cc712e8b4b8cec8200f16aaf1fb3ed",
+      "mode": "100644",
+      "size": 70711
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/btm/btm_sec.c": {
+      "blob": "e84d523b20aa721aa001de0a2f43cbcf17eb0a60",
+      "mode": "100644",
+      "size": 263168
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/btu/btu_hcif.c": {
+      "blob": "1bfa1a81e03bfa5dafa6e3adaa0ce37b8c9694b9",
+      "mode": "100644",
+      "size": 74528
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/btu/btu_init.c": {
+      "blob": "615fbf8019f0e490d36d6a40e435b14141c6a246",
+      "mode": "100644",
+      "size": 7832
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/btu/btu_task.c": {
+      "blob": "064c781590476972d55b9d65919b0bc20c3a52c8",
+      "mode": "100644",
+      "size": 19133
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/gap/gap_api.c": {
+      "blob": "75d5b5d1db26cbab08c62384501b35fc0dc9d536",
+      "mode": "100644",
+      "size": 3042
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/gap/gap_ble.c": {
+      "blob": "5bac86f0c2f7e2834bff8bb32caf40bf2d2f54d7",
+      "mode": "100644",
+      "size": 27685
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/gatt/att_protocol.c": {
+      "blob": "310a9756efea5e44822f721f1f822d9b69d4d3e6",
+      "mode": "100644",
+      "size": 21330
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/gatt/gatt_api.c": {
+      "blob": "8d8056f6d0ffb8c3bcd8e0658ee5b58213a8764f",
+      "mode": "100644",
+      "size": 66072
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/gatt/gatt_attr.c": {
+      "blob": "3ab573426a96a380da0298cc9aabf8fa5815324c",
+      "mode": "100644",
+      "size": 27118
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/gatt/gatt_auth.c": {
+      "blob": "4db0a554d5e4de108dcb8835ff6fb14cc2bc48c8",
+      "mode": "100644",
+      "size": 17689
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/gatt/gatt_cl.c": {
+      "blob": "12168dc00d22b0e7a3b0c1b2621d69c94ccbfc19",
+      "mode": "100644",
+      "size": 45999
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/gatt/gatt_db.c": {
+      "blob": "e84580bc95b12d0ced1be41844dfe955d1245c5a",
+      "mode": "100644",
+      "size": 62961
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/gatt/gatt_main.c": {
+      "blob": "d76aefe95b56daf3f1a0179aec1cedd1d67c9b9b",
+      "mode": "100644",
+      "size": 44278
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/gatt/gatt_sr.c": {
+      "blob": "79e161c1e380b4020c5fe3a9fc61c5af50855630",
+      "mode": "100644",
+      "size": 71393
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/gatt/gatt_utils.c": {
+      "blob": "621b2468886d31259cd52c65eb927544eb231ebf",
+      "mode": "100644",
+      "size": 95288
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/hcic/hciblecmds.c": {
+      "blob": "e8ce10ca6b5df127e0ddf13b60f73bf60d6c9fc8",
+      "mode": "100644",
+      "size": 56748
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/hcic/hcicmds.c": {
+      "blob": "0763937c9fc278e88c8631ecd13ecd0bd657fb8c",
+      "mode": "100644",
+      "size": 48285
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/include/stack/bt_types.h": {
+      "blob": "be803d50d22402f34257e88c03ecc131f159ba8d",
+      "mode": "100644",
+      "size": 33156
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/include/stack/hcimsgs.h": {
+      "blob": "b896dbcd2554c7b6ef77bbef45bcd11d83da0262",
+      "mode": "100644",
+      "size": 39399
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/l2cap/l2c_api.c": {
+      "blob": "f88d58956ba8811a7880104dbf4b2314996201c3",
+      "mode": "100644",
+      "size": 86784
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/l2cap/l2c_ble.c": {
+      "blob": "4e6c8534ec5f7e3e0bc968675a71acaad15c3561",
+      "mode": "100644",
+      "size": 67661
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/l2cap/l2c_csm.c": {
+      "blob": "9abe72e2853d75d28ec4739bc8fb0dac9237d640",
+      "mode": "100644",
+      "size": 53932
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/l2cap/l2c_link.c": {
+      "blob": "4b81b4b3b2529b5de996b0d07ef7f85c8f297408",
+      "mode": "100644",
+      "size": 57392
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/l2cap/l2c_main.c": {
+      "blob": "364aac8467da4ef6af0e9031a24de17b38c776f0",
+      "mode": "100644",
+      "size": 39218
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/l2cap/l2c_utils.c": {
+      "blob": "f80a14861518503f7529d798a75c25f24e773d3a",
+      "mode": "100644",
+      "size": 133643
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/smp/aes.c": {
+      "blob": "18b56b877d0037c92d950649fc7fcd8a0819d531",
+      "mode": "100644",
+      "size": 32730
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/smp/p_256_curvepara.c": {
+      "blob": "abf9a8eecc8cfef03b53497e4f21cb5802a4d9dc",
+      "mode": "100644",
+      "size": 2436
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/smp/p_256_ecc_pp.c": {
+      "blob": "1f49c652bd390d9491f915e55a8f5061570ddebf",
+      "mode": "100644",
+      "size": 9610
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/smp/p_256_multprecision.c": {
+      "blob": "1dbca1375600fe7c38cef1f159a5cf4fb74ea2cb",
+      "mode": "100644",
+      "size": 14524
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/smp/smp_act.c": {
+      "blob": "0e7dcd5b3f24b3f8483beb4b3c0d07e5a8adcfa0",
+      "mode": "100644",
+      "size": 87455
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/smp/smp_api.c": {
+      "blob": "78e295f4f1f6b7b858b93e0f508b1c3383b73c42",
+      "mode": "100644",
+      "size": 20898
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/smp/smp_cmac.c": {
+      "blob": "e47c56b71f2585b5e46ee7c1bfd74f3624061532",
+      "mode": "100644",
+      "size": 11621
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/smp/smp_keys.c": {
+      "blob": "aec6f709c5602fcb5688d52a36feb0b3a2765eb9",
+      "mode": "100644",
+      "size": 79995
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/smp/smp_l2c.c": {
+      "blob": "67dd1ac5ae8df5752a73899318f316552c7333e6",
+      "mode": "100644",
+      "size": 13309
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/smp/smp_main.c": {
+      "blob": "512aca0a8c5ca90cf536f0fb3c323a843dcb22d9",
+      "mode": "100644",
+      "size": 44436
+    },
+    "firmware/tools/kit/notices/esp-idf/components/bt/host/bluedroid/stack/smp/smp_utils.c": {
+      "blob": "2e9fac77c9a6b727f7d9757f46847477f4e51277",
+      "mode": "100644",
+      "size": 59135
+    },
+    "firmware/tools/kit/notices/esp-idf/components/esp_system/ubsan.c": {
+      "blob": "8f5e123cc776de489dbdc79567cac347e205eb60",
+      "mode": "100644",
+      "size": 10042
+    },
+    "firmware/tools/kit/notices/esp-idf/components/fatfs/diskio/diskio.c": {
+      "blob": "c8075166d60e12894499d126d7d0d40951140fa3",
+      "mode": "100644",
+      "size": 2777
+    },
+    "firmware/tools/kit/notices/esp-idf/components/fatfs/port/freertos/ffsystem.c": {
+      "blob": "e64195851abb2cd5947354bfc8ddd73a37b57206",
+      "mode": "100644",
+      "size": 3782
+    },
+    "firmware/tools/kit/notices/esp-idf/components/fatfs/src/ff.c": {
+      "blob": "2730b2c5ba40b58676e37c378b65b2b0f2ca8178",
+      "mode": "100644",
+      "size": 228317
+    },
+    "firmware/tools/kit/notices/esp-idf/components/fatfs/src/ffunicode.c": {
+      "blob": "349901b1f35a37f302ae83461bb17f53e7359f99",
+      "mode": "100644",
+      "size": 1959443
+    },
+    "firmware/tools/kit/notices/esp-idf/components/freertos/LICENSE.md": {
+      "blob": "9cf106272ac3b56b0c4c80218e8fc10a664ca5f4",
+      "mode": "100644",
+      "size": 1036
+    },
+    "firmware/tools/kit/notices/esp-idf/components/freertos/event_groups.c": {
+      "blob": "906fa0a1101b963ebed8b06be6c16e7736bd0070",
+      "mode": "100644",
+      "size": 33701
+    },
+    "firmware/tools/kit/notices/esp-idf/components/freertos/include/freertos/task.h": {
+      "blob": "89841757d493c8d8995c379c5cc07fa8ec930a10",
+      "mode": "100644",
+      "size": 151222
+    },
+    "firmware/tools/kit/notices/esp-idf/components/freertos/list.c": {
+      "blob": "5eec52316289d225880cb4197eed0561e51bba5a",
+      "mode": "100644",
+      "size": 9682
+    },
+    "firmware/tools/kit/notices/esp-idf/components/freertos/port/xtensa/include/freertos/portmacro.h": {
+      "blob": "bce731d331dcfafa7bcd5e46e056054976f9593b",
+      "mode": "100644",
+      "size": 30203
+    },
+    "firmware/tools/kit/notices/esp-idf/components/freertos/port/xtensa/port.c": {
+      "blob": "4bd36de873dd79e8f99aaf72b0daa92eeca46c83",
+      "mode": "100644",
+      "size": 19874
+    },
+    "firmware/tools/kit/notices/esp-idf/components/freertos/port/xtensa/portasm.S": {
+      "blob": "0fbbdb8d51d3908379bb8a7b638a5b13e9620ff2",
+      "mode": "100644",
+      "size": 24787
+    },
+    "firmware/tools/kit/notices/esp-idf/components/freertos/port/xtensa/xtensa_context.S": {
+      "blob": "7620420317208e2f11278b72b9084165ba4d902d",
+      "mode": "100644",
+      "size": 24533
+    },
+    "firmware/tools/kit/notices/esp-idf/components/freertos/port/xtensa/xtensa_vectors.S": {
+      "blob": "55be56783858bc2f66218b7e23fd2d9959907181",
+      "mode": "100644",
+      "size": 77122
+    },
+    "firmware/tools/kit/notices/esp-idf/components/freertos/queue.c": {
+      "blob": "47889284f6d2cc36497a9e7d885984143aa00abd",
+      "mode": "100644",
+      "size": 124465
+    },
+    "firmware/tools/kit/notices/esp-idf/components/freertos/tasks.c": {
+      "blob": "455495288e82d390447c297a54bb358c29fe645f",
+      "mode": "100644",
+      "size": 253643
+    },
+    "firmware/tools/kit/notices/esp-idf/components/heap/heap_tlsf.c": {
+      "blob": "fec557a743da9ff97650862e95abdacce9897a11",
+      "mode": "100644",
+      "size": 34416
+    },
+    "firmware/tools/kit/notices/esp-idf/components/heap/heap_tlsf_block_functions.h": {
+      "blob": "18211c997fd901e3b43bc63adc00c9d611cc2dfb",
+      "mode": "100644",
+      "size": 6203
+    },
+    "firmware/tools/kit/notices/esp-idf/components/lwip/port/esp32/freertos/sys_arch.c": {
+      "blob": "c0b6adf49ed1028626f9139a0766c1d8e704a44f",
+      "mode": "100644",
+      "size": 14277
+    },
+    "firmware/tools/kit/notices/esp-idf/components/lwip/port/esp32/hooks/tcp_isn_default.c": {
+      "blob": "2646ab93b518d6dc185069ba0c4298dadf6e0fcc",
+      "mode": "100644",
+      "size": 6842
+    },
+    "firmware/tools/kit/notices/esp-idf/components/lwip/port/esp32/include/lwipopts.h": {
+      "blob": "ef838b65a7b888f925df4115e5c45d6b3ce7decd",
+      "mode": "100644",
+      "size": 38278
+    },
+    "firmware/tools/kit/notices/esp-idf/components/lwip/port/esp32/netif/ethernetif.c": {
+      "blob": "f776b53da1a0d45935fdc018662a1c1883a7c4dc",
+      "mode": "100644",
+      "size": 7932
+    },
+    "firmware/tools/kit/notices/esp-idf/components/lwip/port/esp32/netif/wlanif.c": {
+      "blob": "a11fc6323eb01325960a468a4508deef260a392b",
+      "mode": "100644",
+      "size": 8104
+    },
+    "firmware/tools/kit/notices/esp-idf/components/mbedtls/port/aes/dma/esp_aes.c": {
+      "blob": "253f4c31a864a4a1ba2a8747f156d8c694beccb8",
+      "mode": "100644",
+      "size": 32102
+    },
+    "firmware/tools/kit/notices/esp-idf/components/mbedtls/port/aes/esp_aes_common.c": {
+      "blob": "c49a1e4ee41bb6337d934b38ee293689f547bd4d",
+      "mode": "100644",
+      "size": 2521
+    },
+    "firmware/tools/kit/notices/esp-idf/components/mbedtls/port/aes/esp_aes_gcm.c": {
+      "blob": "1da767576d88bbe20228f01910dc43395eb1b1ce",
+      "mode": "100644",
+      "size": 21609
+    },
+    "firmware/tools/kit/notices/esp-idf/components/mbedtls/port/aes/esp_aes_xts.c": {
+      "blob": "d91f17e4ee85780c7b80ad1ad3e975e57e7f0daa",
+      "mode": "100644",
+      "size": 9203
+    },
+    "firmware/tools/kit/notices/esp-idf/components/mbedtls/port/esp32s3/bignum.c": {
+      "blob": "a803a1e87d01d433ac88c54c69d567153493976c",
+      "mode": "100644",
+      "size": 6943
+    },
+    "firmware/tools/kit/notices/esp-idf/components/mbedtls/port/esp_bignum.c": {
+      "blob": "2ff246363f61bb72190c490609c920b28549c9e9",
+      "mode": "100644",
+      "size": 17082
+    },
+    "firmware/tools/kit/notices/esp-idf/components/mbedtls/port/sha/dma/esp_sha1.c": {
+      "blob": "d6082bf449a24afb55674ab9f1bc23beb1c648f5",
+      "mode": "100644",
+      "size": 6776
+    },
+    "firmware/tools/kit/notices/esp-idf/components/mbedtls/port/sha/dma/esp_sha256.c": {
+      "blob": "12bf5223ae32dd033de8b59e5d0445d70b21bbf4",
+      "mode": "100644",
+      "size": 7253
+    },
+    "firmware/tools/kit/notices/esp-idf/components/mbedtls/port/sha/dma/esp_sha512.c": {
+      "blob": "b8d5eda1193eadfbbc78003b0ec4827225179a11",
+      "mode": "100644",
+      "size": 8631
+    },
+    "firmware/tools/kit/notices/esp-idf/components/mbedtls/port/sha/dma/sha.c": {
+      "blob": "1e873354f92cd84c1bdce4a8ef1066c14c8e9ed5",
+      "mode": "100644",
+      "size": 9871
+    },
+    "firmware/tools/kit/notices/esp-idf/components/newlib/COPYING.NEWLIB": {
+      "blob": "86827de4bcecbe78b0ae77d1e381588f9d4effc7",
+      "mode": "100644",
+      "size": 46295
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/COPYING": {
+      "blob": "7efce0dee1a727319eb172ff67236e0e6eaf2447",
+      "mode": "100644",
+      "size": 965
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/include/utils/wpabuf.h": {
+      "blob": "092b31e08ba4e17ffa6681de433e4adeb846c7ca",
+      "mode": "100644",
+      "size": 4353
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/port/os_xtensa.c": {
+      "blob": "53ed080ca847313f24a4048a27fdc9189736fe88",
+      "mode": "100644",
+      "size": 1817
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/ap/ap_config.c": {
+      "blob": "840334c7716421a1e87aed5852061a34589d9824",
+      "mode": "100644",
+      "size": 6371
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/ap/wpa_auth.c": {
+      "blob": "80ec4731e626739b343f660d97a690947390f89b",
+      "mode": "100644",
+      "size": 75058
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/ap/wpa_auth_ie.c": {
+      "blob": "6ef4bbe7e74ffbce5b7ccbfbb86be1cd8630cf50",
+      "mode": "100644",
+      "size": 18331
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/common/defs.h": {
+      "blob": "469c0c3b7ca0de9b0a31500f16732e0fd3b3e4cb",
+      "mode": "100644",
+      "size": 9851
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/common/dragonfly.c": {
+      "blob": "1e842716668e139634593f1f8dfdbcd0a3717484",
+      "mode": "100644",
+      "size": 6810
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/common/sae.c": {
+      "blob": "6945606fbec5d1f3d35a76e608855516154b6e62",
+      "mode": "100644",
+      "size": 68618
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/common/wpa_common.c": {
+      "blob": "837c0fae22429551d60916344a3821daf9477c71",
+      "mode": "100644",
+      "size": 24650
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/crypto/aes-ccm.c": {
+      "blob": "e5bb94ca0868a9e83c7880b8b95cadf11a40441f",
+      "mode": "100644",
+      "size": 5075
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/crypto/aes-omac1.c": {
+      "blob": "8642516340c69e2ad0e93757b7b679d21e0c695b",
+      "mode": "100644",
+      "size": 4571
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/crypto/aes-unwrap.c": {
+      "blob": "ec793d9dbf78b74a96579efcf73d83397bfcfdba",
+      "mode": "100644",
+      "size": 1818
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/crypto/aes-wrap.c": {
+      "blob": "7ed34e803e4e53383793d3f4278b033636090f6d",
+      "mode": "100644",
+      "size": 1655
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/crypto/ccmp.c": {
+      "blob": "3b66d5fc1848a305861fc269c023344bd7da3c43",
+      "mode": "100644",
+      "size": 8801
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/crypto/des-internal.c": {
+      "blob": "5d7cddae1fc8aeddb79d073e75d086a02f67ac7d",
+      "mode": "100644",
+      "size": 15192
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/crypto/dh_groups.c": {
+      "blob": "cd82dc28c1817728c2138afc20e3b7e552f22746",
+      "mode": "100644",
+      "size": 55708
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/crypto/fastpbkdf2.c": {
+      "blob": "9084eef09c1882136aa80c44e0bc1d94c0d4a5a8",
+      "mode": "100644",
+      "size": 19100
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/crypto/md4-internal.c": {
+      "blob": "cf408e84fae6a70184c1015ec41ce5ac827c181c",
+      "mode": "100644",
+      "size": 8097
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/crypto/ms_funcs.c": {
+      "blob": "aff7d33f4ea42eaf867190ea0230319087c62c09",
+      "mode": "100644",
+      "size": 16545
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/crypto/rc4.c": {
+      "blob": "98ae269a633f05ba86d89c570c07cf4702a5b5f0",
+      "mode": "100644",
+      "size": 1009
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/crypto/sha1-prf.c": {
+      "blob": "13851494fb92372f8cb97ae22cd28b9f0cfed4c9",
+      "mode": "100644",
+      "size": 1620
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/crypto/sha1-tlsprf.c": {
+      "blob": "5e8d15920c3d77334b8d5cc2b568e5b11b33e397",
+      "mode": "100644",
+      "size": 2751
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/crypto/sha256-kdf.c": {
+      "blob": "5a6b744552d6a7c9e4c5445535d44d32c81c7605",
+      "mode": "100644",
+      "size": 2135
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/crypto/sha256-prf.c": {
+      "blob": "d665a9983cf8a798cbc86dca8070018f8e9d1402",
+      "mode": "100644",
+      "size": 2905
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/crypto/sha256-tlsprf.c": {
+      "blob": "9045cd36b4893703008ba1cc2e975330de9cb092",
+      "mode": "100644",
+      "size": 1850
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/crypto/sha384-tlsprf.c": {
+      "blob": "9ff96ac2c7b2cfb88f16d6ad40f0b52174236dc8",
+      "mode": "100644",
+      "size": 1855
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/eap_peer/eap.c": {
+      "blob": "5600649962419c43dd15124d86bb142ea7d63099",
+      "mode": "100644",
+      "size": 25127
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/eap_peer/eap_common.c": {
+      "blob": "e6973fac6e02bbcea411c593655f813bf5f5c641",
+      "mode": "100644",
+      "size": 5606
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/eap_peer/eap_mschapv2.c": {
+      "blob": "d8b6400ede192cad1296d6787aa34983dbcbb47a",
+      "mode": "100644",
+      "size": 24541
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/eap_peer/eap_peap.c": {
+      "blob": "14bdf584235fe9553ef4f82d598706859a7e4caa",
+      "mode": "100644",
+      "size": 38005
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/eap_peer/eap_peap_common.c": {
+      "blob": "2cafe719755edb34a5ce60f2fab10b204a6485e7",
+      "mode": "100644",
+      "size": 1851
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/eap_peer/eap_tls.c": {
+      "blob": "bad1e6d6409dd97a812f0adf6173d06f18cf3f56",
+      "mode": "100644",
+      "size": 5382
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/eap_peer/eap_tls_common.c": {
+      "blob": "d6a535d9139a9734bcad307ab34a8731ae74e92c",
+      "mode": "100644",
+      "size": 31208
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/eap_peer/eap_ttls.c": {
+      "blob": "933f035e665397daed496a73bf75fd39eef20d78",
+      "mode": "100644",
+      "size": 45454
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/rsn_supp/pmksa_cache.c": {
+      "blob": "0b1ec408d5406be14d6312f5557da9196f32553b",
+      "mode": "100644",
+      "size": 17378
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/rsn_supp/wpa.c": {
+      "blob": "fb41b65d3969438a22f7418bcdf3c9c7065c275c",
+      "mode": "100644",
+      "size": 91770
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/rsn_supp/wpa_ie.c": {
+      "blob": "95582e4f2f4e4c86d844987c1e1e4d2254449d2d",
+      "mode": "100644",
+      "size": 13677
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/utils/common.c": {
+      "blob": "1c619f5cc6f265b29714127dc467eec18c65f47e",
+      "mode": "100644",
+      "size": 10187
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/utils/common.h": {
+      "blob": "0596b6ab4f359b94a220438585bdf19d1a55431c",
+      "mode": "100644",
+      "size": 12323
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/utils/const_time.h": {
+      "blob": "ab8f611ef6931c47ebabf7dc0c00943e8874e6af",
+      "mode": "100644",
+      "size": 5578
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/utils/wpa_debug.c": {
+      "blob": "6436938cd7ba4d2fb58951eb59cc23312ca3063d",
+      "mode": "100644",
+      "size": 3554
+    },
+    "firmware/tools/kit/notices/esp-idf/components/wpa_supplicant/src/utils/wpabuf.c": {
+      "blob": "17ebdafc5fa53df88f8d2cd122bdbd12745998ac",
+      "mode": "100644",
+      "size": 7180
+    },
+    "firmware/tools/kit/notices/esp-idf/components/xtensa/xtensa_intr.c": {
+      "blob": "c94a70eb9dfb734fb1aa6a431add9c073b034e9e",
+      "mode": "100644",
+      "size": 4886
+    },
+    "firmware/tools/kit/notices/esp-idf/components/xtensa/xtensa_intr_asm.S": {
+      "blob": "cc627622753f9d35e7b9084d6e8c4604410d2281",
+      "mode": "100644",
+      "size": 7151
+    },
+    "firmware/tools/kit/notices/esp-idf/docs/en/COPYRIGHT.rst": {
+      "blob": "871cc197eda9f7513a2a959de50a2c7248e35585",
+      "mode": "100644",
+      "size": 13075
+    },
+    "firmware/tools/kit/notices/esp-insights/LICENSE": {
+      "blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "mode": "100644",
+      "size": 11357
+    },
+    "firmware/tools/kit/notices/esp-lwip/COPYING": {
+      "blob": "e23898b5e8feaec5b3d7e5066bab64fd82bf99a6",
+      "mode": "100644",
+      "size": 1611
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/api/api_lib.c": {
+      "blob": "8c934f8abcf5021ddb601f42df0230715edc0bbf",
+      "mode": "100644",
+      "size": 44452
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/api/api_msg.c": {
+      "blob": "0fa08b5705c1c8a18bca9cdad9e747fc275f91d9",
+      "mode": "100644",
+      "size": 71744
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/api/err.c": {
+      "blob": "dd2b62dab12297fd4bce230051b856581e9acf52",
+      "mode": "100644",
+      "size": 4585
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/api/netbuf.c": {
+      "blob": "3b910de10661f2a3143dff9326eaf4528c9a3fb5",
+      "mode": "100644",
+      "size": 7149
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/api/netdb.c": {
+      "blob": "6ed5d75d30d0346df280ca1c3eeea22cd3fea0b1",
+      "mode": "100644",
+      "size": 13943
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/api/sockets.c": {
+      "blob": "9a11668c400fc3beffc80fb7c8895de07aabc87d",
+      "mode": "100644",
+      "size": 143106
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/api/tcpip.c": {
+      "blob": "3cacff2582411338c81b25a1b49ffe845e2255e6",
+      "mode": "100644",
+      "size": 19915
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/apps/sntp/sntp.c": {
+      "blob": "10cb14a23c3694a55183240a5e0a7f47d09219d1",
+      "mode": "100644",
+      "size": 28663
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/core/def.c": {
+      "blob": "9da36fee8a146a77485909fd50ed78460ddca182",
+      "mode": "100644",
+      "size": 6819
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/core/dns.c": {
+      "blob": "c794045159edf54cb9cde4862653c6c35fa93a58",
+      "mode": "100644",
+      "size": 55655
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/core/inet_chksum.c": {
+      "blob": "818c68f45055d2eeba0bc9db6b7d8cdd3d85bc36",
+      "mode": "100644",
+      "size": 19400
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/core/init.c": {
+      "blob": "b3737a356de6c703cf2439216a95af309c86f81f",
+      "mode": "100644",
+      "size": 16073
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/core/ip.c": {
+      "blob": "18514cf32cbaa5df7276cfc54c6c4e090865cec4",
+      "mode": "100644",
+      "size": 4709
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/core/ipv4/dhcp.c": {
+      "blob": "68ac4107b98f8d3e3b3d424a7d83f9ed10037c07",
+      "mode": "100644",
+      "size": 92638
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/core/ipv4/etharp.c": {
+      "blob": "c8c9052f90fdfb027e922cbeaaa80880882ea54c",
+      "mode": "100644",
+      "size": 46592
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/core/ipv4/icmp.c": {
+      "blob": "a462ccd34cd74b0bad461bb90439e0e6dfa3bce6",
+      "mode": "100644",
+      "size": 14459
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/core/ipv4/igmp.c": {
+      "blob": "859e027b934c9c77b4e30fc3d213b5a4aaac61dd",
+      "mode": "100644",
+      "size": 28599
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/core/ipv4/ip4.c": {
+      "blob": "738c94dd09e21e046140162d6a0291b0344f3be5",
+      "mode": "100644",
+      "size": 43950
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/core/ipv4/ip4_addr.c": {
+      "blob": "33204d11410a69b14853f7f6e8f67c1e2868328c",
+      "mode": "100644",
+      "size": 8621
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/core/ipv4/ip4_frag.c": {
+      "blob": "8c98d6e254577e90081b85ee261301590c1e1631",
+      "mode": "100644",
+      "size": 31383
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/core/ipv6/ethip6.c": {
+      "blob": "fec8b28a9ddd934a9d28c0756962a35fd37ad2bf",
+      "mode": "100644",
+      "size": 4260
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/core/ipv6/icmp6.c": {
+      "blob": "4fd10216aed35b80bd931d5933143ec596edc804",
+      "mode": "100644",
+      "size": 14575
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/core/ipv6/ip6.c": {
+      "blob": "37ec666550151f1a1cc8520659ae504b45cd20f8",
+      "mode": "100644",
+      "size": 54825
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/core/ipv6/ip6_addr.c": {
+      "blob": "687c02f76fd5873b7d35d64e08020909189430d4",
+      "mode": "100644",
+      "size": 9963
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/core/ipv6/ip6_frag.c": {
+      "blob": "f2dff3e93831cde5f7eddbc978e21d42593a6c36",
+      "mode": "100644",
+      "size": 31745
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/core/ipv6/mld6.c": {
+      "blob": "9be6103a0f6c99141650d360300342c0bc4a64b7",
+      "mode": "100644",
+      "size": 19603
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/core/ipv6/nd6.c": {
+      "blob": "ff718c9dc1fb901b60bc2759f14bd9af2c31614e",
+      "mode": "100644",
+      "size": 85807
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/core/mem.c": {
+      "blob": "960b2e10576336fbabf79b9b14567a49f15c4168",
+      "mode": "100644",
+      "size": 35891
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/core/memp.c": {
+      "blob": "352ce5a55127a658b6b3c9d8541298c42df332ff",
+      "mode": "100644",
+      "size": 11744
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/core/netif.c": {
+      "blob": "45f8e34f3ab6e26494db1e405b63bee83bc0e414",
+      "mode": "100644",
+      "size": 52639
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/core/pbuf.c": {
+      "blob": "2a3ea971bb3344f1721fc1db0f2ef2cca79eeaaa",
+      "mode": "100644",
+      "size": 51529
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/core/raw.c": {
+      "blob": "3b34544b0450a2f7687f21d7eedf94d6bee3dd7b",
+      "mode": "100644",
+      "size": 20812
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/core/tcp.c": {
+      "blob": "2c6bb276ebe8b774cbdb18e7bac62dbe3ea873ae",
+      "mode": "100644",
+      "size": 88968
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/core/tcp_in.c": {
+      "blob": "2e93ee5a0260d6debf8b14e4c637078ea42522c5",
+      "mode": "100644",
+      "size": 85091
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/core/tcp_out.c": {
+      "blob": "724df1097ca42f794253f49788188cd8b1871612",
+      "mode": "100644",
+      "size": 76656
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/core/timeouts.c": {
+      "blob": "ff4edc441fda376d64475a4adadf0538929f063f",
+      "mode": "100644",
+      "size": 13718
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/core/udp.c": {
+      "blob": "8011c0a454e00c62aee1ea932f5bbb503642f0ac",
+      "mode": "100644",
+      "size": 44759
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/include/lwip/sockets.h": {
+      "blob": "f342d8a534a41bb8cb16ba990429b65ad74358ff",
+      "mode": "100644",
+      "size": 29209
+    },
+    "firmware/tools/kit/notices/esp-lwip/src/netif/ethernet.c": {
+      "blob": "dd171e2806ff4399881dd322b7bb2e16b42b7eeb",
+      "mode": "100644",
+      "size": 11694
+    },
+    "firmware/tools/kit/notices/esp-phy-lib/LICENSE": {
+      "blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "mode": "100644",
+      "size": 11358
+    },
+    "firmware/tools/kit/notices/esp32-wifi-lib/LICENSE": {
+      "blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "mode": "100644",
+      "size": 11358
+    },
+    "firmware/tools/kit/notices/esp32-wifi-lib/README.rst": {
+      "blob": "68b0668bf06c13ca796f6ddb528c63f103c9fb3a",
+      "mode": "100644",
+      "size": 569
+    },
+    "firmware/tools/kit/notices/esp32c3-bt-lib/LICENSE": {
+      "blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "mode": "100644",
+      "size": 11358
+    },
+    "firmware/tools/kit/notices/mbedtls/LICENSE": {
+      "blob": "776ac77eaf5a0da545f95ad7386b9954378fa8ae",
+      "mode": "100644",
+      "size": 29852
+    },
+    "firmware/tools/kit/notices/mbedtls/library/asn1parse.c": {
+      "blob": "c7f7f0b33a5b8be3b60acbebf8b967a5f8dadf2c",
+      "mode": "100644",
+      "size": 11617
+    },
+    "firmware/tools/kit/notices/mbedtls/library/asn1write.c": {
+      "blob": "0147c49f688aed4e5bef45b9f4ed4e5d2545228f",
+      "mode": "100644",
+      "size": 13528
+    },
+    "firmware/tools/kit/notices/mbedtls/library/base64.c": {
+      "blob": "1f1a90a9374477399cfa80d365da67425443eaf3",
+      "mode": "100644",
+      "size": 6463
+    },
+    "firmware/tools/kit/notices/mbedtls/library/bignum.c": {
+      "blob": "0e662b7918211ba823cf608ba31125eee5c56599",
+      "mode": "100644",
+      "size": 87273
+    },
+    "firmware/tools/kit/notices/mbedtls/library/camellia.c": {
+      "blob": "bd76ea874f7f2b308d5b3b9bc6c4473bdb601501",
+      "mode": "100644",
+      "size": 35991
+    },
+    "firmware/tools/kit/notices/mbedtls/library/ccm.c": {
+      "blob": "2ba21c7e71d82c0af2aeafda2aae6357bc22a9c9",
+      "mode": "100644",
+      "size": 16560
+    },
+    "firmware/tools/kit/notices/mbedtls/library/certs.c": {
+      "blob": "79856cd6cf905c419c35d6bfbfb8779d78d0c04e",
+      "mode": "100644",
+      "size": 110692
+    },
+    "firmware/tools/kit/notices/mbedtls/library/cipher.c": {
+      "blob": "37a2effc8f5c6e0059a2fbda78e996ceaac41dac",
+      "mode": "100644",
+      "size": 53523
+    },
+    "firmware/tools/kit/notices/mbedtls/library/cipher_wrap.c": {
+      "blob": "5f8dde3f4a3bd5ba16690607053d21ebf4c46def",
+      "mode": "100644",
+      "size": 57956
+    },
+    "firmware/tools/kit/notices/mbedtls/library/constant_time.c": {
+      "blob": "002ca491c6f5d8967bc81e9689f7767fda084e1c",
+      "mode": "100644",
+      "size": 27448
+    },
+    "firmware/tools/kit/notices/mbedtls/library/ctr_drbg.c": {
+      "blob": "53987a22fff1e4bb5db099b3a7e99a1959356c40",
+      "mode": "100644",
+      "size": 28562
+    },
+    "firmware/tools/kit/notices/mbedtls/library/dhm.c": {
+      "blob": "1a41b91a90b625e0bbf784d9441c62a9ae7eac64",
+      "mode": "100644",
+      "size": 19912
+    },
+    "firmware/tools/kit/notices/mbedtls/library/ecdh.c": {
+      "blob": "29a732a08fddab0ff1aa452ea4f0176e15ac60ae",
+      "mode": "100644",
+      "size": 22714
+    },
+    "firmware/tools/kit/notices/mbedtls/library/ecdsa.c": {
+      "blob": "51aba0ed9a998e0618e13232a0630858837d10ce",
+      "mode": "100644",
+      "size": 32420
+    },
+    "firmware/tools/kit/notices/mbedtls/library/ecp.c": {
+      "blob": "07784f92fda901b6a0f5505387dd72068850865c",
+      "mode": "100644",
+      "size": 117540
+    },
+    "firmware/tools/kit/notices/mbedtls/library/ecp_curves.c": {
+      "blob": "c7565cce5dc0bab629e46d0cce446998021d7c3d",
+      "mode": "100644",
+      "size": 58996
+    },
+    "firmware/tools/kit/notices/mbedtls/library/entropy.c": {
+      "blob": "339dc0e038fc276bd35b24398a20d42006238e05",
+      "mode": "100644",
+      "size": 20588
+    },
+    "firmware/tools/kit/notices/mbedtls/library/hmac_drbg.c": {
+      "blob": "ee8f8e3325389ee8a1956facbd7a2f517aa078e3",
+      "mode": "100644",
+      "size": 19107
+    },
+    "firmware/tools/kit/notices/mbedtls/library/md.c": {
+      "blob": "3e4a1c10a35ee7daaf03eb5a2bd8d2cb47ea30e4",
+      "mode": "100644",
+      "size": 22999
+    },
+    "firmware/tools/kit/notices/mbedtls/library/md5.c": {
+      "blob": "4ad24fc8b1b1b174c1d418854d283be679df2e35",
+      "mode": "100644",
+      "size": 13534
+    },
+    "firmware/tools/kit/notices/mbedtls/library/oid.c": {
+      "blob": "7d7f1bfdaecf8be3c8cea0fefb02ea67dac9b33a",
+      "mode": "100644",
+      "size": 28486
+    },
+    "firmware/tools/kit/notices/mbedtls/library/pem.c": {
+      "blob": "c1a47b0da47c7d331adae02bdacc6914a2bc8321",
+      "mode": "100644",
+      "size": 14185
+    },
+    "firmware/tools/kit/notices/mbedtls/library/pk.c": {
+      "blob": "6b5008df2aabe6ab8dade153a08647d9a015ac79",
+      "mode": "100644",
+      "size": 18972
+    },
+    "firmware/tools/kit/notices/mbedtls/library/pk_wrap.c": {
+      "blob": "14c6d3f99cdbb9a6b5ce95c383d42d13fae653d4",
+      "mode": "100644",
+      "size": 31703
+    },
+    "firmware/tools/kit/notices/mbedtls/library/pkcs12.c": {
+      "blob": "712488233f5fe15b8eb1ced67e6812b47964ff64",
+      "mode": "100644",
+      "size": 14196
+    },
+    "firmware/tools/kit/notices/mbedtls/library/pkcs5.c": {
+      "blob": "8e5b751a38c7453b3f19c0ed5f9d49ee57f2d2c7",
+      "mode": "100644",
+      "size": 14436
+    },
+    "firmware/tools/kit/notices/mbedtls/library/pkparse.c": {
+      "blob": "37d501640d24b8e2843fe55d744a5351cdfe6513",
+      "mode": "100644",
+      "size": 46959
+    },
+    "firmware/tools/kit/notices/mbedtls/library/pkwrite.c": {
+      "blob": "fafcf0e1a76474d603819bf68f17549adc1bdaf2",
+      "mode": "100644",
+      "size": 19933
+    },
+    "firmware/tools/kit/notices/mbedtls/library/platform.c": {
+      "blob": "e82cbeb6c6197b3962bbd6194ce660192184861e",
+      "mode": "100644",
+      "size": 10086
+    },
+    "firmware/tools/kit/notices/mbedtls/library/platform_util.c": {
+      "blob": "a86b07fa3fcb78f661f70ab5910778caaf83dc2f",
+      "mode": "100644",
+      "size": 4301
+    },
+    "firmware/tools/kit/notices/mbedtls/library/rsa.c": {
+      "blob": "0a0c2e3880973cd8f60ee7d395ce444dbb90d9f2",
+      "mode": "100644",
+      "size": 80229
+    },
+    "firmware/tools/kit/notices/mbedtls/library/rsa_internal.c": {
+      "blob": "5a9e5c34fc06c754e9ec82ae8118ace37d9a0c40",
+      "mode": "100644",
+      "size": 13631
+    },
+    "firmware/tools/kit/notices/mbedtls/library/sha1.c": {
+      "blob": "9dd958ef4c4f7880249c298f4cb42f6cffc344c8",
+      "mode": "100644",
+      "size": 15936
+    },
+    "firmware/tools/kit/notices/mbedtls/library/sha256.c": {
+      "blob": "74f32369bb72319e00ce60b1e47a4c1dcc594c4a",
+      "mode": "100644",
+      "size": 16414
+    },
+    "firmware/tools/kit/notices/mbedtls/library/sha512.c": {
+      "blob": "77bdc2ec234206a17bbcf0bfeeece4378f0eccb8",
+      "mode": "100644",
+      "size": 19152
+    },
+    "firmware/tools/kit/notices/mbedtls/library/ssl_ciphersuites.c": {
+      "blob": "7a46537809cdf40bc6d198c13394624a2e21e45f",
+      "mode": "100644",
+      "size": 102657
+    },
+    "firmware/tools/kit/notices/mbedtls/library/ssl_cli.c": {
+      "blob": "4fde783d3e72c007ab7f504f23dbce9031011ac6",
+      "mode": "100644",
+      "size": 152841
+    },
+    "firmware/tools/kit/notices/mbedtls/library/ssl_msg.c": {
+      "blob": "5e85679593171ae58bce8697220eb9917c0a9020",
+      "mode": "100644",
+      "size": 204502
+    },
+    "firmware/tools/kit/notices/mbedtls/library/ssl_srv.c": {
+      "blob": "544e50e67531fa3c0c06c21cd650c8c4cc3c90ea",
+      "mode": "100644",
+      "size": 163543
+    },
+    "firmware/tools/kit/notices/mbedtls/library/ssl_tls.c": {
+      "blob": "1a2bc7bc9ebd1c6c58833a6ce07b7c186c59429d",
+      "mode": "100644",
+      "size": 242326
+    },
+    "firmware/tools/kit/notices/mbedtls/library/x509.c": {
+      "blob": "4233e53723b483681787f698548103381fa4d829",
+      "mode": "100644",
+      "size": 31731
+    },
+    "firmware/tools/kit/notices/mbedtls/library/x509_crt.c": {
+      "blob": "a3a4525b94780ebc45ea0a37a43d5ea544a4dcb9",
+      "mode": "100644",
+      "size": 107834
+    },
+    "firmware/tools/kit/notices/protobuf-c/LICENSE": {
+      "blob": "c84ada6d02889703c44750ec95d04db7f5df0ca4",
+      "mode": "100644",
+      "size": 1613
+    },
+    "firmware/tools/kit/notices/protobuf-c/protobuf-c/protobuf-c.c": {
+      "blob": "0606cf677da28e91052d0d32754b4b6a93e3d3e8",
+      "mode": "100644",
+      "size": 96796
+    },
+    "firmware/tools/kit/notices/spiffs/LICENSE": {
+      "blob": "5fb2427b41ac6efc9ffd9cdfcd79d38d3e3cda1f",
+      "mode": "100644",
+      "size": 1117
+    },
+    "firmware/tools/package_candidate.py": {
+      "blob": "6ccdd4db13c496349ebb1f03b58d6f72504773fd",
+      "mode": "100644",
+      "size": 23475
+    },
+    "firmware/tools/r2-3c2ec00.lock.json": {
+      "blob": "8923c4424ef4296736d28fca6de7bfa90d87b31c",
+      "mode": "100644",
+      "size": 1750
+    },
+    "firmware/tools/verify_r2_source.py": {
+      "blob": "f70eb05747ef98c20613ad94b7716cf2fdf3e602",
+      "mode": "100644",
+      "size": 3347
+    },
+    "linux/README.md": {
+      "blob": "16f65e249501d70b948fb12eb56cef55dfd99be1",
+      "mode": "100644",
+      "size": 61926
+    },
+    "linux/app.py": {
+      "blob": "f9674bbe89d946d3f6a6b3777e8bb487e5ca2d6f",
+      "mode": "100644",
+      "size": 203836
+    },
+    "linux/build_mode.py": {
+      "blob": "02072a8b63ff4daef83dd39db4350a18de76900e",
+      "mode": "100644",
+      "size": 226
+    },
+    "linux/check_packages.py": {
+      "blob": "41ac606be1476fa7ad72e51f644ea16c9fdba0b4",
+      "mode": "100644",
+      "size": 7195
+    },
+    "linux/notices/configobj.txt": {
+      "blob": "c223322258318819ea7035c9c7c9981e9b64831a",
+      "mode": "100644",
+      "size": 1731
+    },
+    "linux/notices/i2plib.txt": {
+      "blob": "e16ac9de02f38e922006f818ce84b3dd44bc1099",
+      "mode": "100644",
+      "size": 1060
+    },
+    "linux/notices/lxmf.txt": {
+      "blob": "f5fb92d0576fb5151a88d5de8d81af22afe497f1",
+      "mode": "100644",
+      "size": 1510
+    },
+    "linux/notices/pyserial.txt": {
+      "blob": "8920d4ee89b8e7ad5ea54eb91d48e33473c3a9a1",
+      "mode": "100644",
+      "size": 1885
+    },
+    "linux/notices/rns.txt": {
+      "blob": "fa60476ec3c04317682a129d181549b1274d7ed4",
+      "mode": "100644",
+      "size": 1510
+    },
+    "linux/package.py": {
+      "blob": "6589d1ede54c644e66607d7028fdbd01bcdd249e",
+      "mode": "100644",
+      "size": 9459
+    },
+    "linux/requirements.txt": {
+      "blob": "4302df6159c6532fc45a9c7bf02a142be057cf7e",
+      "mode": "100644",
+      "size": 274
+    },
+    "linux/rnode-messenger.desktop": {
+      "blob": "4b54b850e5b1df55bf28b6b4ef6c1628432a46db",
+      "mode": "100644",
+      "size": 251
+    },
+    "linux/rnode-messenger.svg": {
+      "blob": "452094879f0b72e0f562e9cb93be61ab7511d882",
+      "mode": "100644",
+      "size": 453
+    },
+    "linux/test_deposit.py": {
+      "blob": "a01c6c5de699c864686fc5c8041c8ec442411bc7",
+      "mode": "100644",
+      "size": 9273
+    },
+    "linux/test_desktop.py": {
+      "blob": "b759dd85e4fc759e87f828a8bfaecef9b02eb33a",
+      "mode": "100644",
+      "size": 167419
+    },
+    "linux/test_discovery.py": {
+      "blob": "8c227bbfe6a1def46dbefb6f155dc0c4047fb020",
+      "mode": "100644",
+      "size": 41034
+    },
+    "linux/test_states.py": {
+      "blob": "44e564d284ef0a0157bc96b9511078e626b2c5a4",
+      "mode": "100644",
+      "size": 292260
+    },
+    "linux/usb_profile.py": {
+      "blob": "09e71fe0828018b0c09ff55a1d445e15cf0137a6",
+      "mode": "100644",
+      "size": 15585
+    },
+    "mailbox-operator/README.md": {
+      "blob": "150bbefe780a764ddf1b5becc94577ab864eda5f",
+      "mode": "100644",
+      "size": 14861
+    },
+    "mailbox-operator/kit.py": {
+      "blob": "0c5096df6283b1d8fdf9a9bb4b6cb8e45f08fc52",
+      "mode": "100644",
+      "size": 4315
+    },
+    "mailbox-operator/mailbox_operator.py": {
+      "blob": "bb9493d18fa5ec660ff2a388fdd763493f0ef448",
+      "mode": "100644",
+      "size": 22033
+    },
+    "mailbox-operator/operator.bat": {
+      "blob": "04e92c572e63c09ad406a90f3c2637093ad86235",
+      "mode": "100644",
+      "size": 786
+    },
+    "mailbox-operator/operator.sh": {
+      "blob": "d573b4167149688d4064e1acd26de11eb46224e9",
+      "mode": "100644",
+      "size": 757
+    },
+    "mailbox-operator/test_operator.py": {
+      "blob": "62c04e77b2bde6a0b7ac4d8631f7b919c193bbdc",
+      "mode": "100644",
+      "size": 23025
+    },
+    "messenger/mailbox_api.py": {
+      "blob": "5edbb7c4fd8caac05350ed7fe9403a42bfd22c84",
+      "mode": "100644",
+      "size": 5231
+    },
+    "messenger/mailbox_deposit.py": {
+      "blob": "2bc8538470c688bbd21496b470137300fe4f7eef",
+      "mode": "100644",
+      "size": 8377
+    },
+    "messenger/mailbox_journal.py": {
+      "blob": "c71954b9cc07ba19e2a7d90ffbbe4eeef35cb0ff",
+      "mode": "100644",
+      "size": 10156
+    },
+    "messenger/mailbox_proof.py": {
+      "blob": "a2460dc7a89bcd3a0d350f9b31a5dcde32503723",
+      "mode": "100644",
+      "size": 10527
+    },
+    "messenger/mailbox_receive.py": {
+      "blob": "218b53a54da13ef96fc549887454f526e006035c",
+      "mode": "100644",
+      "size": 4449
+    },
+    "messenger/mailbox_store.py": {
+      "blob": "d79e1fe890ec2ff01d8af696ede9ea4ea3d5d3d8",
+      "mode": "100644",
+      "size": 6095
+    },
+    "messenger/mailbox_submit.py": {
+      "blob": "a502409f1f468372a5de81607bd1877e17d7e35c",
+      "mode": "100644",
+      "size": 22239
+    },
+    "messenger/mailbox_sync.py": {
+      "blob": "89ca83ac100cb0aa14fce42b14770212cbf19c29",
+      "mode": "100644",
+      "size": 14043
+    },
+    "messenger/messenger.py": {
+      "blob": "bd09afcb49685d9c41697ad2717d58c44e0c4369",
+      "mode": "100644",
+      "size": 61462
+    },
+    "studio/README.md": {
+      "blob": "fc5aeb72be63d560ed9c86835e35ffe30f766e94",
+      "mode": "100644",
+      "size": 31725
+    },
+    "studio/THIRD_PARTY_NOTICES.md": {
+      "blob": "bdedc32a3e84d91465e476de379353bb6a61191a",
+      "mode": "100644",
+      "size": 41511
+    },
+    "studio/docs/candidate-firmware.md": {
+      "blob": "79aa96d802110282438816eca92e6851b1ab0aa9",
+      "mode": "100644",
+      "size": 11373
+    },
+    "studio/docs/r2-recovery.md": {
+      "blob": "1fb9d4505f5c7dfba466a4fc709dd537fecaff98",
+      "mode": "100644",
+      "size": 3696
+    },
+    "studio/docs/r2-service.md": {
+      "blob": "08457e5d40fb0f7bda478b56375d8018b157641c",
+      "mode": "100644",
+      "size": 6598
+    },
+    "studio/docs/transport-host-export.md": {
+      "blob": "e5b64db208f71a9fbd12fada44c767e2800d8434",
+      "mode": "100644",
+      "size": 7619
+    },
+    "studio/docs/transport-status.md": {
+      "blob": "22aa620c3191d79d98a8626e15e8adff4e581fc7",
+      "mode": "100644",
+      "size": 8892
+    },
+    "studio/gps_read.py": {
+      "blob": "c71b7e5ff00187fdf6af642a4b60b80e6b1c8099",
+      "mode": "100644",
+      "size": 10034
+    },
+    "studio/gps_share.md": {
+      "blob": "281f9a3d38f634774d702febc6f580632009a16b",
+      "mode": "100644",
+      "size": 44972
+    },
+    "studio/gps_share.py": {
+      "blob": "5f584d117ba7c55cf0ed3214f70ee4358a7d2831",
+      "mode": "100644",
+      "size": 48853
+    },
+    "studio/index.html": {
+      "blob": "ce48fbf3d0b204c6da754eb5e5ba84aa96dcc551",
+      "mode": "100644",
+      "size": 1415951
+    },
+    "studio/pytest.ini": {
+      "blob": "f84b65bd7cbf129adbfdebc6384f1b5e2782dfa2",
+      "mode": "100644",
+      "size": 104
+    },
+    "studio/r2_device.py": {
+      "blob": "cb91cca52e9973e6ef0b97c13e71bc9ded11c28d",
+      "mode": "100644",
+      "size": 12261
+    },
+    "studio/r2_recovery.py": {
+      "blob": "a9e60055662bb4062a480ef5807e7efdde05cf6a",
+      "mode": "100644",
+      "size": 8094
+    },
+    "studio/r2_service.py": {
+      "blob": "cadb7c628520931510d68fd158496b616436c206",
+      "mode": "100644",
+      "size": 11706
+    },
+    "studio/serve.py": {
+      "blob": "926878a0cd737d7a14f0b720ff4feee2adc012f7",
+      "mode": "100644",
+      "size": 17021
+    },
+    "studio/tests/mesh_lab/battery_probe.py": {
+      "blob": "b8a3b4ab94db2b1b6db1a44f2adb6510bdb60b0f",
+      "mode": "100644",
+      "size": 11191
+    },
+    "studio/tests/mesh_lab/independent_probe/browser_map.py": {
+      "blob": "af921b24abe732fc696a0b7d73492d4534d429ce",
+      "mode": "100644",
+      "size": 3339
+    },
+    "studio/tests/mesh_lab/independent_probe/probe.py": {
+      "blob": "072a410bbae788b8411009cb1f273a793040cc80",
+      "mode": "100644",
+      "size": 26048
+    },
+    "studio/tests/mesh_lab/independent_probe/probe_relay.py": {
+      "blob": "c092a26f09daf0c4296ac97027ea1936f3452509",
+      "mode": "100644",
+      "size": 1596
+    },
+    "studio/tests/test_accessibility.py": {
+      "blob": "de0dbb884f9173b159dba62f99bbaa6f070adb35",
+      "mode": "100644",
+      "size": 5827
+    },
+    "studio/tests/test_backup_integrity.py": {
+      "blob": "789a8d34dbb44bbc1cfa292ab35e71c05162b733",
+      "mode": "100644",
+      "size": 1658
+    },
+    "studio/tests/test_beacon_last.py": {
+      "blob": "7e5e830bd449f0878ff86c9f4a8e4227119b058e",
+      "mode": "100644",
+      "size": 11022
+    },
+    "studio/tests/test_beacon_receiver.py": {
+      "blob": "61ca2073af2ca4dbe7dd495a8235d13bea8109d1",
+      "mode": "100644",
+      "size": 10827
+    },
+    "studio/tests/test_beacon_ui.py": {
+      "blob": "d993fccb5b6bc1c5a383a50a154bb302d28546cc",
+      "mode": "100644",
+      "size": 14488
+    },
+    "studio/tests/test_ble_export.py": {
+      "blob": "8177d5b8d58c034543b05ffca1b4d14fcf164893",
+      "mode": "100644",
+      "size": 4961
+    },
+    "studio/tests/test_build_identity.py": {
+      "blob": "099fbac9665ef0656523c7c756157f30f8bd0a20",
+      "mode": "100644",
+      "size": 13806
+    },
+    "studio/tests/test_delivery_status.py": {
+      "blob": "c36180eb5d111a1b0206146ac153cab9e40a28b7",
+      "mode": "100644",
+      "size": 4975
+    },
+    "studio/tests/test_first_contact.py": {
+      "blob": "5f13c542af8b03370e2ebc2baf9db62e4218ead1",
+      "mode": "100644",
+      "size": 2608
+    },
+    "studio/tests/test_gps.py": {
+      "blob": "2dca93e8739e98f91ca178b65e523d808fb0a9a4",
+      "mode": "100644",
+      "size": 25776
+    },
+    "studio/tests/test_gps_read.py": {
+      "blob": "90ea0c233e359b3e50f8f794518b27c4a680c42a",
+      "mode": "100644",
+      "size": 15979
+    },
+    "studio/tests/test_gps_share.py": {
+      "blob": "0e1c2932e2d0a15bcdab6aa14f7532bb276b53f0",
+      "mode": "100644",
+      "size": 25105
+    },
+    "studio/tests/test_host_export.py": {
+      "blob": "522e959052f2d5b4d6c444e7c52bb32445d7dd7e",
+      "mode": "100644",
+      "size": 12438
+    },
+    "studio/tests/test_last_known.py": {
+      "blob": "0fab75b19aafcc6462a1631604c0d655f6dd9825",
+      "mode": "100644",
+      "size": 9658
+    },
+    "studio/tests/test_layout.py": {
+      "blob": "90a9d8311ebed698b5a990a9043d71b3dcfc6700",
+      "mode": "100644",
+      "size": 17352
+    },
+    "studio/tests/test_live_ui.py": {
+      "blob": "1027abd6021b7515ff3a55fcef83c5cd1c2c3849",
+      "mode": "100644",
+      "size": 16383
+    },
+    "studio/tests/test_map_interaction.py": {
+      "blob": "3519888d20b2c30ff94d62070b31a5831f65fbba",
+      "mode": "100644",
+      "size": 19812
+    },
+    "studio/tests/test_map_io.py": {
+      "blob": "0a3847721f2aa1e48c2e317df5f859412de9455a",
+      "mode": "100644",
+      "size": 14874
+    },
+    "studio/tests/test_map_render.py": {
+      "blob": "c22545645fb148d1548320a65d154a2b8dd3131b",
+      "mode": "100644",
+      "size": 10963
+    },
+    "studio/tests/test_map_timing.py": {
+      "blob": "522a84a447d2c4311466713df2f8ae77e4abff2f",
+      "mode": "100644",
+      "size": 2478
+    },
+    "studio/tests/test_network_map.py": {
+      "blob": "0695ec24517abe4c4aabdf63828e6923e8f88387",
+      "mode": "100644",
+      "size": 6625
+    },
+    "studio/tests/test_privacy.py": {
+      "blob": "1d7f32bbe34896eaa5dfe8724ffc21b0e044d1a6",
+      "mode": "100644",
+      "size": 12432
+    },
+    "studio/tests/test_r2_device.py": {
+      "blob": "c531fe7d7a9af7dd84df876b41a1f842e14eb59a",
+      "mode": "100644",
+      "size": 15380
+    },
+    "studio/tests/test_r2_recovery.py": {
+      "blob": "3d3f3b200018217981b347c3d501cee796f1805b",
+      "mode": "100644",
+      "size": 7697
+    },
+    "studio/tests/test_r2_service.py": {
+      "blob": "9baa01d354eb9f1e573d0044ac0c704369970262",
+      "mode": "100644",
+      "size": 17379
+    },
+    "studio/tests/test_r2_ui.py": {
+      "blob": "79a533538f473b7929e4835c8015836ba4e65e4a",
+      "mode": "100644",
+      "size": 6417
+    },
+    "studio/tests/test_receiver_prep.py": {
+      "blob": "4075e53ead6964c787fdf707b00bb752c1667332",
+      "mode": "100644",
+      "size": 10208
+    },
+    "studio/tests/test_receiver_record.py": {
+      "blob": "814353e625ead8ba3d6357340d1bae793aba0933",
+      "mode": "100644",
+      "size": 8968
+    },
+    "studio/tests/test_receiver_recovery.py": {
+      "blob": "b9546919961a208acc31ff6ab22f3cf06117f13b",
+      "mode": "100644",
+      "size": 5708
+    },
+    "studio/tests/test_relay_ui.py": {
+      "blob": "e28d417064878f2f7775a5b7b2a1f454925e30df",
+      "mode": "100644",
+      "size": 31285
+    },
+    "studio/tests/test_roster_layer.py": {
+      "blob": "f01045161a5943d826723f1e96b07db1c65dd507",
+      "mode": "100644",
+      "size": 5129
+    },
+    "studio/tests/test_screen.py": {
+      "blob": "e4c3f8121a2c352e1b08383a6e6a393abfb14e24",
+      "mode": "100644",
+      "size": 12687
+    },
+    "studio/tests/test_sender_order.py": {
+      "blob": "7942b383f915959e1d6e8d47ad1b42e479dfa3e2",
+      "mode": "100644",
+      "size": 4242
+    },
+    "studio/tests/test_session.py": {
+      "blob": "e9453799440ce66e62ed733d3936fc47084556b9",
+      "mode": "100644",
+      "size": 24167
+    },
+    "studio/tests/test_studio.py": {
+      "blob": "8ab27682f16b7fc0b7f61f6b45f20624c1457dc0",
+      "mode": "100644",
+      "size": 40216
+    },
+    "studio/tests/test_studio_distance.py": {
+      "blob": "65f5875450694ff1b37700431017956e9d9675c1",
+      "mode": "100644",
+      "size": 23392
+    },
+    "studio/tests/test_tool_ui.py": {
+      "blob": "d19db76a16224b875fef62d844baf78fe03b3da7",
+      "mode": "100644",
+      "size": 14198
+    },
+    "studio/tests/test_transport_status.py": {
+      "blob": "24f22406784eb0de5c52f0c3173e63c61ee924ae",
+      "mode": "100644",
+      "size": 29259
+    },
+    "tests/interop/README.md": {
+      "blob": "fe734cf621c8060becc55d504c102f0164e1045d",
+      "mode": "100644",
+      "size": 3238
+    },
+    "tests/interop/check.py": {
+      "blob": "e9ad87e6f17fb18df38924fc412a63ef296a7f46",
+      "mode": "100644",
+      "size": 11982
+    },
+    "tests/interop/participant.py": {
+      "blob": "dcc6b346072d69e5940bec6067fbbfbf4bc61044",
+      "mode": "100644",
+      "size": 7112
+    },
+    "tests/local_delivery.py": {
+      "blob": "1f1ce4832fd6da3a027d0bd07ab114486596265e",
+      "mode": "100644",
+      "size": 8238
+    },
+    "tests/mailbox/exercise.py": {
+      "blob": "a6da2500cf14d5aed184c60c4dc5e0bc7420f387",
+      "mode": "100644",
+      "size": 8957
+    },
+    "tests/mailbox/participant.py": {
+      "blob": "d80f0a088d436b47c14fbef0b92586c08fccc588",
+      "mode": "100644",
+      "size": 10176
+    },
+    "tests/mailbox/submit/README.md": {
+      "blob": "2ce74e432ac6ca1039210b6908b1774bcad1b67f",
+      "mode": "100644",
+      "size": 2163
+    },
+    "tests/mailbox/submit/exercise.py": {
+      "blob": "85b2296807d2b38c7655c1704a01895b6008d972",
+      "mode": "100644",
+      "size": 10888
+    },
+    "tests/mailbox/submit/participant.py": {
+      "blob": "87687eda9c3942b56b9973e054358fed6a7da51d",
+      "mode": "100644",
+      "size": 6738
+    },
+    "tests/map_burst.py": {
+      "blob": "b8dd3451bfd67eed742294b8c8c9a070ca5cd3f5",
+      "mode": "100644",
+      "size": 6669
+    },
+    "tests/radio_delivery.py": {
+      "blob": "a1a51b2118a27de41eb01180469973a36dc1fa02",
+      "mode": "100644",
+      "size": 11592
+    },
+    "tests/sender_outcomes.py": {
+      "blob": "cc7206ed1216ec7d997d919b725ea12a25611abc",
+      "mode": "100644",
+      "size": 15584
+    },
+    "tests/test_delivery_edges.py": {
+      "blob": "b5c52cfa14c40046a37209ee73fa31220a19f9fc",
+      "mode": "100644",
+      "size": 46511
+    },
+    "tests/test_engine_cleanup.py": {
+      "blob": "dade155238ea53bffe75d9611473cb016ef2f702",
+      "mode": "100644",
+      "size": 4396
+    },
+    "tests/test_engine_usb.py": {
+      "blob": "f8b30593f6550b2c68673ca5ff150d11c2a689cf",
+      "mode": "100644",
+      "size": 9239
+    },
+    "tests/test_engine_usb_storage.py": {
+      "blob": "0210966adf28b1f6f9557584b07918e88db17096",
+      "mode": "100644",
+      "size": 3715
+    },
+    "tests/test_history_rows.py": {
+      "blob": "ba1297af65e4efb262bb6757e0bb95d63a9831d7",
+      "mode": "100644",
+      "size": 10063
+    },
+    "tests/test_history_rows_radio.py": {
+      "blob": "01da4c90f6b153c51a395ec208dfc9806b9c816e",
+      "mode": "100644",
+      "size": 8634
+    },
+    "tests/test_mailbox_api.py": {
+      "blob": "35f53bf7146c981935ccadb667d53c850ef8e45a",
+      "mode": "100644",
+      "size": 11295
+    },
+    "tests/test_mailbox_deposit.py": {
+      "blob": "faa65342a7e1b4e1434bdd548b77ca84c4fc358d",
+      "mode": "100644",
+      "size": 12660
+    },
+    "tests/test_mailbox_journal.py": {
+      "blob": "bad2e5d3dc5854bc71b37fadf7573554baa17df5",
+      "mode": "100644",
+      "size": 8926
+    },
+    "tests/test_mailbox_logging.py": {
+      "blob": "a3b73513648df2fde78640eb5a947cf32115c61b",
+      "mode": "100644",
+      "size": 3014
+    },
+    "tests/test_mailbox_proof.py": {
+      "blob": "9ca9557b4bebec36bd6a061535906dcb3cacbd66",
+      "mode": "100644",
+      "size": 14009
+    },
+    "tests/test_mailbox_receive.py": {
+      "blob": "fdc62dd3e94464f568772180bb806cb958278bb9",
+      "mode": "100644",
+      "size": 7566
+    },
+    "tests/test_mailbox_retry.py": {
+      "blob": "8df3049b433e1240911a92cb02c6ed5e927d0818",
+      "mode": "100644",
+      "size": 10265
+    },
+    "tests/test_mailbox_store.py": {
+      "blob": "508cf09eabc2b55b984b68afee34390b98e6d711",
+      "mode": "100644",
+      "size": 12996
+    },
+    "tests/test_mailbox_submit.py": {
+      "blob": "46fb9ffbca08cd4bde116eea561264d8e0fc6f63",
+      "mode": "100644",
+      "size": 29196
+    },
+    "tests/test_mailbox_sync.py": {
+      "blob": "c41e28be8a321db8001babd09947f1678868d46b",
+      "mode": "100644",
+      "size": 32977
+    },
+    "tests/test_messenger.py": {
+      "blob": "250422c5cdd21f396950d993814e901b21fc46cb",
+      "mode": "100644",
+      "size": 19715
+    },
+    "tests/test_messenger_storage.py": {
+      "blob": "4d9433959fedb83b875cf32d299f9ca6277b52d3",
+      "mode": "100644",
+      "size": 19123
+    },
+    "tests/test_peer_discovery.py": {
+      "blob": "1cd99e6340afae1f9f91ba87fb8afa4c887c1df9",
+      "mode": "100644",
+      "size": 29159
+    },
+    "tests/test_radio_stop.py": {
+      "blob": "f7065fef11b16aebe1efc27c007fcb3ee0876c20",
+      "mode": "100644",
+      "size": 7825
+    },
+    "tests/test_saved_messages.py": {
+      "blob": "d75ece71e09f67c445697937a9d90d35c783ae5b",
+      "mode": "100644",
+      "size": 3882
+    },
+    "tests/test_wifi_recovery.py": {
+      "blob": "9a914bd1bc8bd61a6bced0676ec8c77cf55e45f2",
+      "mode": "100644",
+      "size": 45926
+    },
+    "tools/package_network_handoff.py": {
+      "blob": "0c997b996f72539ee6610c8413f046b71728e934",
+      "mode": "100644",
+      "size": 16245
+    },
+    "tools/package_studio.py": {
+      "blob": "615327e3ea6c2b594549316baa130487b7ca302c",
+      "mode": "100644",
+      "size": 13775
+    },
+    "tools/test_package_network_handoff.py": {
+      "blob": "188adc86d03b5c7c646bdec97cdbb7bc9d9fca45",
+      "mode": "100644",
+      "size": 13504
+    },
+    "tools/test_package_studio.py": {
+      "blob": "3b0677b4e74f709f9f9af518ebc0355be0ccb06f",
+      "mode": "100644",
+      "size": 10403
+    },
+    "tools/test_verify_network_handoff.py": {
+      "blob": "740805977d9f060dc432f9b1d8f78a8d3588cd99",
+      "mode": "100644",
+      "size": 10394
+    },
+    "tools/verify_network_handoff.py": {
+      "blob": "27b29c36bc8b413e4c0e1ef4c0d67750326d4bb1",
+      "mode": "100644",
+      "size": 10018
+    },
+    "transport-relay/README.md": {
+      "blob": "dc9cda75893951ca0ed1ceab7b68e0c97fc5cb25",
+      "mode": "100644",
+      "size": 35278
+    },
+    "transport-relay/host_config.py": {
+      "blob": "51d5f959e31f29ad111e8181e28dcfbef63169e6",
+      "mode": "100644",
+      "size": 12126
+    },
+    "transport-relay/kit.py": {
+      "blob": "4843623c157e20d2e873b7f7f52c373b7d6cceb9",
+      "mode": "100644",
+      "size": 10758
+    },
+    "transport-relay/notices/cffi.txt": {
+      "blob": "78a72117eacc0e029c7f85fcfc6adc24c4ec9ea6",
+      "mode": "100644",
+      "size": 1340
+    },
+    "transport-relay/notices/cryptography.txt": {
+      "blob": "50ca2d3906e229a5c133b58e51c229a03e6b9861",
+      "mode": "100644",
+      "size": 13121
+    },
+    "transport-relay/notices/pycparser.txt": {
+      "blob": "bee14a47d2d83f2d4e3aca6d5a41e587ebf3c516",
+      "mode": "100644",
+      "size": 1543
+    },
+    "transport-relay/radio-client/README.md": {
+      "blob": "c3c620af8fb826d40dc1a5cc86a443781ad6b795",
+      "mode": "100644",
+      "size": 15744
+    },
+    "transport-relay/radio-client/radio_client.py": {
+      "blob": "57ba6712e268ebc0130444aa96369cf5dadfc6ea",
+      "mode": "100644",
+      "size": 16527
+    },
+    "transport-relay/radio-client/test_radio_client.py": {
+      "blob": "36cf0bd3936abd434ce81291f651c90b1549c7b5",
+      "mode": "100644",
+      "size": 21095
+    },
+    "transport-relay/relay.bat": {
+      "blob": "b7f86f1f953645d802b901153beef3ebbf641f11",
+      "mode": "100644",
+      "size": 759
+    },
+    "transport-relay/relay.sh": {
+      "blob": "f8cb0ab4ee23e1da83e198d5a61cf1b0c7cb40f2",
+      "mode": "100644",
+      "size": 736
+    },
+    "transport-relay/requirements-windows.txt": {
+      "blob": "86bf332be1f9db7c1becc11858ab2c1bee1b1d60",
+      "mode": "100644",
+      "size": 1119
+    },
+    "transport-relay/rnode_guard.py": {
+      "blob": "3a98c608e5e7f8ecdbfeb24f39942a260f81d65c",
+      "mode": "100644",
+      "size": 23987
+    },
+    "transport-relay/setup-windows.bat": {
+      "blob": "727103e2abbdd70020e71f55586966f7029a8d2f",
+      "mode": "100644",
+      "size": 783
+    },
+    "transport-relay/setup_windows.py": {
+      "blob": "4d2f793f65cb8c3d9b3690f02308309ed55da97a",
+      "mode": "100644",
+      "size": 12978
+    },
+    "transport-relay/tests/endpoint.py": {
+      "blob": "9e73037ff35d5a12ef27b4fe1b90cb57a8d34cc4",
+      "mode": "100644",
+      "size": 5024
+    },
+    "transport-relay/tests/test_host_config.py": {
+      "blob": "67d472dd7b70e9c2c941d009892d47ceca4060d1",
+      "mode": "100644",
+      "size": 11279
+    },
+    "transport-relay/tests/test_host_start.py": {
+      "blob": "012b71e89b33c6ac4f40d56fe1bc438f78c14d9b",
+      "mode": "100644",
+      "size": 13640
+    },
+    "transport-relay/tests/test_host_status.py": {
+      "blob": "438e9f188d626d2693463c5a12afa3d589d20caa",
+      "mode": "100644",
+      "size": 5913
+    },
+    "transport-relay/tests/test_kit.py": {
+      "blob": "bca455a9b1f581f7f398b1c9d4db845548e3781f",
+      "mode": "100644",
+      "size": 11464
+    },
+    "transport-relay/tests/test_relay.py": {
+      "blob": "a81bfa47ddde44739bc5f1cee630974860f7f617",
+      "mode": "100644",
+      "size": 29913
+    },
+    "transport-relay/tests/test_rnode_guard.py": {
+      "blob": "186508aa9d99299dbe5faf62a5b7bcbdcdcb590a",
+      "mode": "100644",
+      "size": 18162
+    },
+    "transport-relay/tests/test_setup_windows.py": {
+      "blob": "851cb0a657452d9d008e5c586c21cb40ab8e2298",
+      "mode": "100644",
+      "size": 13983
+    },
+    "transport-relay/tests/test_topology_status.py": {
+      "blob": "7d5ce41f6c32694d5e8fd5346649a94391a2c7be",
+      "mode": "100644",
+      "size": 10094
+    },
+    "transport-relay/topology_status.py": {
+      "blob": "e11ce685c478d5e25896bbf2892460e615b99fad",
+      "mode": "100644",
+      "size": 6875
+    },
+    "transport-relay/transport_relay.py": {
+      "blob": "dbac65b0f16eaafd78d8b34ad66f0ef2e99c454f",
+      "mode": "100644",
+      "size": 28224
+    }
+  },
+  "android": {
+    "android/.gitignore": {
+      "blob": "767fc9b479151386d431f60783ca591b7548710a",
+      "mode": "100644",
+      "size": 104
+    },
+    "android/MAILBOX-RECIPIENT.md": {
+      "blob": "812b62355e5a4ec21cd197281667ade947dac574",
+      "mode": "100644",
+      "size": 3322
+    },
+    "android/MAILBOX-SENDER.md": {
+      "blob": "75fce1df13cdde48948e1704333e2b8565dd6306",
+      "mode": "100644",
+      "size": 2958
+    },
+    "android/README.md": {
+      "blob": "952ebd1031c027e98f90ffd45a5a681c7ab735cc",
+      "mode": "100644",
+      "size": 65196
+    },
+    "android/app/build.gradle": {
+      "blob": "706468cda14a3ac0182aed6930795d05345e9a4f",
+      "mode": "100644",
+      "size": 3325
+    },
+    "android/app/src/main/AndroidManifest.xml": {
+      "blob": "5bcf026d9e512d3b4c8d3661b5747a9484ca92ec",
+      "mode": "100644",
+      "size": 1626
+    },
+    "android/app/src/main/assets/THIRD_PARTY.txt": {
+      "blob": "b7e2aa64935ab2f5373bf296d281f0c8b3ca4789",
+      "mode": "100644",
+      "size": 52205
+    },
+    "android/app/src/main/java/org/seaforged/rnode/messenger/BlePort.java": {
+      "blob": "9920d3b05340caaf4694768df366663b98bb09e9",
+      "mode": "100644",
+      "size": 22756
+    },
+    "android/app/src/main/java/org/seaforged/rnode/messenger/DraftKeeper.java": {
+      "blob": "97132b527643a4f72fa66c78f3d52f221aab17c2",
+      "mode": "100644",
+      "size": 17909
+    },
+    "android/app/src/main/java/org/seaforged/rnode/messenger/MailboxText.java": {
+      "blob": "7d8aa058c76422f212c71d6b8d14be1b7dc21b2a",
+      "mode": "100644",
+      "size": 8570
+    },
+    "android/app/src/main/java/org/seaforged/rnode/messenger/MainActivity.java": {
+      "blob": "4872a8545d8e30680d1b24359a7708a3ebf543b6",
+      "mode": "100644",
+      "size": 148046
+    },
+    "android/app/src/main/java/org/seaforged/rnode/messenger/MessengerHost.java": {
+      "blob": "85cd6e27130ae807010678c015e263bc2bfb34dd",
+      "mode": "100644",
+      "size": 96685
+    },
+    "android/app/src/main/java/org/seaforged/rnode/messenger/PeerList.java": {
+      "blob": "57958e0281902acb06baf7c693f4aadc8ff5ac88",
+      "mode": "100644",
+      "size": 9083
+    },
+    "android/app/src/main/java/org/seaforged/rnode/messenger/SessionService.java": {
+      "blob": "2a60fe04ac3470a2bbe90720ee75dca7e3a26b92",
+      "mode": "100644",
+      "size": 6937
+    },
+    "android/app/src/main/java/org/seaforged/rnode/messenger/Ux.java": {
+      "blob": "6bad42db00f845753e91d72dd6f6df6cd2ea22a3",
+      "mode": "100644",
+      "size": 32863
+    },
+    "android/app/src/main/java/org/seaforged/rnode/messenger/WifiAccess.java": {
+      "blob": "3699ba11d766842de69b5f60f022f66e539b2084",
+      "mode": "100644",
+      "size": 4440
+    },
+    "android/app/src/main/java/org/seaforged/rnode/messenger/WifiRoute.java": {
+      "blob": "3f441faac447e6c7f9311c6292e4e07c31c09b8e",
+      "mode": "100644",
+      "size": 5597
+    },
+    "android/app/src/main/python/android_runtime.py": {
+      "blob": "a51e57a3cbc5b6c3bd858d52f3362feab960e3fc",
+      "mode": "100644",
+      "size": 459
+    },
+    "android/app/src/main/python/radio_runtime.py": {
+      "blob": "979cdf6a962ce3699dfc9e2e644147e979fe9deb",
+      "mode": "100644",
+      "size": 57255
+    },
+    "android/app/src/main/res/drawable/ic_radio.xml": {
+      "blob": "fd711bf7289c25c0f2991503a6632fc18dd1e998",
+      "mode": "100644",
+      "size": 467
+    },
+    "android/app/src/main/res/drawable/ic_session.xml": {
+      "blob": "5a35982586672ba7755f344232e44eb78a1ef26c",
+      "mode": "100644",
+      "size": 440
+    },
+    "android/app/src/main/res/values/background.xml": {
+      "blob": "59bf3c869f5a153ed86329e5ea8dc29e687c6955",
+      "mode": "100644",
+      "size": 166
+    },
+    "android/app/src/main/res/values/saved_messages.xml": {
+      "blob": "112d4d923a523962a8064b09cf41523c6a38b210",
+      "mode": "100644",
+      "size": 593
+    },
+    "android/app/src/main/res/values/strings.xml": {
+      "blob": "6d9b21906552ad606e588aae58f5a32f702b750f",
+      "mode": "100644",
+      "size": 240
+    },
+    "android/app/src/main/res/xml/data_extraction_rules.xml": {
+      "blob": "fa03183b88802cbb3a03c554948ffa3db5857632",
+      "mode": "100644",
+      "size": 536
+    },
+    "android/app/src/privateMode/AndroidManifest.xml": {
+      "blob": "1b275861981d3d8aa741792a707eb9567f28d2a4",
+      "mode": "100644",
+      "size": 1179
+    },
+    "android/app/src/privateMode/java/org/seaforged/rnode/messenger/DepositAction.java": {
+      "blob": "92fd437ad5cd0b3d8046fc4456518eff83ebc195",
+      "mode": "100644",
+      "size": 4966
+    },
+    "android/app/src/privateMode/java/org/seaforged/rnode/messenger/LeaveMessage.java": {
+      "blob": "0f906ea3061062c9cceb3595fc6632cb06d22f0c",
+      "mode": "100644",
+      "size": 29845
+    },
+    "android/build.gradle": {
+      "blob": "32bc087268ea5670d4bd743618236735b1a3c478",
+      "mode": "100644",
+      "size": 129
+    },
+    "android/check_apk.py": {
+      "blob": "9cb0f2eac826c0b04cca532b84a8372fe0da6f00",
+      "mode": "100644",
+      "size": 16310
+    },
+    "android/gradle.properties": {
+      "blob": "b274ba9f4364bc915f1f17138525d58954883b42",
+      "mode": "100644",
+      "size": 101
+    },
+    "android/settings.gradle": {
+      "blob": "7e9a8c5897d65e22d8bebfac8f0c75e3bce57d5a",
+      "mode": "100644",
+      "size": 334
+    },
+    "android/tests/boot_check.py": {
+      "blob": "7e52fe538b2c54205d51f15cb4999b760583c2e1",
+      "mode": "100644",
+      "size": 1999
+    },
+    "android/tests/handlers/AttendedRecovery.java.in": {
+      "blob": "0965650460d352fc31dc77f8ce3998a0f2956c8d",
+      "mode": "100644",
+      "size": 36849
+    },
+    "android/tests/handlers/DepositFlow.java.in": {
+      "blob": "91121863ad2b655d17fe335a3d3abdd32c1ff63a",
+      "mode": "100644",
+      "size": 11982
+    },
+    "android/tests/handlers/DiscoveredPeers.java.in": {
+      "blob": "48a56113e60ba3bd995b83a35603f02c945d67e3",
+      "mode": "100644",
+      "size": 25517
+    },
+    "android/tests/handlers/LeaveMessageTest.java.in": {
+      "blob": "090fce196f1617bba3f784cc000945d65e094b59",
+      "mode": "100644",
+      "size": 34586
+    },
+    "android/tests/handlers/MailboxRecipient.java.in": {
+      "blob": "fb73603b272ace96f15225f26c2cd12c8b5e6d3a",
+      "mode": "100644",
+      "size": 15822
+    },
+    "android/tests/handlers/ProcessEnd.java.in": {
+      "blob": "33f87cc1630ff2241ae72b51457d4037a6db7434",
+      "mode": "100644",
+      "size": 32174
+    },
+    "android/tests/handlers/RecentSenders.java.in": {
+      "blob": "381b2cc2ce544b67ab71c696dd8f648097fd0a83",
+      "mode": "100644",
+      "size": 23152
+    },
+    "android/tests/handlers/RecoveryReveal.java.in": {
+      "blob": "160c0a63d6523ae203570c0db9a2d55304f580c8",
+      "mode": "100644",
+      "size": 5082
+    },
+    "android/tests/handlers/SavedEdge.java.in": {
+      "blob": "89e98cb7a7f4df16d83449735bcbe05328a3ce09",
+      "mode": "100644",
+      "size": 17226
+    },
+    "android/tests/handlers/ShortScreen.java.in": {
+      "blob": "4d6cb12e2c256030a0bcdb29fee5ba40bda8a88a",
+      "mode": "100644",
+      "size": 26826
+    },
+    "android/tests/handlers/StartInterrupted.java.in": {
+      "blob": "47003a1f80e9f96524601b224d0a369b6f0600e9",
+      "mode": "100644",
+      "size": 10458
+    },
+    "android/tests/handlers/StopChoices.java.in": {
+      "blob": "a808b71fd0c1c947a48e61e4a236a445d894b03c",
+      "mode": "100644",
+      "size": 19965
+    },
+    "android/tests/java/fake/android/Manifest.java": {
+      "blob": "debeb715eb0335b2f1807b0d37a6047f9879d478",
+      "mode": "100644",
+      "size": 356
+    },
+    "android/tests/java/fake/android/annotation/SuppressLint.java": {
+      "blob": "8693f00cee45fe28b3348996b139f94edbfc869d",
+      "mode": "100644",
+      "size": 82
+    },
+    "android/tests/java/fake/android/app/Application.java": {
+      "blob": "786a175170f42c9ee1ad2b62cb44539dea7169e1",
+      "mode": "100644",
+      "size": 332
+    },
+    "android/tests/java/fake/android/app/Notification.java": {
+      "blob": "93e34c7b37eec478ad3a891c55e43407505d3747",
+      "mode": "100644",
+      "size": 1154
+    },
+    "android/tests/java/fake/android/app/NotificationChannel.java": {
+      "blob": "77c3b40f5c0cfc488381bc545046ce17bcf2c056",
+      "mode": "100644",
+      "size": 415
+    },
+    "android/tests/java/fake/android/app/NotificationManager.java": {
+      "blob": "4f23f2fa5d37a84d8379c67994c01fa0de62cfa2",
+      "mode": "100644",
+      "size": 750
+    },
+    "android/tests/java/fake/android/app/PendingIntent.java": {
+      "blob": "06ddfb3fb035774954cb8bb151764db58322bdfc",
+      "mode": "100644",
+      "size": 514
+    },
+    "android/tests/java/fake/android/app/Service.java": {
+      "blob": "efe7df57a9eec5f2b36fd0f3b4c096daf44e042c",
+      "mode": "100644",
+      "size": 1250
+    },
+    "android/tests/java/fake/android/bluetooth/BluetoothAdapter.java": {
+      "blob": "3512b8014f023ce181cb9a390036b84f2bea9616",
+      "mode": "100644",
+      "size": 148
+    },
+    "android/tests/java/fake/android/bluetooth/BluetoothDevice.java": {
+      "blob": "5d81b25ff6e72086d62fedc061e0ad85515b1d3b",
+      "mode": "100644",
+      "size": 1490
+    },
+    "android/tests/java/fake/android/bluetooth/BluetoothGatt.java": {
+      "blob": "6f6eb82fe14e695cb0d71277e9ada119fee6bff9",
+      "mode": "100644",
+      "size": 7034
+    },
+    "android/tests/java/fake/android/bluetooth/BluetoothGattCallback.java": {
+      "blob": "5f2b3bd666481ce096267a5c286252202cd50091",
+      "mode": "100644",
+      "size": 816
+    },
+    "android/tests/java/fake/android/bluetooth/BluetoothGattCharacteristic.java": {
+      "blob": "4d074b1c1f4630ef92d99fb25b9b91b19da26a9e",
+      "mode": "100644",
+      "size": 933
+    },
+    "android/tests/java/fake/android/bluetooth/BluetoothGattDescriptor.java": {
+      "blob": "be646f18a6ca414a0d9e67e3e7dac0c979c7c96f",
+      "mode": "100644",
+      "size": 492
+    },
+    "android/tests/java/fake/android/bluetooth/BluetoothGattService.java": {
+      "blob": "096d99d31ba2db5e674702f86628dfb1ca772f30",
+      "mode": "100644",
+      "size": 379
+    },
+    "android/tests/java/fake/android/bluetooth/BluetoothManager.java": {
+      "blob": "b4cbd1fc730bb1f4c61462b3633cbc5056551ed8",
+      "mode": "100644",
+      "size": 191
+    },
+    "android/tests/java/fake/android/bluetooth/BluetoothProfile.java": {
+      "blob": "80cf583cf96b3db5b38a142354debdaa55fd0574",
+      "mode": "100644",
+      "size": 119
+    },
+    "android/tests/java/fake/android/bluetooth/BluetoothStatusCodes.java": {
+      "blob": "dab2d65700bf1d6455394383a84ce55383929348",
+      "mode": "100644",
+      "size": 113
+    },
+    "android/tests/java/fake/android/content/Context.java": {
+      "blob": "4acd9c77d2bd6df00ba3ea00f22d76630cc0c989",
+      "mode": "100644",
+      "size": 2033
+    },
+    "android/tests/java/fake/android/content/Intent.java": {
+      "blob": "30432d1b6c18edc1dab40996bc7002df9ffccbeb",
+      "mode": "100644",
+      "size": 281
+    },
+    "android/tests/java/fake/android/content/pm/PackageManager.java": {
+      "blob": "29c3d7c2a0c2063397b5ba81d709c6699a9e8bae",
+      "mode": "100644",
+      "size": 358
+    },
+    "android/tests/java/fake/android/content/pm/ServiceInfo.java": {
+      "blob": "796769f94ce147a991d0afe1e1b516be3172e3c7",
+      "mode": "100644",
+      "size": 129
+    },
+    "android/tests/java/fake/android/net/ConnectivityManager.java": {
+      "blob": "7af90c936f153749f654e7204285e0aabeed1a3c",
+      "mode": "100644",
+      "size": 2060
+    },
+    "android/tests/java/fake/android/net/LinkAddress.java": {
+      "blob": "d7e417a43eb0c08f6c799e1a1db593f67bdf060e",
+      "mode": "100644",
+      "size": 664
+    },
+    "android/tests/java/fake/android/net/LinkProperties.java": {
+      "blob": "3b04aad8877b884846fd672baf7029f737696b2d",
+      "mode": "100644",
+      "size": 566
+    },
+    "android/tests/java/fake/android/net/Network.java": {
+      "blob": "9e7080c225a2e7826c5f5b766dea9b60a5398be3",
+      "mode": "100644",
+      "size": 805
+    },
+    "android/tests/java/fake/android/net/NetworkCapabilities.java": {
+      "blob": "1b0b53c6634e8362499f25d39a8e26c5095fad2e",
+      "mode": "100644",
+      "size": 465
+    },
+    "android/tests/java/fake/android/net/NetworkRequest.java": {
+      "blob": "6ea5956dba5c7a31da1edfc541c22a0e7695539d",
+      "mode": "100644",
+      "size": 487
+    },
+    "android/tests/java/fake/android/os/Build.java": {
+      "blob": "f4024e77f9788b4bb787032d4f4f76666a67e291",
+      "mode": "100644",
+      "size": 223
+    },
+    "android/tests/java/fake/android/os/Handler.java": {
+      "blob": "d00fdfa8a76609380461fcbc8827fff33fb6cd27",
+      "mode": "100644",
+      "size": 885
+    },
+    "android/tests/java/fake/android/os/IBinder.java": {
+      "blob": "2a3188944e3e140f77b8f2c77f35b4aee23dfd26",
+      "mode": "100644",
+      "size": 49
+    },
+    "android/tests/java/fake/android/os/Looper.java": {
+      "blob": "418070aa1466327c425d46262b5d8616079fc1a9",
+      "mode": "100644",
+      "size": 162
+    },
+    "android/tests/java/fake/android/os/ParcelFileDescriptor.java": {
+      "blob": "5a6e39a6b5fa43d25128b29f730390b813038f20",
+      "mode": "100644",
+      "size": 1061
+    },
+    "android/tests/java/fake/android/os/PowerManager.java": {
+      "blob": "7eecc64b4994f48648ebd92ed2ffee2f64272ec3",
+      "mode": "100644",
+      "size": 1505
+    },
+    "android/tests/java/fake/android/os/SystemClock.java": {
+      "blob": "15b614fb067e74c647519b3ae1ca285018a56a32",
+      "mode": "100644",
+      "size": 270
+    },
+    "android/tests/java/fake/com/chaquo/python/PyObject.java": {
+      "blob": "6a6c0c17448f30aea79a9ebdc5aa906703c9b272",
+      "mode": "100644",
+      "size": 850
+    },
+    "android/tests/java/fake/com/chaquo/python/Python.java": {
+      "blob": "80e068a9f205d0e1b4c2cd007c086b11908ac642",
+      "mode": "100644",
+      "size": 1201
+    },
+    "android/tests/java/fake/com/chaquo/python/android/AndroidPlatform.java": {
+      "blob": "165a93d48c1fd71a2ded96867130bfaa6acbf855",
+      "mode": "100644",
+      "size": 174
+    },
+    "android/tests/java/fake/org/json/JSONArray.java": {
+      "blob": "3c179a6d0daa69e2e14757360aecb8a7e287133e",
+      "mode": "100644",
+      "size": 413
+    },
+    "android/tests/java/fake/org/json/JSONObject.java": {
+      "blob": "765b902188ed40986417ab68559be149162c4106",
+      "mode": "100644",
+      "size": 4543
+    },
+    "android/tests/java/fake/org/seaforged/rnode/messenger/R.java": {
+      "blob": "639c7aeee13786e807dac9249cd5c5716b2cc620",
+      "mode": "100644",
+      "size": 238
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/BlePortTest.java": {
+      "blob": "ab9985c16d40084cffca837be8c6158a68e14952",
+      "mode": "100644",
+      "size": 35281
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/Check.java": {
+      "blob": "47649ae6f90a23e4fd5336faf22bbb2bd39afd47",
+      "mode": "100644",
+      "size": 721
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/DirectModeTest.java": {
+      "blob": "d7dd108e2b9e416404bba1f5834b32f45b067bd4",
+      "mode": "100644",
+      "size": 10200
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/DiscoveryTest.java": {
+      "blob": "1e4b0c68d0526f77c016abfc370b8e3b2bc0534a",
+      "mode": "100644",
+      "size": 13762
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/DraftCleanupTest.java": {
+      "blob": "644a7ca309a4cf1c9eccfbc17e291e7617126f3c",
+      "mode": "100644",
+      "size": 6050
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/DraftKeeperTest.java": {
+      "blob": "a84cf8065da9bcdac6da1b0581d0ea1901cf4bd2",
+      "mode": "100644",
+      "size": 73580
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/ExpiredSessionTest.java": {
+      "blob": "a21f92e4ebe273af19d6aff82f34ce833ad9086b",
+      "mode": "100644",
+      "size": 30170
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/Lifecycle.java": {
+      "blob": "bb12318117b8691ea3c2cac4efa687dfdd9f3365",
+      "mode": "100644",
+      "size": 609
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/LinkStatusTest.java": {
+      "blob": "525fd65d931148458dd0b96a958eb3c71159dcff",
+      "mode": "100644",
+      "size": 42312
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/MailboxFlowTest.java": {
+      "blob": "105f6a96a3652f28e083e725a8dd80e2e9cf94bd",
+      "mode": "100644",
+      "size": 35943
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/MailboxTest.java": {
+      "blob": "f9f99b09f71fe76a87022d34e71c0227172ebc40",
+      "mode": "100644",
+      "size": 9061
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/MessengerHostTest.java": {
+      "blob": "a97c19926ba2a31261f3b643718f9f29472fa62f",
+      "mode": "100644",
+      "size": 68754
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/PeerListTest.java": {
+      "blob": "599d75f92c002d3353f8e410ca253655611c5a18",
+      "mode": "100644",
+      "size": 10400
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/SessionOwnershipTest.java": {
+      "blob": "96eb8c90c1e3688d92ec0598bea4639ea876ab95",
+      "mode": "100644",
+      "size": 19871
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/StaleStatusTest.java": {
+      "blob": "ad61de534e54eae278982e407d5cee7a40892d63",
+      "mode": "100644",
+      "size": 30047
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/UnsavedHistoryTest.java": {
+      "blob": "f3e0032a03d23d5b1e6c8818a6e7cc4f27e3629d",
+      "mode": "100644",
+      "size": 55599
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/UxTest.java": {
+      "blob": "6750ecab88549733efa7d45f4585d05714a37e5d",
+      "mode": "100644",
+      "size": 24438
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/WifiAccessTest.java": {
+      "blob": "aec088aa527e6499d634e5455661e2209be153fb",
+      "mode": "100644",
+      "size": 4456
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/WifiRouteTest.java": {
+      "blob": "271776324b83c3a21bb0e00bfab2a5457b1d2774",
+      "mode": "100644",
+      "size": 41140
+    },
+    "android/tests/java/test/org/seaforged/rnode/messenger/WordingTest.java": {
+      "blob": "9851d8acb30ee19e23c78cd40b694fd946639ae6",
+      "mode": "100644",
+      "size": 6074
+    },
+    "android/tests/prepare_check.py": {
+      "blob": "841283e0643c022a3521bff9fc2eef2923def722",
+      "mode": "100644",
+      "size": 4840
+    },
+    "android/tests/route_check.py": {
+      "blob": "b0fb42339941845930556763f87938f539e5d2c6",
+      "mode": "100644",
+      "size": 54004
+    },
+    "android/tests/test_android.py": {
+      "blob": "150eb2e3e54037ca2a21d448bd97fde9d55cd585",
+      "mode": "100644",
+      "size": 44631
+    },
+    "android/tests/test_check_apk.py": {
+      "blob": "a288dae14b0a56c7118d8e2ee9f2ca2321f2a881",
+      "mode": "100644",
+      "size": 25869
+    }
+  },
+  "messenger": {
+    "messenger/mailbox_api.py": {
+      "blob": "5edbb7c4fd8caac05350ed7fe9403a42bfd22c84",
+      "mode": "100644",
+      "size": 5231
+    },
+    "messenger/mailbox_deposit.py": {
+      "blob": "2bc8538470c688bbd21496b470137300fe4f7eef",
+      "mode": "100644",
+      "size": 8377
+    },
+    "messenger/mailbox_journal.py": {
+      "blob": "c71954b9cc07ba19e2a7d90ffbbe4eeef35cb0ff",
+      "mode": "100644",
+      "size": 10156
+    },
+    "messenger/mailbox_proof.py": {
+      "blob": "a2460dc7a89bcd3a0d350f9b31a5dcde32503723",
+      "mode": "100644",
+      "size": 10527
+    },
+    "messenger/mailbox_receive.py": {
+      "blob": "218b53a54da13ef96fc549887454f526e006035c",
+      "mode": "100644",
+      "size": 4449
+    },
+    "messenger/mailbox_store.py": {
+      "blob": "d79e1fe890ec2ff01d8af696ede9ea4ea3d5d3d8",
+      "mode": "100644",
+      "size": 6095
+    },
+    "messenger/mailbox_submit.py": {
+      "blob": "a502409f1f468372a5de81607bd1877e17d7e35c",
+      "mode": "100644",
+      "size": 22239
+    },
+    "messenger/mailbox_sync.py": {
+      "blob": "89ca83ac100cb0aa14fce42b14770212cbf19c29",
+      "mode": "100644",
+      "size": 14043
+    },
+    "messenger/messenger.py": {
+      "blob": "bd09afcb49685d9c41697ad2717d58c44e0c4369",
+      "mode": "100644",
+      "size": 61462
+    }
+  },
+  "scope": "The selected maps and tree_without_this_file describe the original exact import snapshot, before guide and qualification edits. They are not assertions about the final public tree. See android-alpha78-public-integration.json for the final documentation exceptions.",
+  "original_snapshot_tree": "2b6926b1f98ac56b97493afebbfdbe5d421bb3b4",
+  "original_provenance_sha256": "5563d4ab660497eb50d877d34b4bb067775bb5136dd6c4142bd2307ddd02d289"
+}

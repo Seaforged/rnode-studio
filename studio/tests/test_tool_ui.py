@@ -1,4 +1,5 @@
-"""Studio export privacy and the disconnected console, without a real serial port."""
+"""Studio export privacy, the Messenger profile and the disconnected console, without a real serial port."""
+import importlib.util
 import sys
 import threading
 from pathlib import Path
@@ -168,3 +169,140 @@ def test_export_marks_simulator_and_unapplied_radio_values(page):
     page.evaluate("state.device.editedRadio.clear(); state.device.radioSource = 'live'; renderRnsConfig()")
     assert 'unapplied' not in page.text_content('#rns-output')
     assert 'Virtual RNode' not in page.text_content('#rns-output')
+
+
+def messenger_review():
+    """Linux Messenger's and the mailbox operator's own check, read from the source tree."""
+    path = Path(__file__).resolve().parents[2] / 'linux/usb_profile.py'
+    if not path.is_file():
+        pytest.skip('linux/usb_profile.py is not part of the Studio package')
+    spec = importlib.util.spec_from_file_location('usb_profile', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.review
+
+
+def set_radio(page, field, value):
+    page.click('[data-adv-tab="radio"]')
+    if field == 'inp-bw':
+        page.select_option('#inp-bw', value)
+    else:
+        page.fill('#' + field, value)
+    page.click('[data-adv-tab="rns"]')
+
+
+def test_messenger_export_is_a_file_the_real_client_check_accepts(page):
+    review = messenger_review()
+    page.fill('#rns-port', 'COM7')
+    generic = page.text_content('#rns-output')
+    assert '[reticulum]' not in generic and 'txpower = 17' in generic
+    page.select_option('#rns-target', 'messenger')
+    # The 17 dBm default is refused, not lowered, and the generic export keeps it.
+    said = page.text_content('#rns-output')
+    assert '13 or 14 dBm' in said and '17 dBm' in said and 'txpower' not in said
+    expect(page.locator('#btn-copy-rns')).to_be_disabled()
+    expect(page.locator('#basic-btn-dl-rns')).to_be_disabled()
+    assert page.evaluate('state.device.txp') == 17
+    page.select_option('#rns-target', 'generic')
+    assert page.text_content('#rns-output') == generic
+    page.select_option('#rns-target', 'messenger')
+    set_radio(page, 'inp-txp', '14')
+    for transport, port, windows in (('usb-win', 'COM7', True),
+                                     ('usb-linux', '/dev/serial/by-id/usb-Example_RNode-if00', False)):
+        page.select_option('#rns-transport', transport)
+        page.fill('#rns-port', port)
+        page.click('#btn-copy-rns')
+        copied = page.evaluate('window.copied')
+        with page.expect_download() as download:
+            page.click('#btn-dl-rns')
+        assert download.value.suggested_filename == 'radio.config'
+        data = download.value.path().read_bytes()
+        assert data == copied.encode() + b'\n'
+        assert page.text_content('#rns-output') == page.text_content('#basic-rns-output') == copied
+        for exported in (data, copied.encode()):
+            found = review(exported, windows=windows)
+            assert {key: found[key] for key in found if key != 'config'} == dict(
+                name='RNode LoRa Interface', port=port, frequency=915000000, bandwidth=125000, txpower=14,
+                spreadingfactor=8, codingrate=5, airtime_limit_short='33', airtime_limit_long='10')
+    # The radio was not set up by exporting: the power is still an edit waiting for Apply.
+    assert page.evaluate("state.device.editedRadio.has('txp')")
+
+
+def test_messenger_export_refuses_with_a_specific_correction(page):
+    page.select_option('#rns-target', 'messenger')
+    set_radio(page, 'inp-txp', '14')
+    output, copy, download = (page.locator(i) for i in ('#rns-output', '#btn-copy-rns', '#btn-dl-rns'))
+
+    def refused(*words):
+        for word in words:
+            expect(output).to_contain_text(word)
+        expect(copy).to_be_disabled()
+        expect(download).to_be_disabled()
+
+    refused('serial port')
+    for port in ('com7', 'COM0', 'COM1000', '/dev/ttyACM0', 'tcp://10.0.0.1'):
+        page.fill('#rns-port', port)
+        refused('COM5')
+    page.fill('#rns-port', 'COM7')
+    expect(copy).to_be_enabled()
+    page.select_option('#rns-transport', 'usb-linux')
+    for port in ('COM7', 'ttyACM0', '/dev/../etc/x', '/dev//ttyACM0', '/dev/tty ACM0', '/dev/ttyACM0/'):
+        page.fill('#rns-port', port)
+        refused('/dev/serial/by-id')
+    for transport in ('tcp', 'ble'):
+        page.select_option('#rns-transport', transport)
+        refused('USB')
+    page.select_option('#rns-transport', 'usb-win')
+    expect(copy).to_be_enabled()
+    # Each option stays as the user set it, still works in the generic export, and is named.
+    for change, undo, words in (
+            (lambda: page.fill('#rns-pass', 'sample-secret'), lambda: page.fill('#rns-pass', ''), ('IFAC passphrase',)),
+            (lambda: page.fill('#rns-netname', 'example'), lambda: page.fill('#rns-netname', ''), ('IFAC network_name',)),
+            (lambda: page.fill('#rns-callsign', 'MYCALL'), lambda: page.fill('#rns-callsign', ''), ('id_callsign',)),
+            (lambda: page.select_option('#rns-mode', 'gateway'), lambda: page.select_option('#rns-mode', 'full'),
+             ('Interface Mode',)),
+            (lambda: page.check('#rns-flow'), lambda: page.uncheck('#rns-flow'), ('flow_control',)),
+            (lambda: page.fill('#rns-name', 'RNode/1'), lambda: page.fill('#rns-name', 'RNode 1'), ('Interface Name',))):
+        change()
+        refused(*words)
+        assert 'sample-secret' not in page.text_content('body')
+        page.select_option('#rns-target', 'generic')
+        expect(copy).to_be_enabled()
+        page.select_option('#rns-target', 'messenger')
+        refused(*words)
+        undo()
+        expect(copy).to_be_enabled()
+    page.check('#rns-disc')
+    refused('discoverable')
+    page.uncheck('#rns-disc')
+    page.select_option('#rns-type', 'RNodeMultiInterface')
+    refused('RNodeInterface')
+    page.select_option('#rns-type', 'RNodeInterface')
+    for field, wrong, right, words in (('inp-txp', '17', '13', '13 or 14 dBm'), ('inp-freq', '433.775', '868', '863'),
+                                       ('inp-freq', '880', '902', '863'), ('inp-bw', '62500', '500000', '125000'),
+                                       ('inp-sf', '6', '7', 'Spreading factor')):
+        set_radio(page, field, wrong)
+        refused(words)
+        set_radio(page, field, right)
+        expect(copy).to_be_enabled()
+
+
+def test_messenger_target_is_the_same_choice_in_basic(page):
+    page.fill('#rns-port', 'COM7')
+    page.click('#btn-ui-basic')
+    page.click('[data-basic-tab="config"]')
+    expect(page.locator('#basic-rns-paste')).to_be_visible()
+    expect(page.locator('#basic-rns-target-help')).to_be_hidden()
+    page.select_option('#basic-rns-target', 'messenger')
+    assert page.input_value('#rns-target') == 'messenger'
+    expect(page.locator('#basic-rns-paste')).to_be_hidden()  # it describes the generic export
+    for words in ('radio.config', 'recipients', 'Android', 'does not change'):
+        expect(page.locator('#basic-rns-target-help')).to_contain_text(words)
+    expect(page.locator('#basic-rns-output')).to_contain_text('13 or 14 dBm')
+    page.click('[data-basic-tab="setup"]')
+    page.click('[data-power="low"]')
+    page.click('[data-basic-tab="config"]')
+    expect(page.locator('#basic-btn-copy-rns')).to_be_enabled()
+    page.click('#basic-btn-copy-rns')
+    assert 'txpower = 13' in page.evaluate('window.copied')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')

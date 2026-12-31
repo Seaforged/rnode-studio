@@ -111,6 +111,11 @@ public:
   void flush();
   void onConnect(BLEServer *server);
   void onMtuChanged(BLEServer *server, esp_ble_gatts_cb_param_t *param) override;
+  #if BOARD_MODEL == BOARD_HELTEC32_V4
+    // A decoder overflow invalidates a frame, not the connected host.
+    size_t writeForLink(uint8_t byte, uint32_t epoch);
+    uint32_t linkEpoch() const { return disconnects.load(); }
+  #endif
   uint32_t streamEpoch() const { return rxEpoch.load(); }
   void onDisconnect(BLEServer *server);
 
@@ -136,6 +141,10 @@ private:
 
   BLEFIFO<RX_BUFFER_SIZE> rx_buffer;
   std::atomic<uint32_t> rxEpoch{0};
+  #if BOARD_MODEL == BOARD_HELTEC32_V4
+    std::atomic<uint32_t> disconnects{0};
+    uint32_t transmitEpoch = 0; // loop task only
+  #endif
   uint8_t transmitBuffer[BLE_BUFFER_SIZE];
   // Set by the BLE task on disconnect. The loop task, which alone owns
   // transmitBuffer, drops any unsent bytes so they never reach the next peer.

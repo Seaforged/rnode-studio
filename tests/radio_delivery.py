@@ -87,8 +87,9 @@ def child(folder, port, mode, policy):
                                  learned=r.RNS.Identity.recall(dest) is not None and r.RNS.Transport.has_path(dest))))
             continue
         if cmd == "shutdown":
+            connected = r._radio.online
             result = r.shutdown()
-            assert json.loads(result)["standby_confirmed"]
+            assert json.loads(result)["standby_confirmed"] is connected
             emit(result)
             break
         emit(getattr(r, cmd)(*args))
@@ -136,7 +137,7 @@ def test_pair(policy="fast"):
     boards = [None, None]
     errors = []
     finished = [threading.Event(), threading.Event()]
-    def serve(i):
+    def serve(i, drop=None):
         try:
             conn, _ = listener.accept()
             settings = {}
@@ -165,6 +166,10 @@ def test_pair(policy="fast"):
                             else:
                                 settings[kind] = message
                         conn.sendall(r.frame(kind, reply))
+                        if drop is not None and len(commands[i]) == 15:
+                            assert drop.wait(10)
+                            conn.close()
+                            return
         except Exception as exc:
             errors.append(type(exc).__name__)
         finally:
@@ -187,10 +192,27 @@ def test_pair(policy="fast"):
             print("PASS both simulated KISS configurations", flush=True)
             a, b = peers
             time.sleep(8)
-            assert commands[1].count((8, b"\x73")) >= 3
-            print("PASS Wi-Fi idle keepalive", flush=True)
+            assert all(c.count((r.DETECT, b"\x73")) >= 3 for c in commands)
+            print("PASS BLE and Wi-Fi local liveness checks", flush=True)
             check_paths(peers, policy)
             print("PASS synthetic radio paths", flush=True)
+            # Only the first short DATA has the V4 signal-report prefix.
+            # Both must stay in RX totals but never count as accepted.
+            for i, peer in enumerate(peers):
+                baseline = peer.run("status")
+                signal = r.frame(r.STAT_RSSI, b"\xc0") + r.frame(r.STAT_SNR, b"\xdb")
+                boards[i].sendall(signal + r.frame(r.DATA, b"\xc0\xdb"*9)*2)
+                until(lambda: peer.run("status")["short_frames"] == 2, 5)
+                snapshot = peer.run("status")
+                assert snapshot["rx_lengths"][-2:] == [18, 18]
+                assert snapshot["short_bytes"] == 36
+                assert snapshot["short_with_signal"] == 1
+                assert snapshot["rx_with_signal"] == baseline["rx_with_signal"] + 1
+                assert snapshot["rx_bytes"] == baseline["rx_bytes"] + 36
+                assert snapshot["rx_filtered"] == baseline["rx_filtered"] + 36
+                assert snapshot["rx_accepted"] == baseline["rx_accepted"]
+                assert snapshot["rx_unclassified"] == 0
+            print("PASS both adapters separated 36 filtered bytes from accepted traffic", flush=True)
             deliver(a, b, "BLE \u2192 Wi-Fi")
             deliver(b, a, "Wi-Fi \u2192 BLE")
             deliver(a, b, "\U0001f30a" * 512)
@@ -201,6 +223,29 @@ def test_pair(policy="fast"):
             assert commands[i][-2:] == [(r.STATE, b"\x00"), (r.LEAVE, b"\xff")], commands[i]
         assert not errors, errors
         print("PASS both standby and leave requests", flush=True)
+
+        # Reuse only the synthetic Wi-Fi profile. Force a socket loss, then
+        # reconnect through a new process as required by the RNS singleton.
+        for drop in (threading.Event(), None):
+            finished[1].clear()
+            commands[1].clear()
+            threading.Thread(target=serve, args=(1,drop), daemon=True).start()
+            peer = Peer(Path(tmp) / "wifi", port, __file__, ["--peer", "wifi", policy])
+            try:
+                assert peer.initial["connected"] and peer.address == b.address
+                assert any(row["text"] == "BLE \u2192 Wi-Fi" for row in peer.initial["messages"])
+                if drop is not None:
+                    drop.set()
+                    until(lambda: not peer.run("status")["connected"], 5)
+                    assert not peer.run("announce")["ok"]
+                    assert not peer.run("send", a.address, "never submit")["ok"]
+                assert peer.run("status")["tx_bytes"] == 0
+            finally:
+                peer.stop()
+                boards[1].close()
+            assert finished[1].wait(3) and not errors, errors
+        assert commands[1][-2:] == [(r.STATE, b"\x00"), (r.LEAVE, b"\xff")]
+        print("PASS Wi-Fi loss, offline refusal, profile reopen and confirmed standby", flush=True)
 
 
 if __name__ == "__main__":

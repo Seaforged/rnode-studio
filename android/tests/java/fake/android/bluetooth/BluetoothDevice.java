@@ -13,9 +13,19 @@ public class BluetoothDevice {
 
     public BluetoothGatt connectGatt(Context context, boolean auto, BluetoothGattCallback callback, int transport) {
         connectCalls++;
+        if (auto || transport != TRANSPORT_LE) throw new AssertionError("Expected an explicit LE connection");
         if (!context.getSystemService(BluetoothManager.class).getAdapter().isEnabled()) return null;
         BluetoothGatt gatt = new BluetoothGatt(callback, peer);
-        gatt.later(() -> callback.onConnectionStateChange(gatt, peer.linkStatus, BluetoothProfile.STATE_CONNECTED));
+        boolean first = peer.first == gatt;
+        boolean failed = first && peer.firstDisconnectStatus >= 0;
+        int status = failed ? peer.firstDisconnectStatus : peer.linkStatus;
+        int state = failed ? BluetoothProfile.STATE_DISCONNECTED : peer.linkState;
+        gatt.later(() -> {
+            synchronized (callback) {
+                if (first) android.os.SystemClock.offset += peer.simulatedFirstLinkMs;
+                callback.onConnectionStateChange(gatt, status, state);
+            }
+        });
         return gatt;
     }
 }

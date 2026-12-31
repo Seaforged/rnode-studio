@@ -966,8 +966,8 @@ void draw_disp_area() {
           }
         }
       } else if (bt_state == BT_STATE_PAIRING and bt_ssp_pin != 0) {
-        char *pin_str = (char*)malloc(DISP_PIN_SIZE+1);
-        sprintf(pin_str, "%06d", bt_ssp_pin);
+        char pin_str[DISP_PIN_SIZE+1];
+        snprintf(pin_str, DISP_PIN_SIZE+1, "%06u", unsigned(bt_ssp_pin));
 
         disp_area.drawBitmap(0, 37, bm_pairing, disp_area.width(), 27, SSD1306_WHITE, SSD1306_BLACK);
         for (int i = 0; i < DISP_PIN_SIZE; i++) {
@@ -975,7 +975,6 @@ void draw_disp_area() {
           uint8_t offset = numeric*5;
           disp_area.drawBitmap(7+9*i, 37+16, bm_n_uh+offset, 8, 5, SSD1306_WHITE, SSD1306_BLACK);
         }
-        free(pin_str);
       } else {
         if (millis()-last_page_flip >= page_interval) {
           disp_page = (++disp_page%pages);

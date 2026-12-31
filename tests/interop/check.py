@@ -98,7 +98,8 @@ def exercise(tmp, engine):
         def snapshot():
             info = client.call("status")
             assert set(info) == {"ok", "address", "name", "connected", "messages",
-                                 "pending_verification", "expired_unverified"}
+                                 "destination_stamp", "pending_verification", "expired_unverified"}
+            assert info["destination_stamp"] in (None, "pending", "ready")
             assert info["address"] == client.address and info["name"] == "Test client"
             for field in ("pending_verification", "expired_unverified"):
                 assert type(info.get(field)) is int and info[field] >= 0, field
@@ -162,6 +163,7 @@ def exercise(tmp, engine):
             wait_for("client acceptance after proof", lambda: any(r["id"] == incoming["id"] for r in rows()))
             check_client(incoming["id"], body, "received")
             result = client.call("send", ref.address, body)
+            assert "warning" not in result
             key = result["messages"][-1]["id"]
             wait_for("proof at client sender", lambda: any(
                 r["id"] == key and r["state"] == "delivered" for r in rows()))
@@ -210,7 +212,9 @@ def exercise(tmp, engine):
         assert counters() == (0, 1)
         print("PASS expired first contact remains private after late announcement", flush=True)
 
-        sent = client.call("send", sink, "Without proof")["messages"][-1]
+        result = client.call("send", sink, "Without proof")
+        assert "warning" not in result
+        sent = result["messages"][-1]
         assert sent["peer"] == sink and sent["outgoing"] and sent["state"] == "queued"
         wait_for("unproved message at sink", lambda: ref.call("status")["withheld"])
         captured = ref.call("status")["withheld"][0]

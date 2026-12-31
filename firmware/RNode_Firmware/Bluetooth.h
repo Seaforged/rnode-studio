@@ -172,8 +172,18 @@ char bt_devname[11];
   #elif HAS_BLE == true
     bool bt_setup_hw(); void bt_security_setup();
     BLESecurity *ble_security = new BLESecurity();
-    bool ble_authenticated = false;
-    uint32_t pairing_pin = 0;
+    #if BOARD_MODEL == BOARD_HELTEC32_V4
+      std::atomic<bool> ble_authenticated{false};
+      std::atomic<bool> bt_pin_pending{false};
+      std::atomic<uint32_t> pairing_pin{0};
+      // Stop (loop, core 1) and the BLE callbacks (Bluedroid, core 0) decide
+      // and publish bt_state under this lock. Nobody holds it across a BLE
+      // call, a delay or shutdown, which waits for the BLE task.
+      portMUX_TYPE bt_state_lock = portMUX_INITIALIZER_UNLOCKED;
+    #else
+      bool ble_authenticated = false;
+      uint32_t pairing_pin = 0;
+    #endif
 
     void bt_flush() { if (bt_state == BT_STATE_CONNECTED) { SerialBT.flush(); } }
 
@@ -190,11 +200,23 @@ char bt_devname[11];
     void bt_stop() {
       // Serial.println("BT stop");
       display_unblank();
+      #if BOARD_MODEL == BOARD_HELTEC32_V4
+        portENTER_CRITICAL(&bt_state_lock);
+        const bool running = bt_state != BT_STATE_OFF;
+        if (running) {
+          bt_allow_pairing = false;
+          bt_state = BT_STATE_OFF;
+          ble_authenticated = false;
+        }
+        portEXIT_CRITICAL(&bt_state_lock);
+        if (running) SerialBT.end();
+      #else
       if (bt_state != BT_STATE_OFF) {
         bt_allow_pairing = false;
         bt_state = BT_STATE_OFF;
         SerialBT.end();
       }
+      #endif
     }
 
     bool bt_init() {
@@ -224,10 +246,13 @@ char bt_devname[11];
 
       bt_security_setup();
 
+      #if BOARD_MODEL == BOARD_HELTEC32_V4
+        bt_pin_pending.store(false);
+      #endif
       bt_allow_pairing = true;
       bt_pairing_started = millis();
       bt_state = BT_STATE_PAIRING;
-      bt_ssp_pin = pairing_pin;
+      bt_ssp_pin = uint32_t(pairing_pin);
     }
 
     void bt_disable_pairing() {
@@ -242,8 +267,13 @@ char bt_devname[11];
       // Serial.printf("Got passkey notification: %d\n", passkey);
       if (bt_allow_pairing) {
         bt_ssp_pin = passkey;
-        bt_pairing_started = millis();
-        kiss_indicate_btpin();
+        #if BOARD_MODEL == BOARD_HELTEC32_V4
+          // The BLE task must never interleave serial bytes with the loop.
+          bt_pin_pending.store(true);
+        #else
+          bt_pairing_started = millis();
+          kiss_indicate_btpin();
+        #endif
       } else {
         // Serial.println("Pairing not allowed, re-init");
         SerialBT.disconnect();
@@ -258,7 +288,7 @@ char bt_devname[11];
     void bt_update_passkey() {
       // Serial.println("Updating passkey");
       pairing_pin = random(899999)+100000;
-      bt_ssp_pin = pairing_pin;
+      bt_ssp_pin = uint32_t(pairing_pin);
     }
 
     uint32_t bt_passkey_callback() {
@@ -270,6 +300,15 @@ char bt_devname[11];
     bool bt_client_authenticated() {
       return ble_authenticated;
     }
+
+    #if BOARD_MODEL == BOARD_HELTEC32_V4
+      // A late failure or disconnect cannot turn a stopped Bluetooth back on.
+      void bt_state_return_on() {
+        portENTER_CRITICAL(&bt_state_lock);
+        if (bt_state != BT_STATE_OFF) bt_state = BT_STATE_ON;
+        portEXIT_CRITICAL(&bt_state_lock);
+      }
+    #endif
 
     bool bt_security_request_callback() {
       if (bt_allow_pairing) {
@@ -284,15 +323,41 @@ char bt_devname[11];
     void bt_authentication_complete_callback(esp_ble_auth_cmpl_t auth_result) {
       if (auth_result.success == true) {
         // Serial.println("Authentication success");
+        #if BOARD_MODEL == BOARD_HELTEC32_V4
+          // Only an authenticated link that is still open, in a Bluetooth
+          // session Stop has not ended, is authenticated or becomes the host.
+          // Only this task changes the link count, so it is read first.
+          const bool linked = SerialBT.connected();
+          portENTER_CRITICAL(&bt_state_lock);
+          const uint8_t state = bt_state;
+          if (linked && state != BT_STATE_OFF) {
+            ble_authenticated = true;
+            if (state == BT_STATE_ON) {
+              bt_state = BT_STATE_CONNECTED;
+              cable_state = CABLE_STATE_DISCONNECTED;
+            }
+          }
+          portEXIT_CRITICAL(&bt_state_lock);
+          if (state == BT_STATE_PAIRING) {
+            delay(2000); SerialBT.disconnect();
+          }
+        #else
         ble_authenticated = true;
         if (bt_state == BT_STATE_PAIRING) {
           // Serial.println("Pairing complete, disconnecting");
           delay(2000); SerialBT.disconnect();
-        } else { bt_state = BT_STATE_CONNECTED; }
+        } else {
+          bt_state = BT_STATE_CONNECTED;
+        }
+        #endif
       } else {
         // Serial.println("Authentication fail");
         ble_authenticated = false;
-        bt_state = BT_STATE_ON;
+        #if BOARD_MODEL == BOARD_HELTEC32_V4
+          bt_state_return_on();
+        #else
+          bt_state = BT_STATE_ON;
+        #endif
         bt_update_passkey();
         bt_security_setup();
       }
@@ -305,8 +370,10 @@ char bt_devname[11];
       // Serial.printf("Connected: %d\n", conn_id);
       display_unblank();
       ble_authenticated = false;
-      if (bt_state != BT_STATE_PAIRING) { bt_state = BT_STATE_CONNECTED; }
-      cable_state = CABLE_STATE_DISCONNECTED;
+      #if BOARD_MODEL != BOARD_HELTEC32_V4
+        if (bt_state != BT_STATE_PAIRING) { bt_state = BT_STATE_CONNECTED; }
+        cable_state = CABLE_STATE_DISCONNECTED;
+      #endif
     }
 
     void bt_disconnect_callback(BLEServer *server) {
@@ -314,7 +381,11 @@ char bt_devname[11];
       // Serial.printf("Disconnected: %d\n", conn_id);
       display_unblank();
       ble_authenticated = false;
-      bt_state = BT_STATE_ON;
+      #if BOARD_MODEL == BOARD_HELTEC32_V4
+        bt_state_return_on();
+      #else
+        bt_state = BT_STATE_ON;
+      #endif
     }
 
     static bool bt_set_ble_name(const uint8_t *address) {
@@ -386,6 +457,12 @@ char bt_devname[11];
       if (bt_allow_pairing && millis()-bt_pairing_started >= BT_PAIRING_TIMEOUT) {
         bt_disable_pairing();
       }
+      #if BOARD_MODEL == BOARD_HELTEC32_V4
+        if (bt_pin_pending.exchange(false) && bt_allow_pairing && bt_state == BT_STATE_PAIRING) {
+          bt_pairing_started = millis();
+          kiss_indicate_btpin();
+        }
+      #endif
       if (bt_state == BT_STATE_CONNECTED && millis()-SerialBT.lastFlushTime >= BLE_FLUSH_TIMEOUT) {
         if (SerialBT.transmitBufferLength > 0) {
           bt_flush();

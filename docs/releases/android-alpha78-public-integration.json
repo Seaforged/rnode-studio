@@ -1,0 +1,101 @@
+{
+  "android_and_messenger_files": 119,
+  "build_status_at_source_cut": "Not built from this public commit yet; final build receipt must identify its actual commit.",
+  "device_scope": "The qualification page identifies the earlier private-built USB APK; RF and actual operator proof pending.",
+  "documentation_exceptions_to_import_snapshot": {
+    "README.md": {
+      "blob": "62dc0cb33cdae0797391d396167f6aa25ac7d79a",
+      "mode": "100644",
+      "sha256": "128273e22ca3eabb916705bb44a1a5e05e29e6077fc6b1743d8bb9adced04dd6"
+    },
+    "android/README.md": {
+      "blob": "6830d9d2659f0e818246d9322166270661339602",
+      "mode": "100644",
+      "sha256": "5f14d03ff9f2916b3139fb92a4e4ee50c396713f0a4dc5bf72b400265e65f2ec"
+    },
+    "docs/direct-preview/WORDING.md": {
+      "blob": "244bb3a4791be9182c037c2b7187f03337733e0c",
+      "mode": "100644",
+      "sha256": "93fa627fec61f59d9925b66afabc2065031446497a09bc264d229ade29788642"
+    },
+    "docs/direct-recovery.md": {
+      "blob": "861ca720da59a30c8c7dc40adbb95e88872a9dc2",
+      "mode": "100644",
+      "sha256": "9b5dc88e6682dd0603a132007d0a6450120c246fdc714f67c31155b4436f57cf"
+    },
+    "docs/field-quickstart.md": {
+      "blob": "d018684b105c8af8b91365fa8ebc3c41b57ddb7b",
+      "mode": "100644",
+      "sha256": "706a8b3549daef7ef74bf15cf48596b3148edab6ee97dd0bce9bd79a9bb53d97"
+    },
+    "docs/network-kit-field.md": {
+      "blob": "82f3cd3a8e8ec2a1bbc18caa97bc6778e6e399fc",
+      "mode": "100644",
+      "sha256": "5c60153f959f5d4dbae37e5c345559f691ed23e26ae70a38f79585b762ba523d"
+    },
+    "docs/network-kit-handoff.md": {
+      "blob": "acf4663f2862c7a8ddf50ad72a46efa96e6f6bb2",
+      "mode": "100644",
+      "sha256": "a69a1086fa2a1ed3aa1207492c8e0e72972d9ce3ac54db6bd0829a85dc4e485a"
+    },
+    "docs/network-kit-quickstart.md": {
+      "blob": "3bbc55fcbb3e51e62e3a48ae638ae3219e1c24b9",
+      "mode": "100644",
+      "sha256": "8891d846054d34054a767fa10b75385a75e1dfed856accd1501ab6f350e8c405"
+    },
+    "docs/network-quickstart.md": {
+      "blob": "870b8e9e7ad98b76b1928d0efff2933418bfe373",
+      "mode": "100644",
+      "sha256": "3f8401e6c8d87b74eb05b6c3763656e443dc2c911c94fd991f248afadd87936c"
+    },
+    "docs/releases/android-alpha78-qualification.md": {
+      "blob": "44e33c86672e823c1610a3f3bd6bcb89c0ce0904",
+      "mode": "100644",
+      "sha256": "1f1175319e0ed03d9ac214222a97002fa40e37b88a2da3160f410dad056667ca"
+    },
+    "docs/releases/android-alpha78-source.json": {
+      "blob": "aecf5c896f33d9c47705f2607667009ac47bee17",
+      "mode": "100644",
+      "sha256": "d7c3611b5a8573dd2a31d431d3839d41363d33bd023a02fa7ef717709be6a88d"
+    },
+    "docs/releases/android-alpha78.md": {
+      "blob": "72555dee6b17fda12b9eae67fb80242eaa8ed5dc",
+      "mode": "100644",
+      "sha256": "1352ddee0d74c415fc4600cd0a3b9fc24a3eb3d20cef6817fe5599c334d71207"
+    },
+    "firmware/docs/fixed-relay-contract.md": {
+      "blob": "92afc9304e27aedc66e23711d3be99c18cc8200e",
+      "mode": "100644",
+      "sha256": "e82c75b92c4d8376d9a3456db9893ce8bf1eea57df2c231f8211aeaa421aa953"
+    },
+    "mailbox-operator/README.md": {
+      "blob": "b5c66ff69429e1928ccd199355db2c497a5da459",
+      "mode": "100644",
+      "sha256": "9264b5a3ec460aaa6ca788b6a558cf2f3e08a486f5e4fd05e63b929176d7eda8"
+    },
+    "transport-relay/README.md": {
+      "blob": "a326d47db3d3145d03a0c56e009233957d464594",
+      "mode": "100644",
+      "sha256": "a3bded8b0e62199dc339c8e2f9f1baf61ad039b0847d0453e12636417101075b"
+    },
+    "transport-relay/radio-client/README.md": {
+      "blob": "cf48a11f63d7415f8438f9334f47cb4680a6d762",
+      "mode": "100644",
+      "sha256": "5c7064585fe48b07730f57da1fd29189319f412c3647bb607eaef43a20ba57fe"
+    }
+  },
+  "existing_public_extra": "firmware/RNode_Firmware/Console/assets/stl/Handheld_RNode_Parts.7z",
+  "guide_commit_for_blob_provenance_only": "b2cb1a1fd0cbf076c2d5515a32a8d04298791161",
+  "guide_patch_sha256": "877e5d7d0346f24f5f2101cf0c8508bfe397b8a009c42e7a2a104fbf85d9a66d",
+  "imported_snapshot_commit": "4e9fd44c8cb7087234a87897fe265bef36e210ce",
+  "imported_snapshot_tree": "2b6926b1f98ac56b97493afebbfdbe5d421bb3b4",
+  "kind": "public_source_documentation_integration",
+  "private_candidate_for_blob_provenance_only": "bfefed2c74111a4e0b278a2fc21a32b3bad0beda",
+  "private_commits_imported": 0,
+  "public_parent": "6b5975a6742c6aef74b2660bcd952b630f2b391e",
+  "self_exclusion": "This file is excluded from tree_excluding_this_record and all file maps above.",
+  "sole_android_documentation_exception": "android/README.md",
+  "source_epoch": 1798674805,
+  "tree_excluding_this_record": "51a82135fbac38c591c65d39471c10f460ca54f3",
+  "unchanged_application_files": 118
+}

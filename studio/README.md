@@ -13,9 +13,9 @@ The reference bench used Windows, Chrome, three Heltec LoRa32 V4 PA boards with 
 
 ## Identify a Heltec firmware build
 
-On a verified Heltec LoRa32 V4 PA reporting firmware 1.86 or later in the 1.x series, choose **Advanced → Overview → Identify firmware & board**. Studio reads the running application digest and the target stored on the device. It labels known GPS builds and the tested stock 1.86 image. An unrecognized build can still support GPS. If the target differs, check the installation before changing anything. The comparison is read-only and cannot distinguish R2 from R8 hardware.
+On a verified Heltec LoRa32 V4 PA reporting firmware 1.86 or later in the 1.x series, choose **Advanced → Overview → Identify firmware & board**. Studio reads the running application digest and the target stored on the device. It labels known GPS builds, two private R2 images and the tested stock 1.86 image. A label identifies the running bytes. It does not approve or install a build. An unrecognized build can still support GPS. If the target differs, check the installation before changing anything. The comparison is read-only and cannot distinguish R2 from R8 hardware.
 
-When the running and target digests both match `3c2ec00`, Studio also requests the four-character Bluetooth name over USB. Compare it with the board's OLED before moving a cable. Use **Blink** if a name is missing or duplicated. The eight-digit USB serial remains in the browser tab title and badge tooltip after the badge switches to the short name.
+When the running and target digests are the same and belong to `3c2ec00`, the private recovery image or the private candidate with application file `a3aa32db`, Studio also requests the four-character Bluetooth name over USB. Compare it with the board's OLED before moving a cable. Use **Blink** if a name is missing or duplicated. The eight-digit USB serial remains in the browser tab title and badge tooltip after the badge switches to the short name.
 
 In a review archive, read `REVISION.txt` for the exact Studio commit. In **Advanced → Overview**, compare **Studio HTML** with the first 12 digits of the `index.html` SHA-256 in `SHA256SUMS.txt`. Studio gets this fingerprint from the local server. A file opened directly may show it as unavailable. Battery, signal and radio age labels measure time since the browser received each report. Buffered data can arrive late. GPS fixes have a separate expiry check.
 
@@ -35,6 +35,8 @@ The image represents the device’s screen memory. The physical OLED can be dim,
 
 The [offline recovery file check](docs/r2-recovery.md) covers the documented 5653 transition only. It cannot install firmware or recover an interrupted write.
 
+A private build from the candidate builder is neither of these. Neither helper accepts it. Read [Qualify a private firmware candidate](docs/candidate-firmware.md) for its receipt, approval, checks and rollback limits.
+
 The private Studio GNSS firmware branch for Heltec V4 PA **R2** and an attached L76K adds a USB-only position request. The build retains the upstream 1.86 version number. Stock 1.86 does not answer this request. Never load the R2 build on the R8. The USB board profile alone cannot distinguish those variants. A stock GitHub firmware installation replaces the GPS extension.
 
 Connect over USB, verify the intended serial, then open **Advanced → GPS → Start reading**. Allow time under open sky for the first fix. A growing NMEA count confirms data from the receiver. A valid position requires a separate fix indicator. Coordinates stay hidden until **Show position**. Stop reading, switch views or hide the tab to clear the display. The receiver normally powers down about two minutes after the last USB request. An active battery sharing session keeps it awake. Local software with USB access can request coordinates. No position is sent over radio by reading this panel.
@@ -44,6 +46,8 @@ On firmware with reception diagnostics, **Satellites used** comes from the navig
 For an isolated encrypted Reticulum test, first get a fix and disconnect Studio. Run the optional [GPS sharing helpers](gps_share.md) with the port and eight-digit serial of your board. The local proof uses two temporary identities and loopback TCP. It does not contact an external recipient. Other Reticulum interfaces require explicit opt-in and a pinned peer. These helpers use a private Studio message format. They do not publish Sideband location telemetry.
 
 ## Network map
+
+For a field run, follow the [field checklist](gps_share.md#field-checklist).
 
 Open **Advanced → GPS → View network map**. To plot the connected board, also choose **Start reading** and **Show position** after a fix. Hiding the position removes its marker. The map can run without a USB board. Use **Fit all**, the zoom controls or the arrow keys. Select a source to follow its current position. Pan manually to stop following or choose **Fit all** to return to the group. Circles group nearby pins. Values shown are geographic coordinates, not surveyed accuracy or range measurements.
 
@@ -81,6 +85,12 @@ This requires the separate **Heltec V4 PA R2 battery sharing firmware**, a power
 3. On **Network map** match each marker to the map identity from preparation. A current marker proves reception. A send counter alone cannot. Fixes expire within five seconds, so the default 30-second reporting interval leaves gaps.
 4. Press and release the board's user button or select **Stop sharing** to end reports early. Closing Studio leaves detached senders running until stopped or timed out. A reset erases the session. Return the radio to standby separately if needed.
 
+**Last sharing session** reads a snapshot on demand from a private sender diagnostics build. Reading never starts, stops or changes sharing. Studio never polls for diagnostics. Read again to refresh the snapshot. Preparing, starting, stopping or clearing a sender session clears the displayed snapshot even if the board fails to answer.
+
+**This preparation** means the session tag matched the last preparation Studio confirmed on this board in this page. That reference stays in page memory through a reconnect to the same verified board. **Earlier or unknown session** means Studio could not match the tag. A failed replacement can leave an earlier record on the board. **None since boot** means the board holds no accepted preparation, and Studio cannot tell why. **Unreadable** means the matching reply contained inconsistent values. Released firmware does not answer, so **Unanswered** leaves the other tools available.
+
+Counts cover fresh GPS epochs, encoded reports, modem waits, drops before handoff, handoffs and local modem completions and failures. They do not show reception, range or reset causes. Studio clears the result on disconnect or a board change and keeps it out of the console, logs and storage.
+
 When a peer is waiting for a fix, press Tab from the map to focus the list. Use Home and End to scroll through waiting peers. Tab to a peer with a current fix and press Enter to follow it.
 
 Bundled Natural Earth outlines give world context. At high zoom a latitude and longitude grid replaces the coarse land boundaries. Use **Map layers and connection help** to load a local GeoJSON FeatureCollection of LineString or MultiLineString features for detailed street and trail context. Use longitude then latitude, up to 5 MiB and 100,000 vertices. The latest file selection takes precedence. If it fails, the previous loaded layer remains visible.
@@ -100,6 +110,46 @@ Bundled Natural Earth outlines give world context. At high zoom a latitude and l
 Check the full serial in the browser tab title or USB badge tooltip and compare it with the confirmation dialog before acting. Studio displays it once the board, lock and header checksum checks pass. That serial comes from the device identity and can be duplicated by restoring the same backup on another board. If two serials match, connect one board at a time.
 
 Radio fields can contain unsent edits. Check the reported values after applying them and check the startup setting separately. Reticulum previews hide the IFAC passphrase. **Copy** and **Download** include it in plain text. Check the target and export options again after switching devices.
+
+### Export a radio profile for Messenger or the mailbox operator
+
+**Reticulum Config** in Basic and **RNS Config** in Advanced export a single interface block by default. Linux Messenger's Direct build and the private mailbox operator need a complete, restricted file instead:
+
+1. Set **Export for** to **Messenger Direct USB (complete file)**.
+2. Choose **USB (Linux/Mac)** or **USB (Windows)** as the host connection and type this RNode's port on the computer that will use the file: a path such as `/dev/serial/by-id/usb-…` on Linux, or `COM5` on Windows. Linux Messenger needs a Linux path. The operator accepts a `COM` port on Windows.
+3. Correct what the preview lists. Copy and Download stay off until nothing is left. Studio's default of 17 dBm is refused: set **TX power** to 13 or 14 dBm in Advanced → **Radio & TNC**. Studio never lowers the power or drops an IFAC setting for you.
+4. **Download** `radio.config`. For the operator, replace the `radio.config` in the profile that `create` made. For Linux Messenger, save it as `reticulum/config` in its profile.
+
+A complete file looks like this. Studio adds comment lines, and the airtime limits when it knows them:
+
+```ini
+[reticulum]
+share_instance = no
+enable_transport = no
+
+[interfaces]
+[[RNode LoRa Interface]]
+  type = RNodeInterface
+  enabled = yes
+  port = COM5
+  frequency = 915000000
+  bandwidth = 125000
+  txpower = 14
+  spreadingfactor = 8
+  codingrate = 5
+```
+
+`frequency`, `bandwidth`, `spreadingfactor` and `codingrate` must be the same on every radio that should hear this one. `port` and `txpower` belong to this radio. The band and power that are legal where you are remain your responsibility.
+
+The file holds radio settings only. The operator's `recipients` list and identity stay in its own profile. Exporting does not change the connected board. The Android app does not import this file: enter the same four values there. Disconnect Studio before another program opens the port.
+
+The separate Transport host has its own optional, reviewed export in Advanced → **RNS Config** → **Transport host export**. It writes `interface.config` with Transport on. The profile above is unchanged by it. See [Export a Transport host radio configuration](docs/transport-host-export.md).
+
+The same tab has **Imported Transport snapshot**. It shows one status record that you copy from a Transport host, read-only and as an imported snapshot whose live freshness is unverified. It sends nothing to a board. See [View an imported Transport host status record](docs/transport-status.md).
+
+To set up that host with a phone and two radios from an extracted snapshot and the separate Transport network kit, follow the [Network kit quick start](docs/network-kit-quickstart.md). It starts at the two ZIP files and covers the kit's Python setup, this export, one text each way, the status record and the stop. In a source checkout that page is `docs/network-kit-quickstart.md` at the repository root, not under `studio/`. Its one-page version, for the person who receives a handoff folder with both kits and the wheel files, is the [handoff card](docs/network-kit-handoff.md): `docs/network-kit-handoff.md` in a source checkout, and at the same path in the archive.
+
+For the demonstrated operating limits and the next physical qualification steps, see the [Network kit field guide](docs/network-kit-field.md). In a source checkout it is `docs/network-kit-field.md` at the repository root; the archive carries it at that same path.
 
 In Advanced, use the arrow keys to move between tabs, then press Enter or Space to open one. On narrow screens the tab names are shortened. Selecting another section returns you to its start.
 
@@ -141,6 +191,20 @@ python -IB tests/mesh_lab/independent_probe/probe.py gps_share.py --browser --ou
 To include offline receiver preparation, add `--prepare-stamp-seconds 300` to the probe command. The result records receiver startup and preparation separately from sender delivery. Keep the ordinary run for comparison. The [receiver notes](gps_share.md) describe CPU cost, timeouts and the Reticulum version requirement.
 
 See [third-party notices](THIRD_PARTY_NOTICES.md) for the embedded libraries, fonts and loader stubs. Original Studio code is available under the MIT license in LICENSE at the repository or archive root. The separately distributed RNode firmware retains its GPL terms. The messaging clients have their own dependency notices.
+
+## Package a development snapshot
+
+From the root of a source repository checkout, one command puts the Studio files of one commit in a private review archive. Use Python 3.11 with git available.
+
+```sh
+python -IB tools/package_studio.py --development HEAD OUTPUT_DIR
+```
+
+Name the commit to package: `HEAD` or a commit ID. The recipe reads that commit's files from git and nothing from the folder, so uncommitted edits, profiles, logs and backups are never included. It writes `RNode-Studio-development-COMMIT-private.zip`, where `COMMIT` is the first 12 digits of the commit ID, and a `.sha256` receipt beside it, then prints the SHA-256. One commit always gives the same bytes. An existing archive or receipt is never replaced. Nothing is downloaded, installed or signed.
+
+The archive holds the Studio files listed in the recipe and `LICENSE`, exactly as committed and with no newline conversion. Those are this page, the guides it links, `serve.py`, the helper programs, the tests and the notices. It also holds three shared Network kit guides from outside `studio/`, at their repository paths: `docs/network-kit-quickstart.md`, `docs/network-kit-handoff.md` and `docs/network-kit-field.md`. They are shared with the Transport network kit, so the recipe refuses any of them if it links to a local file. `REVISION.txt`, `PROVENANCE.txt` and `SHA256SUMS.txt` are generated. The recipe refuses a commit that holds a Studio file missing from its list, lacks a listed file, or holds another copy of the recipe. Add a new Studio file to the list in the commit that adds the file. Two links in the Transport guides, to the Transport relay and mailbox operator guides, lead out of the archive to the source repository. Tests that read the Linux client or the Transport relay from a checkout are skipped in the archive.
+
+This is a current-development snapshot. It is not the Alpha 6 bundle or the `06ed8e1` private candidate, which the same program builds only from their own pinned sources, and it carries none of their test results. The Studio version shown in the page does not change, so identify a snapshot by `REVISION.txt` and the **Studio HTML** digest. Building one is not a hardware test, a firmware release or a public release.
 
 ## Limits and diagnostics in RC12
 

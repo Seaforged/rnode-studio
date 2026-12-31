@@ -1,0 +1,475 @@
+package org.seaforged.rnode.messenger;
+
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.seaforged.rnode.messenger.MessengerHostTest.*;
+
+/**
+ * The Activity's own editor foot, inbox header and Send statements in a short window. Widgets are stand-ins: they
+ * follow Android's measuring rules, and the text sizes were fitted to bounds read on a Galaxy S20 at 100%.
+ * The numbers are estimates. A phone decides.
+ */
+public final class ShortScreen {
+    static final int DENSITY = 4;
+
+    static class View {
+        static final int GONE = 8, VISIBLE = 0, ACCESSIBILITY_LIVE_REGION_POLITE = 1, TEXT_DIRECTION_LTR = 3;
+        static final class MeasureSpec {
+            static final int UNSPECIFIED = 0, EXACTLY = 1 << 30, AT_MOST = 2 << 30;
+            static int makeMeasureSpec(int size, int mode) { return size | mode; }
+            static int getMode(int spec) { return spec & (3 << 30); }
+            static int getSize(int spec) { return spec & ~(3 << 30); }
+        }
+        interface OnClickListener { void onClick(View v); }
+        int width, height, left, top, visibility, minHeight, left0, top0, right0, bottom0;
+        View parent;
+        LinearLayout.LayoutParams spec;
+        OnClickListener click;
+        private Object tag;
+        void setTag(Object o) { tag = o; }
+        Object getTag() { return tag; }
+        View getParent() { return parent; }
+        boolean isAttachedToWindow() { return parent != null; }
+        boolean performClick() { click.onClick(this); return true; }
+        int getMeasuredHeight() { return height; }
+        int getPaddingLeft() { return left0; }
+        int getPaddingRight() { return right0; }
+        final void measure(int w, int h) { onMeasure(w, h); }
+        protected void onMeasure(int w, int h) { size(MeasureSpec.getSize(w), h, minHeight); }
+        void size(int w, int h, int wanted) {
+            int mode = MeasureSpec.getMode(h);
+            width = w;
+            height = mode == MeasureSpec.EXACTLY ? MeasureSpec.getSize(h)
+                    : mode == MeasureSpec.AT_MOST ? Math.min(MeasureSpec.getSize(h), wanted) : wanted;
+        }
+        int y() { return top + (parent == null ? 0 : parent.y()); }
+        int getHeight() { return height; }
+        int getWidth() { return width; }
+        int x() { return left + (parent == null ? 0 : parent.x()); }
+        int getRight() { return left + width; }
+        int getTop() { return top; }
+        int getBottom() { return top + height; }
+        void setBackground(Object o) {}
+        int getPaddingTop() { return top0; }
+        int getPaddingBottom() { return bottom0; }
+        void setPadding(int l, int t, int r, int b) { left0 = l; top0 = t; right0 = r; bottom0 = b; }
+        void setVisibility(int v) { visibility = v; }
+        int getVisibility() { return visibility; }
+        void setMinHeight(int px) { minHeight = px; }
+        void setOnClickListener(OnClickListener l) { click = l; }
+        void setContentDescription(Object o) {}
+        void setAccessibilityLiveRegion(int mode) {}
+    }
+
+    static class TextView extends View {
+        String text; final int sp; final double em;
+        TextView(String text, int sp, double em) { this.text = text; this.sp = sp; this.em = em; }
+        String getText() { return text; }
+        void setText(String s) { text = s; }
+        void setTypeface(Object o) {}
+        void setGravity(int g) {}
+        void setTextIsSelectable(boolean on) {}
+        int first() { return (int) Math.round(sp * scale * DENSITY * 1.33); }
+        @Override protected void onMeasure(int w, int h) {
+            double px = sp * scale * DENSITY, room = MeasureSpec.getSize(w) - left0 - right0;
+            int lines = 0;
+            for (String part : text.split("\n", -1)) lines += Math.max(1, (int) Math.ceil(part.length() * em * px / room));
+            size(MeasureSpec.getSize(w), h, Math.max(minHeight,
+                    top0 + bottom0 + (int) Math.round(px * (1.33 + 1.18 * (lines - 1)))));
+        }
+    }
+
+    static class LinearLayout extends View {
+        static final class LayoutParams {
+            final int width, height; final float weight; int topMargin, leftMargin, rightMargin, bottomMargin;
+            void setMargins(int l, int t, int r, int b) { leftMargin = l; topMargin = t; rightMargin = r; bottomMargin = b; }
+            LayoutParams(int w, int h) { this(w, h, 0); }
+            LayoutParams(int w, int h, float weight) { width = w; height = h; this.weight = weight; }
+        }
+        final boolean vertical; int gravity = Gravity.CENTER_VERTICAL;
+        final List<View> children = new ArrayList<>();
+        LinearLayout(boolean vertical) { this.vertical = vertical; }
+        void setGravity(int g) { gravity = g; }
+        void addView(View v) { addView(v, new LayoutParams(-1, -2)); }
+        void addView(View v, LayoutParams p) { v.spec = p; v.parent = this; children.add(v); }
+        @Override protected void onMeasure(int w, int h) {
+            int inner = MeasureSpec.getSize(w) - left0 - right0, used = top0 + bottom0, mode = MeasureSpec.getMode(h);
+            int room = MeasureSpec.getSize(h), tallest = 0;
+            float weights = 0;
+            for (View v : children) if (v.visibility != GONE) weights += v.spec.weight;
+            if (vertical) {
+                for (int pass = 0; pass < 2; pass++) for (View v : children) {
+                    if (v.visibility == GONE || (v.spec.weight > 0) != (pass == 1)) continue;
+                    int left = Math.max(0, room - used - v.spec.topMargin - v.spec.bottomMargin);
+                    v.left = left0 + v.spec.leftMargin;
+                    v.measure(inner - v.spec.leftMargin - v.spec.rightMargin, pass == 1 ? left | MeasureSpec.EXACTLY : mode == 0 ? 0 : left | MeasureSpec.AT_MOST);
+                    used += v.height + v.spec.topMargin + v.spec.bottomMargin;
+                }
+                size(MeasureSpec.getSize(w), h, used);
+                int at = top0;
+                for (View v : children) if (v.visibility != GONE) { v.top = at + v.spec.topMargin; at = v.top + v.height + v.spec.bottomMargin; }
+                return;
+            }
+            int free = inner;
+            for (View v : children) if (v.visibility != GONE) {
+                free -= v.spec.leftMargin + v.spec.rightMargin;
+                if (v.spec.weight == 0) { v.measure(80 * DENSITY, 0); free -= v.width; }
+                else free -= v.spec.width;  // Android adds the share of what is left to a width of its own.
+            }
+            int across = left0;
+            for (View v : children) if (v.visibility != GONE) {
+                int left = Math.max(0, room - used - v.spec.topMargin);
+                v.left = across + v.spec.leftMargin;
+                if (v.spec.weight > 0) v.measure(v.spec.width + (int) (free * v.spec.weight / weights), mode == 0 ? 0 : left | MeasureSpec.AT_MOST);
+                across = v.left + v.width + v.spec.rightMargin;
+                tallest = Math.max(tallest, v.height + v.spec.topMargin);
+            }
+            size(MeasureSpec.getSize(w), h, used + tallest);
+            for (View v : children) if (v.visibility != GONE) {
+                int slack = height - used - v.height - v.spec.topMargin;
+                v.top = top0 + v.spec.topMargin + ((gravity & Gravity.BOTTOM) == Gravity.BOTTOM ? slack : slack / 2);
+            }
+        }
+    }
+
+    static class ScrollView extends View {
+        View child; boolean fading = true; int scrolled, redrawn;
+        ScrollView(Object context) {}
+        void addView(View v) { child = v; v.parent = this; }
+        void setScrollbarFadingEnabled(boolean on) { fading = on; }
+        @Override protected void onMeasure(int w, int h) {
+            child.measure(w, 0);
+            size(MeasureSpec.getSize(w), h, child.height);
+            onLayout(false, 0, 0, width, height);
+        }
+        // Android keeps the reader's place in a new layout, within what is left to scroll.
+        protected void onLayout(boolean changed, int l, int t, int r, int b) { scrollTo(0, scrolled); }
+        void scrollTo(int x, int y) { scrolled = Math.max(0, Math.min(y, child.height - height)); }
+        int getScrollY() { return scrolled; }
+        int getVerticalScrollbarWidth() { return 4 * DENSITY; }
+        void invalidate() { redrawn++; }
+        public void onDrawForeground(Canvas canvas) {}
+        /** How much of a view inside can be read before anything is scrolled. */
+        int showing(View v) { return Math.min(height, v.y() - y() + v.height) - (v.y() - y()); }
+    }
+
+    /** Keeps the outline that was drawn last. */
+    static final class Canvas { Path drawn; void drawPath(Path p, Paint ink) { drawn = p; } }
+    static final class Paint { static final int ANTI_ALIAS_FLAG = 1; Paint(int flags) {} void setColor(int c) {} }
+    static final class Path {
+        float left = 1e6f, top = 1e6f, right = -1e6f, bottom = -1e6f;
+        void moveTo(float x, float y) { lineTo(x, y); }
+        void lineTo(float x, float y) {
+            left = Math.min(left, x); right = Math.max(right, x);
+            top = Math.min(top, y); bottom = Math.max(bottom, y);
+        }
+        void close() {}
+    }
+
+    static final class Button extends TextView {
+        Button(String s, int sp) { super(s, sp, .547); }
+        void setMinimumHeight(int px) {}
+    }
+    static final class EditText { String error; void setError(String s) { error = s; } }
+    static final class Gravity { static final int CENTER_VERTICAL = 16, CENTER = 17, BOTTOM = 80; }
+    static final class Typeface { static final Object MONOSPACE = null; }
+    static final class ClipData { static Object newPlainText(String a, Object b) { return null; } }
+    static final class ClipboardManager { void setPrimaryClip(Object o) {} }
+    static final class TextUtils { static boolean equals(Object a, Object b) { return a.equals(b); } }
+
+    static final int INK = 0, MINT = 0, MUTED = 0, ALERT = 0;
+    static double scale;
+    final MessengerHost app;
+    final int windowWidth, screenHeight;
+    final LinearLayout root = new LinearLayout(true);
+    final EditText recipient = new EditText(), body = new EditText();
+    TextView error, connection, stamp, verify;
+    ScrollView editorWarning;
+    Button approve, back, halt, action, announce, reconnect, kept, stop;
+    View editor;
+    long sendShownAt;
+    int submitted;
+    String said;
+
+    ShortScreen(MessengerHost app, int width, int screenHeight) {
+        this.app = app;
+        windowWidth = width;
+        this.screenHeight = screenHeight;
+    }
+
+    <T> T getSystemService(Class<T> kind) { return null; }
+    void toast(String s) { said = s; }
+    void hideKeyboard() {}
+    void showInbox() {}
+    void confirmStop() {}
+    void confirmAnnounce() {}
+    void keptDraft() {}
+    void showRadioDetails() {}
+    void approveWifi() {}
+    void reviewRetry(String peer, String draft, String id) { throw new AssertionError(id); }
+    void confirmDraftSend(String peer, String draft, String prompt) { throw new AssertionError(prompt); }
+    void submitDraft(String peer, String draft) { submitted++; }
+    void enable(View v, boolean on) {}
+    boolean lowScreen() { return Ux.lowScreen(windowWidth / DENSITY, screenHeight / DENSITY); }
+    int dp(int x) { return x * DENSITY; }
+    int gutter() { return Math.max(dp(20), (windowWidth - dp(510)) / 2); }
+    LinearLayout column() { return new LinearLayout(true); }
+    LinearLayout row() { return new LinearLayout(false); }
+    LinearLayout.LayoutParams weighted() { return new LinearLayout.LayoutParams(0, -2, 1); }
+    void add(LinearLayout parent, View v, int gap) {
+        LinearLayout.LayoutParams spec = new LinearLayout.LayoutParams(-1, -2);
+        spec.topMargin = dp(gap);
+        parent.addView(v, spec);
+    }
+    TextView text(String s, int size, int color, boolean bold) { return new TextView(s, size, .467); }
+    Button button(String title, boolean primary, View.OnClickListener handler) {
+        Button b = new Button(title, primary ? 17 : 14);
+        b.setMinHeight(dp(primary ? 52 : 48));
+        b.setPadding(dp(4), dp(7), dp(4), dp(7));
+        b.setOnClickListener(handler);
+        if (title.equals("Stop")) stop = b;
+        return b;
+    }
+
+    EXTRACTED_SCROLL
+
+    EXTRACTED_ERROR
+
+    void foot() {
+        editor = new View();
+        root.addView(editor, new LinearLayout.LayoutParams(-1, 0, 1));
+        EXTRACTED_FOOT
+    }
+
+    void links(boolean lost, boolean overdue) {
+        String over = null;
+        boolean canAct = true;
+        EXTRACTED_SWAP
+    }
+
+    ScrollView header() {
+        EXTRACTED_HEAD
+        EXTRACTED_HEADER
+        return header;
+    }
+
+    void show(String warning, int height) {
+        approve.setVisibility(View.GONE);
+        error.setVisibility(warning == null ? View.GONE : View.VISIBLE);
+        error.setText(warning == null ? "" : warning);
+        if (editorWarning != null) editorWarning.setVisibility(error.getVisibility());
+        // Android measures more than once. The cap reads the height of the frame before.
+        for (int pass = 0; pass < 2; pass++) root.measure(windowWidth, height | View.MeasureSpec.EXACTLY);
+    }
+
+    /** The arrow drawn over this area now, or null. */
+    static Path arrow(ScrollView area) {
+        Canvas canvas = new Canvas();
+        area.onDrawForeground(canvas);
+        return canvas.drawn;
+    }
+
+    /** At every scroll position the arrow shows exactly while the warning goes on below, beside its text. */
+    static void cue(Check check, String name, ScrollView area, TextView warning) {
+        int end = area.child.height - area.height, shown = 0;
+        String wrong = null;
+        for (int step = 0; step <= 2 * end; step++) {
+            int y = step <= end ? step : 2 * end - step;
+            area.scrollTo(0, y);
+            Path mark = arrow(area);
+            if (mark != null) shown++;
+            if ((mark != null) != (warning.getBottom() > y + area.height)) wrong = "at " + y + ", drawn " + (mark != null);
+            if (mark != null && (mark.left < warning.getRight() || mark.right > area.width - area.getVerticalScrollbarWidth()
+                    || mark.top < y || mark.bottom > y + area.height || mark.right - mark.left < 8 * DENSITY))
+                wrong = "at " + y + ", outside its margin " + mark.left + ".." + mark.right + ", " + mark.top + ".." + mark.bottom;
+        }
+        Path mark = arrow(area);
+        System.out.println("     " + name + ": " + Math.max(0, warning.getBottom() - area.height) + " px of warning below, arrow "
+                + (mark == null ? "none" : (int) mark.left + ".." + (int) mark.right + " x " + (int) mark.top + ".." + (int) mark.bottom));
+        check.that(wrong == null, name + ": the arrow shows only while warning text is below, clear of text and bar", wrong);
+        area.scrollTo(0, end);
+        check.that(arrow(area) == null, name + ": no arrow at the end", null);
+        area.scrollTo(0, 0);
+        check.that((arrow(area) != null) == (warning.getBottom() > area.height), name + ": the arrow is back at the top", null);
+    }
+
+    static final String PROBLEM = "Cannot save history. Check free space and profile permissions.";
+
+    static void editor(Check check, String name, MessengerHost app, int width, int screen, int window, String warning) {
+        ShortScreen page = new ShortScreen(app, width, screen);
+        page.foot();
+        page.links(false, false);
+        page.show(null, window);
+        int alone = page.action.y(), before = page.editor.height;
+        page.show(warning, window);
+        int field = page.dp(12) + (int) Math.round(16 * scale * DENSITY * 1.33);  // Padding above the text and one line.
+        int lines = page.editorWarning.showing(page.error);
+        System.out.println("     " + name + ": editor " + page.editor.height + " px, warning " + page.editorWarning.height
+                + " px, Send at " + page.action.y());
+        check.that(page.editor.height >= field, name + ": a line of the draft stays in view", page.editor.height + " < " + field);
+        // On the S20 a failed save cut the field from 272 to 88 px and the letters with it.
+        if (window < screen && width > screen) check.that(page.editor.height == before,
+                name + ": the draft loses no height", before + " -> " + page.editor.height);
+        check.that(lines >= page.error.first(), name + ": the warning shows a whole line and scrolls",
+                lines + " < " + page.error.first());
+        check.that(!page.editorWarning.fading, name + ": a bar shows that it goes on", null);
+        cue(check, name, page.editorWarning, page.error);
+        check.that(page.error.x() + page.error.width + page.dp(12) == page.editorWarning.x() + page.editorWarning.width
+                && page.editorWarning.x() + page.editorWarning.width <= (width > screen ? page.back.x() : width),
+                name + ": the bar and the arrow stand clear of the text and the buttons", page.editorWarning.width);
+        // The same text width and button places as in Direct 66. On the S20 the landscape warning ends 1235 px in.
+        int side = width > screen ? page.dp(20) : page.gutter();
+        int text = width > screen ? (width - 2 * side - page.dp(12)) * 3 / 7 : width - 2 * side;
+        check.that(page.error.x() == side && page.error.width == text
+                && page.back.x() == (width > screen ? side + text + page.dp(12) : side)
+                && Math.abs(page.action.x() + page.action.width - (width - side)) <= 2,
+                name + ": text and buttons keep their widths", page.error.width + ", " + page.back.x());
+        check.that(page.action.y() == alone && page.action.y() + page.action.height <= window
+                && page.back.y() + page.back.height <= window, name + ": the buttons stay where they were", page.action.y());
+    }
+
+    static void inbox(Check check, String name, MessengerHost app, int width, int screen, String warning, boolean keptDraft) {
+        ShortScreen page = new ShortScreen(app, width, screen);
+        ScrollView header = page.header();
+        View list = new View();
+        page.root.addView(list, new LinearLayout.LayoutParams(-1, 0, 1));
+        page.kept.setVisibility(keptDraft ? View.VISIBLE : View.GONE);
+        page.stamp.setVisibility(app.mode == MessengerHost.TCP ? View.GONE : View.VISIBLE);
+        page.stamp.setText("Stamp ready");
+        page.verify.setVisibility(View.GONE);
+        page.show(warning, screen);
+        System.out.println("     " + name + ": Stop at " + page.stop.y() + " px, warning at " + page.error.y() + " px, "
+                + page.error.height + " px high, header " + header.height + " px");
+        check.that(page.stop.y() + page.stop.height <= header.height, name + ": Stop needs no scrolling", page.stop.y());
+        check.that(header.showing(page.error) >= page.error.first(), name + ": the warning is in view",
+                header.showing(page.error) + " < " + page.error.first());
+        check.that(!header.fading, name + ": a bar shows that the header goes on", null);
+        cue(check, name, header, page.error);
+    }
+
+    /** One header while its warning is replaced under a reader. */
+    static void replaced(Check check, String at, MessengerHost app, int width, int screen, String longer, String other) {
+        ShortScreen page = new ShortScreen(app, width, screen);
+        ScrollView header = page.header();
+        View list = new View();
+        page.root.addView(list, new LinearLayout.LayoutParams(-1, 0, 1));
+        page.stamp.setVisibility(View.VISIBLE);
+        page.stamp.setText("Stamp ready");
+        page.verify.setVisibility(View.GONE);
+        page.show(longer, screen);
+        int top = list.top, height = list.height, drawn = header.redrawn;
+        boolean first = arrow(header) != null;
+        header.scrollTo(0, 40);
+        // Late states: another long warning, then the first again.
+        page.show(other, screen);
+        check.that(first && header.redrawn > drawn && arrow(header) != null, at + "a replaced warning keeps its arrow", null);
+        check.that(header.scrolled == 40 && list.top == top && list.height == height,
+                at + "a replaced warning moves neither the reader nor the list", header.scrolled + ", " + list.top);
+        page.show(longer, screen);
+        check.that(header.scrolled == 40 && arrow(header) != null, at + "nor does the next one", header.scrolled);
+        page.show("Short.", screen);
+        check.that(arrow(header) == null, at + "a short warning has no arrow", null);
+        page.show(null, screen);
+        check.that(arrow(header) == null, at + "recovery leaves no arrow", null);
+        page.show(longer, screen);
+        check.that(arrow(header) != null, at + "a later failure shows it again", null);
+        // A hidden view keeps its old bounds.
+        page.show(null, screen);
+        check.that(arrow(header) == null, at + "recovery from a long warning leaves no arrow", null);
+    }
+
+    /** The bounds read on the S20 in landscape: header 739 px high and 2904 wide, text 64 px from each side. */
+    static void measured(Check check, MessengerHost app, String at, int top, int height, int total, int last) {
+        ShortScreen page = new ShortScreen(app, 2904, 1344);
+        ScrollView header = page.header();
+        header.width = 2904;
+        header.height = 739;
+        header.child.height = total;
+        page.error.left = 64;
+        page.error.width = 2776;
+        page.error.top = top;
+        page.error.height = height;
+        cue(check, at + "S20 bounds", header, page.error);
+        int seen = -1;
+        for (int y = 0; y <= total - 739; y++) {
+            header.scrollTo(0, y);
+            if (arrow(header) != null) seen = y;
+        }
+        check.that(seen == last, at + "S20 bounds: the arrow goes once the last line is in view", seen);
+    }
+
+    public static void main(String[] args) throws Exception {
+        try {
+            com.chaquo.python.Python.reply = action -> replies.getOrDefault(action, "{\"ok\":true}");
+            Check check = new Check("ShortScreen");
+            // Galaxy S20: 3200 x 1440 at 4 px per dp. 2904 x 1344 inside the bars, 552 high above the keyboard.
+            int wide = 2904, low = 1344, typing = 552;
+            MessengerHost tcp = session(MessengerHost.TCP, status(true, "")), ble = LinkStatusTest.online(MessengerHost.BLE, false);
+            ble.pairedLabel = "RNode EF56  ·  EF:56";
+            ble.input.put("freq", "915000000");
+            for (double size : new double[]{1, 1.5}) {
+                scale = size;
+                String at = Math.round(size * 100) + "%, ";
+                java.util.List<String> badges = java.util.Arrays.asList(Ux.NOT_SAVED, Ux.UPDATE_UNSAVED, Ux.UNSETTLED);
+                String rows = Ux.statusIssue(PROBLEM, true, badges.subList(0, 1)), old = Ux.statusIssue(PROBLEM, false, badges.subList(0, 0));
+                String both = Ux.sessionEnded("Bluetooth disconnected.") + "\n\n" + rows;
+                String send = Ux.statusIssue(UnsavedHistoryTest.UNSURE, false, badges.subList(2, 3));
+                String stored = Ux.statusIssue(PROBLEM, true, badges) + "\n\n" + UnsavedHistoryTest.UNSURE;
+                for (String warning : new String[]{rows, old, both, send, stored}) {
+                    String which = at + warning.length() + " characters, ";
+                    editor(check, which + "landscape, keyboard", tcp, wide, low, typing, warning);
+                    editor(check, which + "landscape", tcp, wide, low, low, warning);
+                    // Portrait has no measured keyboard. 300 dp is a tall one.
+                    editor(check, which + "portrait, keyboard", tcp, 1440, 2912, 1712, warning);
+                }
+                inbox(check, at + "landscape inbox, TCP", tcp, wide, low, rows, false);
+                inbox(check, at + "landscape inbox, Bluetooth", ble, wide, low, rows, false);
+                inbox(check, at + "landscape inbox, Bluetooth, kept draft", ble, wide, low, rows, true);
+                inbox(check, at + "portrait inbox, Bluetooth, kept draft", ble, 1440, 2912, rows, true);
+                inbox(check, at + "landscape inbox, Bluetooth, uncertain send", ble, wide, low, send, true);
+                inbox(check, at + "landscape inbox, Bluetooth, unsaved send", ble, wide, low, stored, true);
+                inbox(check, at + "portrait inbox, Bluetooth, unsaved send", ble, 1440, 2912, stored, true);
+                for (String warning : new String[]{old, send, Ux.statusIssue(PROBLEM, true, badges.subList(1, 2))})
+                    inbox(check, at + warning.length() + " characters, landscape inbox, Bluetooth", ble, wide, low, warning, false);
+            }
+
+            // scale is 1.5 here. Each text fills more than the header.
+            java.util.List<String> all = java.util.Arrays.asList(Ux.NOT_SAVED, Ux.UPDATE_UNSAVED, Ux.UNSETTLED);
+            String every = Ux.statusIssue(PROBLEM, true, all) + "\n\n" + UnsavedHistoryTest.UNSURE;
+            replaced(check, "150%, landscape, ", ble, wide, low, every, Ux.statusIssue(PROBLEM, true, all.subList(1, 3))
+                    + "\n\n" + UnsavedHistoryTest.UNSURE);
+            measured(check, ble, "100%, ", 427, 294, 739 + 114, -1);
+            measured(check, ble, "150%, ", 488, 646, 739 + 563, 394);
+
+            // The link returns while a finger is on its way to Stop. Send takes the same place.
+            scale = 1;
+            tcp.recipient = PEER;
+            tcp.draft = DRAFT;
+            ShortScreen page = new ShortScreen(tcp, 1440, 2912);
+            page.foot();
+            page.links(false, false);
+            android.os.SystemClock.offset += 5000;
+            page.action.click.onClick(page.action);
+            check.that(page.submitted == 1, "an ordinary Send works at once", page.said);
+            page.links(true, false);
+            boolean swapped = page.halt.visibility == View.VISIBLE && page.action.visibility == View.GONE;
+            android.os.SystemClock.offset += 5000;
+            page.links(false, false);
+            android.os.SystemClock.offset += 300;
+            page.links(false, false);
+            page.action.click.onClick(page.action);
+            check.that(swapped && page.submitted == 1 && page.said != null && tcp.draft.equals(DRAFT),
+                    "a tap meant for Stop does not send the draft", page.submitted);
+            android.os.SystemClock.offset += 1000;
+            page.action.click.onClick(page.action);
+            check.that(page.submitted == 2, "the next deliberate tap sends", page.said);
+            check.done();
+        } catch (Throwable failure) {
+            failure.printStackTrace();
+            System.exit(1);
+        }
+        System.exit(0);
+    }
+}

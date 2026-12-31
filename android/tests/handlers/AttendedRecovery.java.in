@@ -1,0 +1,755 @@
+package org.seaforged.rnode.messenger;
+
+import android.net.Network;
+import android.os.SystemClock;
+import com.chaquo.python.Python;
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.seaforged.rnode.messenger.SavedEdge.AbsListView;
+import org.seaforged.rnode.messenger.SavedEdge.BaseAdapter;
+import org.seaforged.rnode.messenger.SavedEdge.DateFormat;
+import org.seaforged.rnode.messenger.SavedEdge.ViewGroup;
+import org.seaforged.rnode.messenger.SavedEdge.ViewTreeObserver;
+import org.seaforged.rnode.messenger.ShortScreen.Typeface;
+import org.seaforged.rnode.messenger.ShortScreen.View;
+
+import static org.seaforged.rnode.messenger.MessengerHostTest.*;
+import static org.seaforged.rnode.messenger.UnsavedHistoryTest.*;
+
+/**
+ * Leaving and returning while a message is unconfirmed: the pause, resume, question, Send, card, list and editor
+ * position statements of MainActivity, cut from its source, over the real MessengerHost. A dialog closes at once and
+ * runs its dismiss listener later, as Android does. Widgets are the stand-ins of ShortScreen and SavedEdge. This shows
+ * what the Activity decides for an order of events. It is not a phone, a touch or a radio.
+ */
+public final class AttendedRecovery implements MessengerHost.Listener {
+    static final int DENSITY = 4, SAVED = 5, INK = 0, MINT = 0, MUTED = 0, ALERT = 0, BG = 0, SENT = 0, CARD = 0, EDGE = 0;
+
+    // ---- stand-ins ----
+    static final class TextUtils { static boolean equals(Object a, Object b) { return java.util.Objects.equals(a, b); } }
+    static final class Build { static final class VERSION { static final int SDK_INT = 33; } }
+    static final class Main { void post(Runnable r) {} void removeCallbacks(Runnable r) {} }
+    static final class MailboxPanel { void close() {} void interrupt(String why) {} }
+    static final class CheckBox { void setChecked(boolean on) {} }
+    static final class Bundle extends HashMap<String, Integer> {
+        void putInt(String k, int v) { put(k, v); }
+        int getInt(String k) { return getOrDefault(k, 0); }
+        Bundle inner;
+        void putBundle(String k, Bundle b) { inner = b; }
+    }
+    interface DialogInterface {}
+    interface OnClick { void click(DialogInterface d, int which); }
+    interface OnDismiss { void dismissed(DialogInterface d); }
+    static class TextView extends ShortScreen.TextView {
+        TextView(String s, int sp, double em) { super(s, sp, em); }
+        void setAccessibilityHeading(boolean on) {}
+        void setTextDirection(int d) {}
+        void setKeepScreenOn(boolean on) {}
+    }
+    static final class Button extends TextView {
+        boolean enabled = true;
+        Button(String s, int sp) { super(s, sp, .547); }
+        boolean isEnabled() { return enabled; }
+        void setSingleLine(boolean on) {}
+        void setEllipsize(Object o) {}
+        void setMinimumHeight(int px) {}
+    }
+    static final class LinearLayout extends ShortScreen.LinearLayout {
+        LinearLayout(boolean vertical) { super(vertical); }
+        void setBackgroundColor(int c) {}
+        void setFocusable(boolean on) {}
+        void setKeepScreenOn(boolean on) {}
+    }
+    static final class ScrollView extends ShortScreen.ScrollView {
+        ScrollView(Object context) { super(context); }
+        void setFocusableInTouchMode(boolean on) {}
+        void setDescendantFocusability(int how) {}
+        void addView(View v, int w, int h) { addView(v); }
+        void post(Runnable r) { posts.add(r); }
+        final List<Runnable> posts = new ArrayList<>();
+    }
+    static final class EditText extends View {
+        String text = "", error;
+        int start, end;
+        boolean focus, enabled = true;
+        boolean hasFocus() { return focus; }
+        boolean requestFocus() { return focus = true; }
+        int length() { return text.length(); }
+        void setSelection(int a, int b) { start = a; end = b; }
+        int getSelectionStart() { return start; }
+        int getSelectionEnd() { return end; }
+        void setError(String s) { error = s; }
+    }
+    static final List<AlertDialog> closing = new ArrayList<>();
+    static final class AlertDialog implements DialogInterface {
+        boolean showing;
+        String title, message = "";
+        OnClick yes, no, other;
+        OnDismiss closed;
+        ScrollView view;
+        void setOnDismissListener(OnDismiss l) { closed = l; }
+        void show() { showing = true; }
+        boolean isShowing() { return showing; }
+        void dismiss() { if (showing) { showing = false; closing.add(this); } }
+        void cancel() { dismiss(); }
+        static final class Builder {
+            final AlertDialog made = new AlertDialog();
+            Builder(Object context) {}
+            Builder setTitle(String s) { made.title = s; return this; }
+            Builder setMessage(String s) { made.message = s; return this; }
+            Builder setView(ScrollView v) { made.view = v; return this; }
+            Builder setNegativeButton(String s, OnClick l) { made.no = l; return this; }
+            Builder setNeutralButton(String s, OnClick l) { made.other = l; return this; }
+            Builder setPositiveButton(String s, OnClick l) { made.yes = l; return this; }
+            Builder setOnDismissListener(OnDismiss l) { made.closed = l; return this; }
+            AlertDialog create() { return made; }
+            AlertDialog show() { made.show(); return made; }
+        }
+        /** A finger on a button in the text. */
+        void tap(String label) {
+            for (View v : ((LinearLayout) view.child).children)
+                if (v instanceof Button && ((Button) v).getText().equals(label)) { v.click.onClick(v); return; }
+            throw new AssertionError(title + ": no button " + label);
+        }
+        /** A platform button. Android closes the dialog after the handler. */
+        void press(OnClick button) {
+            if (button != null) button.click(this, 0);
+            dismiss();
+        }
+    }
+    static void delivered() {
+        for (AlertDialog d : new ArrayList<>(closing)) if (d.closed != null) d.closed.dismissed(d);
+        closing.clear();
+    }
+    static class ListView extends SavedEdge.ListView {
+        static final int TRANSCRIPT_MODE_DISABLED = 0;
+        interface OnItemClick { void click(Object parent, View v, int pos, long id); }
+        ListView(Object context) { super(context); }
+        void setTranscriptMode(int mode) {}
+        void setOnItemClickListener(OnItemClick l) {}
+        int getPositionForView(View v) { return shown.contains(v) ? first + shown.indexOf(v) : -1; }
+    }
+
+    // ---- the fields of MainActivity these statements use ----
+    MessengerHost app;
+    DraftKeeper drafts;
+    final Main main = new Main();
+    final Runnable tick = () -> {};
+    final LinearLayout root = new LinearLayout(true);
+    boolean turning, finishing;
+    int screen = -1;
+    long waitingSince, resumedAt, sendShownAt;
+    Boolean nearbyResult;
+    TextView stamp, sendersChanged, error;
+    AlertDialog senderDialog, changeDialog, reconnectDialog, pickerDialog, mailboxNotice, announceDialog, sendDialog,
+            backgroundDialog, wifiDialog, detailsDialog, cardRetryDialog, draftDialog;
+    MessengerHost.CardRetry cardRetry, draftRetry;
+    WifiRoute wifiShown;
+    LinearLayout senderList;
+    final List<String> shownSenderIds = new ArrayList<>();
+    // Both private panels are absent here. The extracted pause closes either one.
+    MailboxPanel mailboxPanel, senderPanel;
+    CheckBox permit;
+    DraftKeeper.Shown asked;
+    MessengerHost.StopReview stopReview;
+    Button action, approve, back, halt, latest;
+    EditText recipient, body;
+    ScrollView editorScroll;
+    InboxList list;
+    InboxAdapter adapter;
+    String rendered;
+    LinearLayout bar;
+    final List<String> said = new ArrayList<>();
+
+    AttendedRecovery(MessengerHost app, File folder) {
+        this.app = app;
+        drafts = new DraftKeeper(folder);
+    }
+
+    boolean isFinishing() { return finishing; }
+    boolean isChangingConfigurations() { return turning; }
+    void toast(String s) { said.add(s); }
+    void hideKeyboard() {}
+    void picker() {}
+    int dp(int x) { return x * DENSITY; }
+    Object shape(int color, int edge) { return null; }
+    static String when(long at) { return "Dec 26, 09:49"; }
+    LinearLayout column() { return new LinearLayout(true); }
+    LinearLayout row() { return new LinearLayout(false); }
+    LinearLayout.LayoutParams weighted() { return new LinearLayout.LayoutParams(0, -2, 1); }
+    void add(LinearLayout parent, View v, int gap) {
+        LinearLayout.LayoutParams spec = new LinearLayout.LayoutParams(-1, -2);
+        spec.topMargin = dp(gap);
+        parent.addView(v, spec);
+    }
+    TextView text(String s, int size, int color, boolean bold) { return new TextView(s, size, .467); }
+    Button button(String title, boolean primary, View.OnClickListener handler) {
+        Button b = new Button(title, primary ? 17 : 14);
+        b.setMinHeight(dp(primary ? 52 : 48));
+        b.setPadding(dp(4), dp(7), dp(4), dp(7));
+        b.setOnClickListener(handler);
+        return b;
+    }
+    void enable(Button b, boolean on) { b.enabled = on; }
+    /** A finger: Android gives a button that is off or gone no click. */
+    void tap(Button b) { if (b.enabled && b.visibility == View.VISIBLE) b.click.onClick(b); }
+
+    // ---- cut from MainActivity.java, unedited ----
+    void resume() {
+        EXTRACTED_RESUME
+    }
+    void pause() {
+        EXTRACTED_PAUSE
+    }
+
+    @Override public void changed(String event) {
+        if (isFinishing()) return;
+        EXTRACTED_CLOSE
+        int next = app.state == null ? 0 : app.composing ? 2 : 1;
+        if (next != screen) {
+            screen = next;
+            root.children.clear();
+            latest = halt = back = null;
+            recipient = body = null;
+            approve = button("Approve Wi-Fi network", false, v -> approveWifi());
+            if (next == 1) inbox();
+            if (next == 2) compose();
+        }
+        if (next == 0) return;
+        EXTRACTED_LINK
+        String sendIssue = screen == 2 ? app.unavailable(false) : null;
+        EXTRACTED_UNSENT
+        boolean canAct = !app.busy && !app.stopping, overdue = false;
+        enable(action, screen == 2 ? sendIssue == null : canAct);
+        EXTRACTED_SWAP
+        if (screen == 1) refreshList();
+    }
+
+    void inbox() {
+        EXTRACTED_LIST
+        rendered = null;
+        root.addView(list, new LinearLayout.LayoutParams(-1, 0, 1));
+        EXTRACTED_BAR
+        this.bar = bar;
+    }
+
+    void compose() {
+        recipient = new EditText();
+        body = new EditText();
+        recipient.text = app.recipient;
+        body.text = app.draft;
+        LinearLayout buttons = row();
+        back = button("‹  Inbox", false, v -> showInbox());
+        EXTRACTED_SEND
+    }
+
+    Bundle save() {
+        Bundle state = new Bundle();
+        EXTRACTED_SAVE
+        return state;
+    }
+
+    EXTRACTED_WIFI
+    EXTRACTED_ACTION
+    EXTRACTED_VIEWPORT
+    EXTRACTED_GUARD
+    EXTRACTED_DIALOG
+    EXTRACTED_VIEWS
+    EXTRACTED_SUBMIT
+    EXTRACTED_RESTORE
+    EXTRACTED_CARDS
+
+    // ---- one person with one phone ----
+    static String message(int n, String peer, String text, boolean out, String state) {
+        return UnsavedHistoryTest.row(n, peer, text, out, state);
+    }
+    static File folder;
+    static AttendedRecovery open(MessengerHost host) {
+        AttendedRecovery page = new AttendedRecovery(host, folder);
+        page.resume();
+        read();
+        return page;
+    }
+    /** Longer than the time a new button or question ignores a tap, shorter than a link check stays current. */
+    static void read() { SystemClock.offset += 1000; }
+
+    /** Leave and come back, by a pause or as a new Activity. */
+    AttendedRecovery away(boolean turn, long ms) {
+        turning = turn;
+        pause();
+        SystemClock.offset += ms;
+        delivered();
+        AttendedRecovery next = this;
+        if (turn) {
+            finishing = true;
+            next = new AttendedRecovery(app, folder);
+        }
+        turning = false;
+        next.resume();
+        return next;
+    }
+
+    void frame(int width, int height) {
+        root.measure(width, height | View.MeasureSpec.EXACTLY);
+        for (int pass = 0; ; pass++) {
+            list.layout();
+            if (list.onPreDraw()) return;
+            if (pass > 4) throw new AssertionError("the correction never settles");
+        }
+    }
+
+    View card(int n) {
+        for (View v : list.shown) if (id(n).equals(v.getTag())) return v;
+        return null;
+    }
+    static String line(View card) { return ((TextView) ((LinearLayout) card).children.get(2)).getText(); }
+    /** The status line of a message is laid out whole inside the list. */
+    boolean whole(int n) {
+        View card = card(n);
+        if (card == null) return false;
+        View line = ((LinearLayout) card).children.get(2);
+        return card.top + line.top >= 0 && card.top + line.top + line.height <= list.end();
+    }
+
+    /** A card can be taller than the list on its side. Its first line is at the top then. */
+    boolean atOldest() { return list.first == 0 && list.shown.get(0).top == list.top0; }
+
+    static Object[] sent;
+    static MessengerHost host(int mode, String... rows) throws Exception {
+        MessengerHost host = UnsavedHistoryTest.open(mode, saved(rows));
+        Python.calls.clear();
+        sent = null;
+        return host;
+    }
+    static void draft(MessengerHost host, String text) {
+        host.composing = true;
+        host.recipient = PEER;
+        host.draft = text;
+        host.draftRecipient.observe(PEER, text);
+    }
+
+    // ---- checks ----
+    static final int[][] WINDOWS = {{1440, 2904}, {2904, 1344}};
+
+    /** The answer to a Send arrives while nobody looks. */
+    static void interrupted(Check check, String name, int mode, boolean turn) throws Exception {
+        MessengerHost host = host(mode, in(1), out(2, "delivered"));
+        draft(host, DRAFT);
+        AttendedRecovery page = open(host);
+        String queued = message(9, PEER, DRAFT.replace("\n", "\\n"), true, "queued");
+        replies.put("send", saved(in(1), out(2, "delivered"), queued));
+        page.tap(page.action);
+        page.tap(page.action);
+        page.turning = turn;
+        page.pause();
+        settle();
+        SystemClock.offset += 3000;
+        page.turning = false;
+        AttendedRecovery next = turn ? new AttendedRecovery(host, folder) : page;
+        next.resume();
+        next.frame(1440, 2000);
+        check.that(sends() == 1 && next.screen == 1 && next.whole(9) && line(next.card(9)).endsWith("Queued · awaiting confirmation")
+                && host.draft.isEmpty(), name + "a send answered while away is one row at the end",
+                sends() + " " + next.screen + " " + next.whole(9) + " " + line(next.card(9)));
+        next.card(9).click.onClick(next.card(9));
+        check.that(next.cardRetryDialog == null && next.screen == 1, name + "a queued row offers no retry", next.said);
+        poll(host, saved(in(1), out(2, "delivered"), queued.replace("queued", "unconfirmed")));
+        next.frame(1440, 2000);
+        check.that(next.whole(9) && line(next.card(9)).contains("nconfirmed") && sends() == 1,
+                name + "the row turns unconfirmed in view and nothing is sent again", line(next.card(9)));
+    }
+
+    /** A proof arrives with the question open, while it is hidden, and in the same moment as the tap. */
+    static void lateProof(Check check, String name, int mode, boolean editor) throws Exception {
+        String text = "Synthetic 2", open = saved(in(1), out(2, "unconfirmed")), proof = saved(in(1), out(2, "delivered"));
+        for (int when = 0; when < 5; when++) {
+            MessengerHost host = host(mode, in(1), out(2, "unconfirmed"));
+            if (editor) draft(host, text);
+            AttendedRecovery page = open(host);
+            if (editor) page.tap(page.action);
+            else {
+                page.frame(1440, 2000);
+                page.card(2).click.onClick(page.card(2));
+            }
+            AlertDialog question = editor ? page.sendDialog : page.cardRetryDialog;
+            if (question == null) throw new AssertionError("no question " + page.said);
+            read();
+            String at;
+            if (when == 0) {
+                at = "with the question open";
+                poll(host, proof);
+                check.that(!question.isShowing(), name + "a late proof closes the open question before any tap", page.said);
+            } else if (when < 3) {
+                at = when == 1 ? "while away" : "during a rotation";
+                page = page.away(when == 2, 3000);
+                question.tap("Retry");
+                poll(host, proof);
+            } else if (when == 3) {
+                at = "behind the tap";
+                // The status is on its way. The engine checks the ID again and has the last word.
+                replies.put("status", proof);
+                replies.put("send", "{\"ok\":false,\"error\":\"Cannot safely retry this message. Check its status and ask your contact.\"}");
+                host.poll();
+                question.tap("Retry");
+                question.tap("Retry");
+                settle();
+                settle();
+            } else {
+                at = "after Cancel";
+                question.tap("Cancel");
+                question.tap("Retry");
+                poll(host, proof);
+            }
+            question.tap("Retry");
+            delivered();
+            boolean same = when != 3 || sent.length == 3 && id(2).equals(sent[2]);
+            check.that(sends() == (when == 3 ? 1 : 0) && same && !question.isShowing() && !host.busy
+                            && page.sendDialog == null && page.cardRetryDialog == null
+                            && host.draft.equals(editor ? text : "") && host.state.optJSONArray("messages").length() == 2,
+                    name + "a proof " + at + " ends the retry and keeps the draft", Python.calls + " " + page.said);
+            if (editor) {
+                read();
+                page.tap(page.action);
+                check.that(sends() == (when == 3 ? 1 : 0) && page.sendDialog != null && page.sendDialog.title.equals("Send again?"),
+                        name + "and Send then asks, after a proof " + at, page.said);
+            } else {
+                page.frame(1440, 2000);
+                check.that(page.whole(2) && line(page.card(2)).contains("cknowledged"),
+                        name + "the row shows it, after a proof " + at, line(page.card(2)));
+            }
+        }
+    }
+
+    /** What the question described is no longer so. */
+    static void changedMeanwhile(Check check, String name, int mode) throws Exception {
+        String[] what = {"the text", "the recipient", "the restored link", "the identity", "the lost link"};
+        for (int i = 0; i < what.length; i++) for (boolean paused : new boolean[]{false, true}) {
+            MessengerHost host = host(mode, in(1), out(2, "unconfirmed"));
+            draft(host, "Synthetic 2");
+            AttendedRecovery page = open(host);
+            page.tap(page.action);
+            AlertDialog question = page.sendDialog;
+            read();
+            if (paused) page = page.away(i % 2 == 0, 500);
+            if (i == 0) host.draft = "Synthetic 3";
+            if (i == 1) host.recipient = "ab".repeat(16);
+            String now = saved(in(1), out(2, "unconfirmed"));
+            if (i == 2) poll(host, now.replace("\"stamp\"", "\"reconnects\":1,\"stamp\""));
+            if (i == 3) poll(host, now.replace(ME, "ab".repeat(16)));
+            if (i == 4) poll(host, now.replace("\"connected\":true", "\"connected\":false"));
+            question.tap("Retry");
+            page.changed("status");
+            delivered();
+            check.that(sends() == 0 && page.sendDialog == null && !question.isShowing() && !host.draft.isEmpty(),
+                    name + what[i] + " changed" + (paused ? " while away" : "") + ": no retry, the draft stays", page.said);
+        }
+    }
+
+    static void approval(Check check, boolean turn) throws Exception {
+        String name = turn ? "Wi-Fi, rotated: " : "Wi-Fi, away: ";
+        Network a = WifiRouteTest.wifi(), b = WifiRouteTest.wifi(), c = WifiRouteTest.wifi();
+        MessengerHost host = WifiRouteTest.online(a, true);
+        host.draft = DRAFT;
+        String lost = SessionOwnershipTest.RETRYING;
+        poll(host, lost);
+        WifiRouteTest.connected(b);
+        AttendedRecovery page = open(host);
+        page.tap(page.approve);
+        AlertDialog first = page.wifiDialog;
+        read();
+        page.turning = turn;
+        page.pause();
+        first.tap("Approve");
+        SystemClock.offset += 2000;
+        check.that(!first.isShowing() && !host.bindWifi(60) && b.bound.isEmpty(),
+                name + "a hidden approval approves nothing", b.bound);
+        if (turn) page = new AttendedRecovery(host, folder);
+        page.turning = false;
+        page.resume();
+        first.tap("Approve");  // Its network is still the one connected.
+        check.that(!host.canReconnect() && !host.bindWifi(61) && b.bound.isEmpty(),
+                name + "a tap left over from before approves nothing on return", b.bound);
+        WifiRouteTest.connected(c);
+        first.tap("Approve");
+        delivered();
+        check.that(page.wifiDialog == null && page.approve.visibility == View.VISIBLE && !host.canReconnect(),
+                name + "on return the approval has to be opened again", page.said);
+        read();
+        page.tap(page.approve);
+        AlertDialog second = page.wifiDialog;
+        first.tap("Approve");
+        check.that(second != null && second != first && second.isShowing() && !host.canReconnect(),
+                name + "a tap left over from the first question does not answer the second", page.said);
+        read();
+        WifiRouteTest.connected(b, c);  // Before any poll has seen it.
+        second.tap("Approve");
+        check.that(!second.isShowing() && !host.canReconnect() && page.approve.visibility == View.GONE
+                && page.said.contains(WifiRoute.SEVERAL), name + "two networks at the tap are refused", page.said);
+        WifiRouteTest.connected(c);
+        page.changed("status");
+        page.tap(page.approve);
+        AlertDialog third = page.wifiDialog;
+        read();
+        poll(host, SessionOwnershipTest.ENDED);
+        third.tap("Approve");
+        check.that(!third.isShowing() && !host.canReconnect() && page.approve.visibility == View.GONE && sends() == 0
+                && host.draft.equals(DRAFT) && page.halt.visibility == View.VISIBLE,
+                name + "an ended session closes the approval and leaves the draft and Stop", page.said);
+    }
+
+    /** The second tap of a double tap, 200 ms later, on what the first one opened. */
+    static void fastTaps(Check check, String name, int mode) throws Exception {
+        // The draft of a refused Send. Resume draft and Send message share a place.
+        MessengerHost host = host(mode, in(1));
+        draft(host, DRAFT);
+        host.composing = false;
+        AttendedRecovery page = open(host);
+        page.tap(page.action);
+        SystemClock.offset += 200;
+        boolean editor = page.screen == 2;
+        page.tap(page.action);
+        check.that(editor && sends() == 0 && !host.busy && host.draft.equals(DRAFT), name + "a double tap on Resume draft sends nothing",
+                Python.calls);
+        read();
+        replies.put("send", saved(in(1), message(9, PEER, DRAFT.replace("\n", "\\n"), true, "queued")));
+        if (!host.busy) page.tap(page.action);
+        check.that(host.busy, name + "a later tap sends the draft", page.said);
+        settle();
+        check.that(sends() == 1, name + "once", Python.calls);
+
+        // Refusal can happen immediately, even if the old positive callback arrives afterward.
+        host = host(mode, in(1), out(2, "unconfirmed"));
+        page = open(host);
+        page.frame(1440, 2000);
+        page.card(2).click.onClick(page.card(2));
+        AlertDialog cancelled = page.cardRetryDialog;
+        SystemClock.offset += 200;
+        cancelled.tap("Cancel");
+        check.that(!cancelled.isShowing(), name + "Cancel dismisses immediately", page.said);
+        read();
+        cancelled.tap("Retry");
+        delivered();
+        check.that(sends() == 0 && !host.busy && page.cardRetryDialog == null,
+                name + "a stale Retry after Cancel does nothing", Python.calls);
+
+        for (boolean typed : new boolean[]{false, true}) {
+            host = host(mode, in(1), out(2, "unconfirmed"));
+            if (typed) draft(host, "Synthetic 2");
+            page = open(host);
+            if (typed) page.tap(page.action);
+            else {
+                page.frame(1440, 2000);
+                page.card(2).click.onClick(page.card(2));
+            }
+            AlertDialog question = typed ? page.sendDialog : page.cardRetryDialog;
+            SystemClock.offset += 200;
+            question.tap("Retry");
+            check.that(sends() == 0 && !host.busy && question.isShowing(), name + "a double tap on "
+                    + (typed ? "Send message" : "an unconfirmed message") + " does not answer its question", Python.calls);
+            read();
+            replies.put("send", saved(in(1), out(2, "queued")));
+            if (!host.busy) question.tap("Retry");
+            settle();
+            check.that(sends() == 1 && sent.length == 3 && id(2).equals(sent[2]),
+                    name + "a later tap retries the same ID once", Python.calls);
+        }
+
+        // An earlier copy failed. Sending the text again makes a second message.
+        host = host(mode, in(1), message(2, PEER, "Synthetic 2", true, "failed"));
+        draft(host, "Synthetic 2");
+        page = open(host);
+        page.tap(page.action);
+        AlertDialog again = page.sendDialog;
+        SystemClock.offset += 200;
+        again.press(again.yes);
+        check.that(sends() == 0 && !host.busy && host.draft.equals("Synthetic 2") && !page.said.isEmpty(),
+                name + "a double tap on Send message does not send a second copy", Python.calls);
+        if (host.busy) settle();
+        delivered();
+        read();
+        if (page.screen != 2) return;
+        page.tap(page.action);
+        again = page.sendDialog;
+        read();
+        again.press(again.yes);
+        check.that(host.busy, name + "a read question sends it", page.said);
+        if (host.busy) settle();
+        check.that(sends() == 1, name + "a read question sends it once", Python.calls);
+    }
+
+    static void fastApproval(Check check) throws Exception {
+        Network a = WifiRouteTest.wifi(), b = WifiRouteTest.wifi();
+        MessengerHost host = WifiRouteTest.online(a, true);
+        poll(host, SessionOwnershipTest.RETRYING);
+        WifiRouteTest.connected(b);
+        AttendedRecovery page = open(host);
+        page.tap(page.approve);
+        AlertDialog question = page.wifiDialog;
+        SystemClock.offset += 200;
+        question.tap("Approve");
+        check.that(!host.canReconnect() && question.isShowing(), "Wi-Fi: a double tap on Approve Wi-Fi network approves nothing", page.said);
+        read();
+        question.tap("Approve");
+        check.that(host.canReconnect() && !question.isShowing(), "Wi-Fi: a later tap approves the network shown", page.said);
+    }
+
+    /** The newest and the oldest message after a pause, a rotation and a change of size. */
+    static void positions(Check check, double size) throws Exception {
+        ShortScreen.scale = size;
+        String[] rows = new String[14];
+        for (int i = 0; i < rows.length; i++) rows[i] = i % 3 == 1 ? out(i + 1, "delivered") : in(i + 1);
+        rows[13] = message(14, PEER, "Synthetic words that wrap over the card. ".repeat(6), true, "unconfirmed");
+        for (int w = 0; w < 2; w++) for (boolean turn : new boolean[]{false, true}) {
+            String name = Math.round(size * 100) + "%, " + (w == 0 ? "portrait" : "landscape") + (turn ? ", rotated: " : ", away: ");
+            int[] now = WINDOWS[w], then = WINDOWS[turn ? 1 - w : w];
+            // The header takes up to 55% of the window. Its warning can grow on return.
+            int list = now[1] * 45 / 100, later = then[1] * 45 / 100;
+            MessengerHost host = host(MessengerHost.BLE, rows);
+            AttendedRecovery page = open(host);
+            page.frame(now[0], list + 200);
+            page.frame(now[0], list);
+            check.that(page.whole(14) && !page.latest.isEnabled(), name + "the newest status starts in view", page.list.first);
+            page = page.away(turn, 9000);
+            page.frame(then[0], later + 150);
+            page.frame(then[0], later);
+            check.that(page.whole(14) && host.anchor == null, name + "the newest status is in view on return", page.list.first);
+            rows[13] = rows[13].replace("unconfirmed", "delivered");
+            poll(host, saved(rows));
+            page.frame(then[0], later);
+            check.that(page.whole(14) && line(page.card(14)).contains("cknowledged"),
+                    name + "a late proof shows on the newest message", page.list.first);
+            rows[13] = rows[13].replace("delivered", "unconfirmed");
+
+            host = host(MessengerHost.BLE, rows);
+            page = open(host);
+            page.frame(now[0], list);
+            for (int i = 0; i < 80 && (page.list.first > 0 || page.list.shown.get(0).top < 0); i++)
+                page.list.drag(Math.min(200, page.list.first > 0 ? 200 : -page.list.shown.get(0).top));
+            boolean oldest = page.atOldest() && id(1).equals(host.anchor);
+            page = page.away(turn, 9000);
+            page.frame(then[0], later);
+            check.that(oldest && page.atOldest() && page.latest.isEnabled(), name + "the oldest message starts the list on return", page.list.first);
+            String[] more = java.util.Arrays.copyOf(rows, 15);
+            more[14] = in(15);
+            poll(host, saved(more));
+            page.frame(then[0], later);
+            check.that(page.atOldest() && host.incoming.count() == 1 && page.latest.getText().equals("1 new"),
+                    name + "a new message moves no reader", page.latest.getText());
+            page.tap(page.latest);
+            page.frame(then[0], later);
+            check.that(page.card(15) != null && page.card(15).top <= page.list.top0 + page.list.height - page.card(15).height / 2
+                    && host.incoming.count() == 0, name + "the button goes to it", page.list.first);
+            page.tap(page.latest);
+            page.frame(then[0], later);
+            check.that(page.whole(15) && !page.latest.isEnabled(), name + "Latest shows its status", page.list.first);
+        }
+    }
+
+    /** Rotation with the keyboard open: the field, its selection and its first lines come back into view. */
+    static void keyboard(Check check) throws Exception {
+        for (int w = 0; w < 2; w++) for (boolean message : new boolean[]{false, true}) {
+            MessengerHost host = host(MessengerHost.BLE, in(1));
+            draft(host, DRAFT);
+            AttendedRecovery page = open(host), next = null;
+            Bundle state = null;
+            for (AttendedRecovery each = page; ; each = next) {
+                int view = (each == page) == (w == 0) ? 1100 : 240;  // Above the keyboard, upright and on its side.
+                each.editorScroll = new ScrollView(null);
+                each.editorScroll.height = view;
+                View form = new View();
+                form.height = 3000;
+                each.editorScroll.child = form;
+                each.recipient.top = 400;
+                each.recipient.height = 208;
+                each.body.top = 1300;
+                each.body.height = 332;
+                EditText field = message ? each.body : each.recipient;
+                if (each == page) {
+                    field.requestFocus();
+                    field.setSelection(4, 9);
+                    each.editorScroll.scrollTo(0, field.top - 60);
+                    state = each.save();
+                    each.turning = true;
+                    each.pause();
+                    next = new AttendedRecovery(host, folder);
+                    next.resume();
+                    continue;
+                }
+                each.restoreEditor(state.inner);
+                for (Runnable r : each.editorScroll.posts) r.run();
+                int seen = field.top - each.editorScroll.scrolled;
+                check.that(field.focus && field.start == 4 && field.end == 9 && seen >= 0 && seen + 100 <= view && host.draft.equals(DRAFT)
+                        && sends() == 0, "rotation to " + (w == 0 ? "landscape" : "portrait") + " keeps the "
+                        + (message ? "message" : "address") + " field, its selection and the draft", seen);
+                break;
+            }
+        }
+    }
+
+    /** Estimates from the fitted model, not S20 bounds: can a second tap in the same place land on the new button? */
+    static void places(Check check) throws Exception {
+        for (double size : new double[]{1, 1.5}) for (int[] window : WINDOWS) {
+            ShortScreen.scale = size;
+            MessengerHost host = host(MessengerHost.BLE, in(1), in(3), in(4), in(5), out(2, "unconfirmed"));
+            AttendedRecovery page = open(host);
+            page.frame(window[0], window[1] * 3 / 4);
+            int offset = window[1] / 4;
+            ShortScreen editor = new ShortScreen(host, window[0], window[1]);
+            editor.foot();
+            editor.links(false, false);
+            editor.show(null, window[1]);
+            int left = Math.max(page.action.x(), editor.action.x()), right = Math.min(page.action.x() + page.action.width, editor.action.x() + editor.action.width);
+            int top = Math.max(offset + page.action.y(), editor.action.y());
+            int bottom = Math.min(offset + page.action.y() + page.action.height, editor.action.y() + editor.action.height);
+            View card = page.card(2);
+            int cardTop = offset + page.list.y() + card.top, cardBottom = cardTop + card.height;
+            page.card(2).click.onClick(card);
+            ScrollView view = page.cardRetryDialog.view;
+            view.measure(Math.min(window[0], 2240) - 128, (window[1] - 128) | View.MeasureSpec.AT_MOST);
+            View retry = null;
+            for (View v : ((LinearLayout) view.child).children) if (v instanceof Button) retry = v;
+            int at = (window[1] - view.height) / 2 + retry.y() - view.y();
+            System.out.println("     " + Math.round(size * 100) + "% " + window[0] + " x " + window[1] + ": Resume draft and Send message share "
+                    + (right - left) + " x " + (bottom - top) + " px. Newest card " + cardTop + ".." + cardBottom + ", Retry " + at + ".."
+                    + (at + retry.height) + (view.child.height > view.height ? ", scrolled out at first" : ""));
+            check.that(right - left >= 400 && bottom - top >= 100, Math.round(size * 100) + "%, " + window[0]
+                    + " wide: Send message stands where Resume draft was", (right - left) + " x " + (bottom - top));
+        }
+    }
+
+    public static void main(String[] args) {
+        try {
+            Python.reply = action -> {
+                if (action.equals("send")) sent = Python.args;
+                return replies.getOrDefault(action, "{\"ok\":true}");
+            };
+            folder = DraftKeeperTest.folder();
+            ShortScreen.scale = 1;
+            Check check = new Check("AttendedRecovery");
+            for (int mode : new int[]{MessengerHost.TCP, MessengerHost.WIFI, MessengerHost.BLE}) {
+                String name = LinkStatusTest.NAMES[mode] + ": ";
+                for (boolean turn : new boolean[]{false, true}) interrupted(check, name + (turn ? "rotated: " : "away: "), mode, turn);
+                for (boolean editor : new boolean[]{false, true}) lateProof(check, name + (editor ? "editor: " : "card: "), mode, editor);
+                changedMeanwhile(check, name, mode);
+                fastTaps(check, name, mode);
+            }
+            for (boolean turn : new boolean[]{false, true}) approval(check, turn);
+            fastApproval(check);
+            places(check);
+            for (double size : new double[]{1, 1.5}) positions(check, size);
+            keyboard(check);
+            DraftKeeperTest.wipe(folder);
+            check.done();
+        } catch (Throwable failure) {
+            failure.printStackTrace();
+            System.exit(1);
+        }
+        System.exit(0);
+    }
+}

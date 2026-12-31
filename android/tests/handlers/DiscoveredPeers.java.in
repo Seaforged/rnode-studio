@@ -1,0 +1,501 @@
+package org.seaforged.rnode.messenger;
+
+import static org.seaforged.rnode.messenger.MessengerHostTest.poll;
+import static org.seaforged.rnode.messenger.MessengerHostTest.replies;
+import static org.seaforged.rnode.messenger.MessengerHostTest.session;
+import static org.seaforged.rnode.messenger.MessengerHostTest.settle;
+import static org.seaforged.rnode.messenger.PeerListTest.heard;
+import static org.seaforged.rnode.messenger.PeerListTest.lookup;
+import static org.seaforged.rnode.messenger.PeerListTest.snapshot;
+
+import android.os.Build;
+import android.os.SystemClock;
+import com.chaquo.python.Python;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+/**
+ * The Discovered peers and route lookup handlers of MainActivity, cut from its source by test_android.py and run
+ * against the real MessengerHost, PeerList and Ux. The widgets are stand-ins: a tree of views, and a dialog that
+ * closes at once and runs its dismiss listener later, as Android does. The engine is scripted with synthetic
+ * snapshots written to the frozen contract: the engine half is another lane's and is not present. This shows what
+ * the handlers decide for an order of events. It measures no layout or touch, and nothing was heard on a radio.
+ */
+public final class DiscoveredPeers implements MessengerHost.Listener {
+    static final String A = "aa".repeat(16), B = "bb".repeat(16), C = "cc".repeat(16), OWN = PeerListTest.OWN;
+
+    // ---- stand-ins ----
+    static class TextUtils { static boolean equals(CharSequence a, CharSequence b) { return Objects.equals(a, b); } }
+    interface DialogInterface {}
+    interface OnClick { void click(DialogInterface tapped, int which); }
+    interface OnDismiss { void dismissed(DialogInterface closed); }
+    static class View {
+        static final int GONE = 8, VISIBLE = 0, INVISIBLE = 4, ACCESSIBILITY_LIVE_REGION_POLITE = 1;
+        interface OnClickListener { void onClick(View v); }
+        ViewGroup parent;
+        int visibility, minimum;
+        boolean enabled = true;
+        ViewGroup getParent() { return parent; }
+        void setVisibility(int v) { visibility = v; }
+        void setAccessibilityLiveRegion(int mode) {}
+        void setMinimumHeight(int height) { minimum = height; }
+        View top() { View v = this; while (v.parent != null) v = v.parent; return v; }
+    }
+    static class ViewGroup extends View {
+        final List<View> children = new ArrayList<>();
+        void addView(View v) { v.parent = this; children.add(v); }
+        void addView(View v, Object spec) { addView(v); }
+        void removeAllViews() { for (View v : children) v.parent = null; children.clear(); }
+        void setPadding(int l, int t, int r, int b) {}
+        void setBackgroundColor(int color) {}
+    }
+    static class LinearLayout extends ViewGroup {
+        static class LayoutParams {
+            LayoutParams(int width, int height, float weight) {}
+        }
+    }
+    static class ScrollView extends ViewGroup {
+        int y;
+        ScrollView(Object owner) {}
+        void setScrollbarFadingEnabled(boolean fading) {}
+        void scrollTo(int x, int to) { y = to; }
+    }
+    static class TextView extends View {
+        String label = "";
+        void setAccessibilityHeading(boolean heading) {}
+        CharSequence getText() { return label; }
+        void setText(String value) { label = value; }
+    }
+    static class Button extends TextView {
+        OnClickListener handler;
+        void setSingleLine(boolean single) {}
+        void setEllipsize(Object where) {}
+    }
+    static final List<AlertDialog> closing = new ArrayList<>();
+    static class AlertDialog implements DialogInterface {
+        boolean visible;
+        String title, message;
+        View view;
+        OnClick positive;
+        OnDismiss listener;
+        void show() { visible = true; }
+        void dismiss() { if (visible) { visible = false; closing.add(this); } }
+        void cancel() { dismiss(); }
+        boolean isShowing() { return visible; }
+        void setOnDismissListener(OnDismiss l) { listener = l; }
+        static class Builder {
+            final AlertDialog made = new AlertDialog();
+            Builder(Object owner) {}
+            Builder setTitle(String t) { made.title = t; return this; }
+            Builder setMessage(String m) { made.message = m; return this; }
+            Builder setView(View v) { made.view = v; return this; }
+            Builder setNegativeButton(String t, OnClick no) { return this; }
+            Builder setPositiveButton(String t, OnClick yes) { made.positive = yes; return this; }
+            AlertDialog create() { return made; }
+            AlertDialog show() { made.show(); return made; }
+        }
+    }
+    /** The posted dismiss messages run. */
+    static void delivered() {
+        for (AlertDialog d : new ArrayList<>(closing)) if (d.listener != null) d.listener.dismissed(d);
+        closing.clear();
+    }
+    static final class Metrics { final int heightPixels = 1440; Metrics getDisplayMetrics() { return this; } }
+    Metrics getResources() { return new Metrics(); }
+    LinearLayout column() { return new LinearLayout(); }
+    LinearLayout row() { return new LinearLayout(); }
+    Object weighted() { return null; }
+    int dp(int x) { return x; }
+    TextView text(String s, int size, int color, boolean bold) { TextView t = new TextView(); t.label = s; return t; }
+    Button button(String label, boolean primary, View.OnClickListener handler) {
+        Button b = new Button();
+        b.label = label;
+        b.handler = handler;
+        return b;
+    }
+    void add(ViewGroup parent, View v, int gap) { parent.addView(v); }
+    void enable(View v, boolean on) { v.enabled = on; }
+    /** The scrolled question of the Activity, as a plain column. */
+    LinearLayout reviewed(AlertDialog.Builder ask, String heading, String message) {
+        LinearLayout content = column();
+        ask.setTitle(heading).setMessage(message).setView(content);
+        return content;
+    }
+    class Field {
+        void setText(String value) {
+            // The editor's TextWatcher: the typed value, the draft's destination rule, then the route line.
+            app.recipient = value;
+            app.draftRecipient.observe(Ux.address(value), app.draft);
+            refreshRoute();
+        }
+        int length() { return app.recipient.length(); }
+        void setSelection(int at) {}
+    }
+
+    // ---- the fields of MainActivity the handlers use ----
+    static final int BG = 0, INK = 0, MINT = 0, MUTED = 0;
+    MessengerHost app;
+    int screen = 2;
+    boolean finishing;
+    long sendShownAt, peersShownAt;
+    final List<String> toasts = new ArrayList<>();
+    AlertDialog senderDialog, changeDialog, peerDialog, routeDialog, sendDialog;
+    MessengerHost.RouteReview routeReview;
+    LinearLayout senderList, peerRows;
+    TextView sendersChanged, peersChanged;
+    final ArrayList<String> shownSenderIds = new ArrayList<>(), shownPeers = new ArrayList<>();
+    final View choose = new View();
+    final Button discover = new Button(), route = new Button();
+    Button listen;
+    final TextView routeLine = new TextView();
+    final Field recipient = new Field();
+    Object review;
+    boolean isFinishing() { return finishing; }
+    void toast(String s) { toasts.add(s); }
+    void reveal(Object v) {}
+    static String when(long seconds) { return "then"; }
+    /** As far as these handlers depend on MainActivity.changed. */
+    @Override public void changed(String event) {
+        EXTRACTED_STOP
+        if (app.state == null) return;
+        refreshSenders();
+        EXTRACTED_CHANGED
+    }
+
+    // ---- cut from MainActivity.java, unedited ----
+    EXTRACTED_GUARD
+    EXTRACTED_SENDERS
+    EXTRACTED_ACTION
+    EXTRACTED_PEERS
+    void pause() {
+        EXTRACTED_LEAVE
+        EXTRACTED_PAUSE
+        app.listener = null;
+    }
+
+    // ---- fingers ----
+    static void walk(View v, List<TextView> found) {
+        if (v instanceof TextView) found.add((TextView) v);
+        if (v instanceof ViewGroup) for (View child : ((ViewGroup) v).children) walk(child, found);
+    }
+    List<Button> rows() {
+        List<Button> rows = new ArrayList<>();
+        for (View v : peerRows.children) if (v instanceof Button) rows.add((Button) v);
+        return rows;
+    }
+    Button down(int row) { return rows().get(row); }
+    /** Android cancels a press when its view has left the window. */
+    static void up(Button pressed, AlertDialog in) {
+        if (in.isShowing() && pressed.top() == in.view) pressed.handler.onClick(pressed);
+    }
+    void tap(int row) { up(down(row), peerDialog); }
+    static Button named(AlertDialog in, String label) {
+        List<TextView> found = new ArrayList<>();
+        walk(in.view, found);
+        for (TextView v : found) if (v instanceof Button && v.label.startsWith(label)) return (Button) v;
+        throw new AssertionError("no " + label + " button");
+    }
+    void press(AlertDialog in, String label) { up(named(in, label), in); }
+    boolean notice() { return peersChanged != null && peersChanged.visibility == View.VISIBLE; }
+    /** Addresses on screen, by the first two characters of each row. */
+    String shown() {
+        StringBuilder out = new StringBuilder();
+        for (Button b : rows()) out.append(b.label, 0, 2).append(' ');
+        return out.toString().trim();
+    }
+    String words() {
+        List<TextView> found = new ArrayList<>();
+        walk(peerDialog.view, found);
+        StringBuilder out = new StringBuilder();
+        for (TextView v : found) out.append(v.label).append('\n');
+        return out.toString();
+    }
+    /** Time passes and a status arrives, as every two seconds on the phone. */
+    void later(String status) throws Exception {
+        SystemClock.offset += 1100;
+        poll(app, status);
+    }
+
+    // ---- synthetic sessions ----
+    static final String DRAFT = "Synthetic draft", OFF = snapshot(false, "null"),
+            AB = snapshot(true, "null", heard(A), PeerListTest.peer(B, "\"Synthetic Bo\"", 90, "known", "1", false));
+    static DiscoveredPeers open;
+    static DiscoveredPeers editor(String to, String text, String status) throws Exception {
+        DiscoveredPeers s = new DiscoveredPeers();
+        s.app = session(MessengerHost.TCP, status);
+        s.app.listener = s;
+        s.app.composing = true;
+        s.app.recipient = to;
+        s.app.draft = text;
+        s.app.draftRecipient.observe(Ux.address(to), text);
+        poll(s.app, status);
+        closing.clear();
+        Python.calls.clear();
+        open = s;
+        s.changed("view");
+        return s;
+    }
+    /** The list, read and a second old. */
+    static DiscoveredPeers opened(String to, String text, String status) throws Exception {
+        DiscoveredPeers s = editor(to, text, status);
+        s.openPeers();
+        s.later(status);
+        return s;
+    }
+    static long calls(String name) { return Python.calls.stream().filter(c -> c.equals("messenger." + name)).count(); }
+
+    interface Case { void run() throws Exception; }
+    static int failures;
+    static void test(String name, Case body) throws Exception {
+        String why = null;
+        try {
+            body.run();
+            for (String call : Python.calls) that(!call.contains(".send") && !call.contains(".announce"), "engine action " + call);
+            that(DRAFT.equals(open.app.draft), "the draft text changed");
+        } catch (AssertionError | RuntimeException failure) {
+            why = failure.toString();
+            failures++;
+        }
+        System.out.println((why == null ? "PASS " : "FAIL ") + "DiscoveredPeers " + name + (why == null ? "" : ": " + why));
+        replies.put("shutdown", "{\"ok\":true}");
+        replies.remove("set_discovery");
+        replies.remove("request_peer_path");
+        open.app.stop();
+        if (open.app.busy) settle();
+        android.os.Handler.posted.clear();
+    }
+    static void that(boolean ok, String seen) { if (!ok) throw new AssertionError(seen); }
+    static void filled(DiscoveredPeers s, String peer) {
+        that(peer.equals(s.app.recipient), "filled " + s.app.recipient + ", expected " + peer);
+    }
+
+    static void all() throws Exception {
+        test("the list opens with listening off, and opening or refreshing asks the engine nothing", () -> {
+            DiscoveredPeers s = opened("", DRAFT, OFF);
+            that(s.listen.label.startsWith("Listening: off") && s.rows().isEmpty() && s.words().contains("Listening is off.")
+                    && s.words().contains("not verified"), s.words());
+            s.press(s.peerDialog, "Refresh list");
+            that(Python.calls.equals(List.of("messenger.status")), "asked " + Python.calls);
+        });
+        test("a second tap as the list opens does not turn listening on, and a read tap turns it on once", () -> {
+            DiscoveredPeers s = editor("", DRAFT, OFF);
+            s.openPeers();
+            s.press(s.peerDialog, "Listening");
+            that(calls("set_discovery") == 0 && s.toasts.size() == 1, "asked " + Python.calls);
+            s.later(OFF);
+            replies.put("set_discovery", snapshot(true, "null"));
+            s.press(s.peerDialog, "Listening");
+            s.press(s.peerDialog, "Listening");
+            settle();
+            that(calls("set_discovery") == 1 && Boolean.TRUE.equals(Python.args[0]) && s.listen.label.startsWith("Listening: on")
+                    && s.words().contains("Nobody heard yet.") && !s.notice(), Python.calls + " / " + s.words());
+            s.press(s.peerDialog, "Listening");
+            that(calls("set_discovery") == 1, "the changed button answered a tap aimed at the old one");
+        });
+        test("turning listening off empties the rows at once, and a refusal leaves them", () -> {
+            DiscoveredPeers s = opened("", DRAFT, AB);
+            replies.put("set_discovery", "{\"ok\":false,\"error\":\"Synthetic refusal.\"}");
+            s.press(s.peerDialog, "Listening");
+            settle();
+            that("aa bb".equals(s.shown()) && s.listen.label.startsWith("Listening: on") && s.app.error == null
+                    && s.toasts.equals(List.of("Listening is unchanged. Synthetic refusal.")),
+                    "rows " + s.shown() + " / " + s.app.error + " / " + s.toasts);
+            s.later(AB);
+            replies.put("set_discovery", OFF);
+            s.press(s.peerDialog, "Listening");
+            settle();
+            that(Boolean.FALSE.equals(Python.args[0]) && s.rows().isEmpty() && s.listen.label.startsWith("Listening: off"),
+                    "rows " + s.shown());
+        });
+        test("rows show whole addresses and hold still until Refresh list", () -> {
+            DiscoveredPeers s = opened("", DRAFT, AB);
+            that("aa bb".equals(s.shown()) && s.down(0).label.startsWith(Ux.grouped(A) + "\n")
+                    && s.down(1).label.contains("Unverified name: Synthetic Bo") && !s.notice(), s.words());
+            s.later(snapshot(true, "null", heard(C), heard(A)));
+            that("aa bb".equals(s.shown()) && s.notice(), "rows " + s.shown() + ", notice " + s.notice());
+            s.press(s.peerDialog, "Refresh list");
+            that("aa cc".equals(s.shown()) && !s.notice() && Python.calls.stream().allMatch("messenger.status"::equals),
+                    "rows " + s.shown() + " / " + Python.calls);
+        });
+        test("a row fills its own address, sends nothing and guards Send", () -> {
+            DiscoveredPeers s = opened("", DRAFT, AB);
+            Button pressed = s.down(1);
+            s.later(snapshot(true, "null", heard(B), heard(C), heard(A)));
+            up(pressed, s.peerDialog);
+            filled(s, B);
+            that(!s.peerDialog.isShowing() && s.changeDialog == null
+                    && Ux.justShown(s.sendShownAt, SystemClock.elapsedRealtime()), "list or Send left open");
+        });
+        test("a second tap as the list opens chooses nobody", () -> {
+            DiscoveredPeers s = editor("", DRAFT, AB);
+            s.openPeers();
+            s.tap(0);
+            filled(s, "");
+            that(s.peerDialog.isShowing() && s.toasts.size() == 1, "said " + s.toasts);
+        });
+        test("a draft addressed elsewhere is asked about, Cancel keeps it and a read answer changes it", () -> {
+            DiscoveredPeers s = opened(C, DRAFT, AB);
+            s.tap(0);
+            AlertDialog ask = s.changeDialog;
+            that(ask != null && ask.message.contains(Ux.grouped(A)) && ask.message.contains("not verified"), "no question");
+            ask.positive.click(ask, -1);
+            filled(s, C);
+            ask.cancel();
+            ask.positive.click(ask, -1);
+            delivered();
+            filled(s, C);
+            that(C.equals(s.app.draftRecipient.original()) && s.changeDialog == null, "the confirmed address changed");
+            s.openPeers();
+            s.later(AB);
+            s.tap(0);
+            SystemClock.offset += 1100;
+            s.changeDialog.positive.click(s.changeDialog, -1);
+            filled(s, A);
+            that(A.equals(s.app.draftRecipient.original()), "not confirmed");
+        });
+        test("an address no longer heard, listening off or another identity is refused with the list open", () -> {
+            for (String next : new String[]{snapshot(true, "null", heard(B)), snapshot(false, "null", heard(A), heard(B)),
+                    AB.replace(OWN, C)}) {
+                DiscoveredPeers s = opened("", DRAFT, AB);
+                s.later(next);
+                s.tap(0);
+                filled(s, "");
+                that(s.peerDialog.isShowing() && s.changeDialog == null && s.toasts.size() == 1, "said " + s.toasts);
+                s.pause();
+            }
+        });
+        test("an answer given after the address left the list changes nothing", () -> {
+            DiscoveredPeers s = opened(C, DRAFT, AB);
+            s.tap(0);
+            s.later(snapshot(true, "null", heard(B)));
+            s.changeDialog.positive.click(s.changeDialog, -1);
+            filled(s, C);
+        });
+        test("pause, a new editor and Stop leave no row, switch or question to tap", () -> {
+            for (String way : new String[]{"pause", "inbox", "finishing", "stop"}) {
+                DiscoveredPeers s = opened(C, DRAFT, AB);
+                Button row = s.down(0), toggle = named(s.peerDialog, "Listening"), again = named(s.peerDialog, "Refresh list");
+                if (way.equals("pause")) s.pause();
+                else if (way.equals("inbox")) s.screen = 1;
+                else if (way.equals("finishing")) s.finishing = true;
+                else s.app.stop();
+                Python.calls.clear();
+                row.handler.onClick(row);
+                toggle.handler.onClick(toggle);
+                again.handler.onClick(again);
+                delivered();
+                filled(s, C);
+                boolean closed = way.equals("pause") || way.equals("stop");
+                that(s.changeDialog == null && calls("set_discovery") == 0 && (closed || "aa bb".equals(s.shown())),
+                        way + ": " + Python.calls);
+                if (closed) that(s.peerDialog == null && s.peerRows == null && s.shownPeers.isEmpty(), way + ": list kept");
+                if (way.equals("stop")) settle();
+            }
+        });
+        test("a dismissal delivered late leaves a reopened list alone", () -> {
+            DiscoveredPeers s = opened("", DRAFT, AB);
+            AlertDialog first = s.peerDialog;
+            s.press(first, "Cancel");
+            s.openPeers();
+            that(s.peerDialog == first && !first.isShowing(), "reopened over the closing list");
+            // A pause forgets the list before Android has delivered its dismissal.
+            s.pause();
+            s.app.listener = s;
+            s.openPeers();
+            AlertDialog current = s.peerDialog;
+            delivered();
+            that(s.peerDialog == current && "aa bb".equals(s.shown()), "an old dismissal cleared the open list");
+        });
+
+        // The route lookup: its own button, question and line. Never Send.
+        test("the route button belongs to a whole address that is not this phone's", () -> {
+            DiscoveredPeers s = editor("", DRAFT, AB);
+            that(s.route.visibility == View.GONE && s.routeLine.visibility == View.GONE, "offered with no address");
+            s.recipient.setText(A.substring(1));
+            s.recipient.setText(OWN);
+            that(s.route.visibility == View.GONE, "offered for this phone's address");
+            s.confirmRoute();
+            that(s.routeDialog == null, "asked about this phone's address");
+            s.recipient.setText(Ux.grouped(A));
+            that(s.route.visibility == View.VISIBLE && s.route.enabled, "not offered for a whole address");
+        });
+        test("one read tap requests one route with no message, and the second tap finds nothing to press", () -> {
+            for (boolean refresh : new boolean[]{false, true}) {
+                DiscoveredPeers s = editor(A, DRAFT, AB);
+                s.confirmRoute();
+                AlertDialog ask = s.routeDialog;
+                String label = refresh ? "Forget stored route" : "Look up route";
+                that(ask != null && ask.message.contains(Ux.grouped(A)) && ask.message.contains("not delivery"), "no question");
+                s.press(ask, label);
+                that(calls("request_peer_path") == 0 && s.toasts.size() == 1 && ask.isShowing(), "answered unread");
+                s.later(AB);
+                replies.put("request_peer_path", snapshot(true, lookup(A, "waiting", 30, true, refresh), heard(A)));
+                Button answer = named(ask, label);
+                s.press(ask, label);
+                answer.handler.onClick(answer);
+                s.press(ask, label);
+                settle();
+                that(calls("request_peer_path") == 1 && A.equals(Python.args[0]) && Boolean.valueOf(refresh).equals(Python.args[1])
+                        && s.routeDialog == null && s.toasts.size() == 1 && s.routeLine.visibility == View.VISIBLE
+                        && s.routeLine.label.contains("Route requested.") && A.equals(s.app.recipient) && s.app.composing
+                        && Ux.justShown(s.sendShownAt, SystemClock.elapsedRealtime()), Python.calls + " / " + s.routeLine.label);
+            }
+        });
+        test("each lookup status is worded under its address and never under another", () -> {
+            DiscoveredPeers s = editor(A, DRAFT, AB);
+            String[][] words = {{"waiting", "Waiting up to"}, {"known", "is stored"}, {"expired", "No route was found"},
+                    {"offline", "was offline"}, {"blocked", "Route not requested"}};
+            for (String[] word : words) {
+                s.later(snapshot(true, lookup(A, word[0], 12, true, false), heard(A)));
+                that(s.routeLine.visibility == View.VISIBLE && s.routeLine.label.contains(word[1]), word[0] + ": " + s.routeLine.label);
+                that(s.app.error == null, "the Send notice says " + s.app.error);
+            }
+            s.recipient.setText(B);
+            that(s.routeLine.visibility == View.GONE, "shown under another address: " + s.routeLine.label);
+            that(calls("request_peer_path") == 0, "a status looked up a route");
+        });
+        test("the route question closes when its address or session changes, and after pause or Stop", () -> {
+            for (String way : new String[]{"edited", "identity", "recovered", "pause", "stop"}) {
+                DiscoveredPeers s = editor(A, DRAFT, AB);
+                s.confirmRoute();
+                AlertDialog ask = s.routeDialog;
+                Button answer = named(ask, "Look up route");
+                s.later(AB);
+                if (way.equals("edited")) { s.recipient.setText(B); s.later(AB); }
+                else if (way.equals("identity")) s.later(AB.replace(OWN, C));
+                else if (way.equals("recovered")) s.later(AB.replace("\"reconnects\":0", "\"reconnects\":2"));
+                else if (way.equals("pause")) s.pause();
+                else s.app.stop();
+                that(!ask.isShowing() && s.routeDialog == null, way + ": the question stayed open");
+                that(way.equals("pause") || way.equals("stop") || s.toasts.size() == 1, way + ": said " + s.toasts);
+                Python.calls.clear();
+                answer.handler.onClick(answer);
+                that(calls("request_peer_path") == 0, way + ": " + Python.calls);
+                if (way.equals("stop")) settle();
+            }
+        });
+        test("an engine refusal is said under the address, not in the Send notice", () -> {
+            DiscoveredPeers s = editor(A, DRAFT, AB);
+            s.confirmRoute();
+            s.later(AB);
+            replies.put("request_peer_path", "{\"ok\":false,\"error\":\"Synthetic refusal.\"}");
+            s.press(s.routeDialog, "Look up route");
+            settle();
+            that("Synthetic refusal.".equals(s.routeLine.label) && s.app.error == null, s.routeLine.label + " / " + s.app.error);
+        });
+    }
+
+    public static void main(String[] args) {
+        try {
+            Python.reply = action -> replies.getOrDefault(action, "{\"ok\":true}");
+            all();
+            System.exit(failures == 0 ? 0 : 1);
+        } catch (Throwable failure) {
+            failure.printStackTrace();
+            System.exit(2);
+        }
+    }
+}

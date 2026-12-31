@@ -1,0 +1,321 @@
+package org.seaforged.rnode.messenger;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.seaforged.rnode.messenger.ShortScreen.Button;
+import org.seaforged.rnode.messenger.ShortScreen.Gravity;
+import org.seaforged.rnode.messenger.ShortScreen.LinearLayout;
+import org.seaforged.rnode.messenger.ShortScreen.TextView;
+import org.seaforged.rnode.messenger.ShortScreen.Typeface;
+import org.seaforged.rnode.messenger.ShortScreen.View;
+
+import static org.seaforged.rnode.messenger.UnsavedHistoryTest.*;
+
+/**
+ * The Saved messages screen of MainActivity: its page, list, cards, pre-draw correction and saved position, cut from
+ * the source. ListView is a stand-in that follows Android's fill, clip-to-padding and resize rules. Text heights
+ * are fitted to a Galaxy S20. It shows where a line is laid out and clipped. It draws no letters. A phone decides.
+ */
+public final class SavedEdge {
+    // Galaxy S20 at 4 px per dp: 3200 x 1440, 104 px above the content and 192 px of navigation below it.
+    static final int DENSITY = 4, TOP = 104, WINDOW = 3200 - TOP - 192, SAVED = 5;
+    // The edge of every rectangle in the Direct 63 trials, also of buttons that reach below it: the content's height
+    // counted from the top of the display instead of from the content.
+    static final int REPORTED = WINDOW;
+
+    interface ViewTreeObserver { interface OnPreDrawListener { boolean onPreDraw(); } }
+    static final class Observer {
+        void addOnPreDrawListener(ViewTreeObserver.OnPreDrawListener l) {}
+        void removeOnPreDrawListener(ViewTreeObserver.OnPreDrawListener l) {}
+    }
+    interface OnScrollListener {
+        int SCROLL_STATE_IDLE = 0;
+        void onScrollStateChanged(AbsListView v, int state);
+        void onScroll(AbsListView v, int first, int visible, int count);
+    }
+    static class AbsListView extends ViewGroup { interface OnScrollListener extends SavedEdge.OnScrollListener {} }
+    static class ViewGroup extends View {
+        static final int FOCUS_BEFORE_DESCENDANTS = 1;
+        static final class LayoutParams { static final int MATCH_PARENT = -1, WRAP_CONTENT = -2; }
+    }
+    abstract static class BaseAdapter {
+        abstract int getCount();
+        abstract View getView(int position, View recycled, ViewGroup parent);
+        void notifyDataSetChanged() {}
+    }
+    static class DateFormat { static String format(String as, Date at) { return "Dec 26, 2026 09:49"; } }
+    static final class Bundle extends HashMap<String, Integer> { void putInt(String k, int v) { put(k, v); } }
+    static final class R { static final class string {
+        static final String saved_messages = "Saved messages", saved_offline = "Offline · Read only", back_to_setup = "",
+                saved_empty = "", saved_incomplete = "This list may be incomplete. Messenger may not have saved an earlier "
+                + "session. Ask your contact before you write a message again.";
+    } }
+
+    /** Android's ListView for a list stacked from the bottom, in touch mode. */
+    static class ListView extends AbsListView {
+        static final int SCROLL_STATE_IDLE = 0;
+        private BaseAdapter cards;
+        final List<View> shown = new ArrayList<>();
+        int first, divider, at = -1, atTop, lastWidth, lastHeight, corrections;
+        OnScrollListener scroll;
+        ListView(Object context) {}
+        void setDivider(Object none) {}
+        void setDividerHeight(int px) { divider = px; }
+        void setStackFromBottom(boolean on) { if (!on) throw new AssertionError(); }
+        void setOnScrollListener(OnScrollListener l) { scroll = l; }
+        void setAdapter(BaseAdapter a) { cards = a; }
+        BaseAdapter getAdapter() { return cards; }
+        void setSelection(int position) { setSelectionFromTop(position, 0); }
+        void setSelectionFromTop(int position, int y) { at = position; atTop = top0 + y; }
+        int getCount() { return cards.getCount(); }
+        int getChildCount() { return shown.size(); }
+        View getChildAt(int i) { return shown.get(i); }
+        int getFirstVisiblePosition() { return first; }
+        int getLastVisiblePosition() { return first + shown.size() - 1; }
+        Observer getViewTreeObserver() { return new Observer(); }
+        protected void onAttachedToWindow() {}
+        protected void onDetachedFromWindow() {}
+        protected void onSizeChanged(int w, int h, int oldW, int oldH) {
+            if (!shown.isEmpty()) { at = first; atTop = shown.get(0).top; }  // rememberSyncState
+        }
+        final int end() { return height - bottom0; }
+        private View make(int position) {
+            View card = cards.getView(position, null, this);
+            card.measure(width - left0 - right0, 0);
+            card.parent = this;
+            return card;
+        }
+        private void up() {
+            while (first > 0 && shown.get(0).top - divider > top0) {
+                View card = make(--first);
+                card.top = shown.get(0).top - divider - card.height;
+                shown.add(0, card);
+            }
+        }
+        private void down() {
+            while (getLastVisiblePosition() < getCount() - 1 && last().getBottom() + divider < end()) {
+                View card = make(getLastVisiblePosition() + 1);
+                card.top = last().getBottom() + divider;
+                shown.add(card);
+            }
+        }
+        final View last() { return shown.get(shown.size() - 1); }
+        private void shift(int by) { for (View card : shown) card.top += by; }
+        void layout() {
+            if (lastWidth != width || lastHeight != height) {
+                int w = lastWidth, h = lastHeight;
+                lastWidth = width;
+                lastHeight = height;
+                onSizeChanged(width, height, w, h);
+            }
+            if (at < 0 && !shown.isEmpty()) { at = first; atTop = shown.get(0).top; }
+            shown.clear();
+            first = at < 0 ? getCount() - 1 : at;
+            View card = make(first);
+            card.top = at < 0 ? end() - card.height : atTop;
+            shown.add(card);
+            if (at >= 0) down();
+            // Stacked from the bottom: a gap below the last card is closed, a card that is too low stays there.
+            shift(Math.max(0, end() - last().getBottom() + (getLastVisiblePosition() < getCount() - 1 ? -divider : 0)));
+            up();
+            int gap = shown.get(0).top - top0;
+            if (first == 0 && gap > 0 && last().getBottom() > end()) shift(-Math.min(gap, last().getBottom() - end()));
+            at = -1;
+        }
+        void drag(int by) {
+            scroll.onScrollStateChanged(this, 1);
+            shift(by);
+            up();
+            while (last().top > end()) shown.remove(shown.size() - 1);
+            scroll.onScrollStateChanged(this, SCROLL_STATE_IDLE);
+        }
+    }
+
+    static final int INK = 0, MINT = 0, MUTED = 0, ALERT = 0, SENT = 0, CARD = 0, EDGE = 0;
+    final MessengerHost app;
+    final LinearLayout root = new LinearLayout(true);
+    int screen = SAVED, historyFirst = -1, historyOffset;
+    SavedList history;
+
+    SavedEdge(MessengerHost app, Bundle state) {
+        this.app = app;
+        if (state != null) {
+            historyFirst = state.getOrDefault("historyFirst", -1);
+            historyOffset = state.getOrDefault("historyOffset", 0);
+        }
+        savedMessages();
+    }
+
+    void handleBack() {}
+    String getString(String s) { return s; }
+    int dp(int x) { return x * DENSITY; }
+    Object shape(int color, int edge) { return null; }
+    static String when(long at) { return ""; }
+    LinearLayout column() { return new LinearLayout(true); }
+    LinearLayout row() { return new LinearLayout(false); }
+    LinearLayout.LayoutParams weighted() { return new LinearLayout.LayoutParams(0, -2, 1); }
+    TextView text(String s, int size, int color, boolean bold) { return new TextView(s, size, .467); }
+    Button button(String title, boolean primary, View.OnClickListener handler) {
+        Button b = new Button(title, 14);
+        b.setMinHeight(dp(48));
+        b.setPadding(dp(4), dp(7), dp(4), dp(7));
+        return b;
+    }
+    void add(LinearLayout parent, View v, int gap) {
+        LinearLayout.LayoutParams spec = new LinearLayout.LayoutParams(-1, -2);
+        spec.topMargin = dp(gap);
+        parent.addView(v, spec);
+    }
+
+    EXTRACTED_PAGE
+
+    EXTRACTED_LIST
+
+    final class InboxAdapter extends BaseAdapter {
+        JSONArray rows;
+        int getCount() { return rows.length(); }
+        View getView(int position, View recycled, ViewGroup parent) {
+            JSONObject m = rows.optJSONObject(position);
+            boolean out = m.optBoolean("outgoing");
+            String peer = m.optString("peer");
+            LinearLayout card = column();
+            EXTRACTED_CARD
+        }
+    }
+
+    Bundle save() {
+        Bundle state = new Bundle();
+        EXTRACTED_SAVE
+        return state;
+    }
+
+    /** One window size, measured, laid out and corrected until Android would draw it. */
+    void frame(int width, int height) {
+        root.measure(width, height | View.MeasureSpec.EXACTLY);
+        history.layout();
+        int before = history.corrections;
+        while (!history.onPreDraw()) {
+            if (++history.corrections - before > 4) throw new AssertionError("the correction never settles");
+            history.layout();
+        }
+    }
+
+    // ---- checks ----
+    static final int SIDE = 1440;
+
+    static MessengerHost saved(int older, boolean later, String text) throws Exception {
+        String[] rows = new String[older + (later ? 2 : 1)];
+        for (int i = 0; i < older; i++) rows[i] = i % 3 == 1 ? out(i + 1, "delivered") : in(i + 1);
+        rows[older] = UnsavedHistoryTest.row(900, MessengerHostTest.PEER, text, true, "unconfirmed");
+        if (later) rows[older + 1] = in(901);
+        MessengerHost host = new MessengerHost();
+        host.saved = new JSONObject(UnsavedHistoryTest.saved(rows)).optJSONArray("messages");
+        return host;
+    }
+
+    static View status(View card) { return ((LinearLayout) card).children.get(((LinearLayout) card).children.size() - 1); }
+
+    /** The last line of a card, whole and inside the part of the list Android draws. */
+    static String clipped(SavedList list, int position) {
+        int i = position - list.first;
+        if (i < 0 || i >= list.shown.size()) return "the card is not on screen";
+        View line = status(list.shown.get(i));
+        int top = list.shown.get(i).top + line.top, bottom = top + line.height;
+        TextView label = (TextView) line;
+        line.measure(line.width, 0);
+        return line.height != bottom - top ? label.getText() + " needs " + line.height + " px"
+                : top < list.top0 || bottom > list.end() ? top + ".." + bottom + " outside " + list.top0 + ".." + list.end() : null;
+    }
+
+    static void newest(Check check, String name, SavedEdge page, boolean later) {
+        SavedList list = page.history;
+        int last = list.getCount() - 1;
+        String cut = clipped(list, last);
+        check.that(cut == null, name + ": the final status line is whole", cut);
+        check.that(list.last().getBottom() == list.end(), name + ": no gap and no overlap at the end", list.last().getBottom());
+        check.that(list.corrections <= 4, name + ": the correction ends", list.corrections);
+        if (later && list.last().height + list.divider + list.shown.get(0).height <= list.end()) {
+            cut = clipped(list, last - 1);
+            check.that(cut == null, name + ": the unconfirmed message above it is whole", cut);
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        try {
+            Check check = new Check("SavedEdge");
+            ShortScreen.scale = 1;
+            // The four Direct 63 trials. Rows: list, status top, status height as reported, gap below.
+            for (boolean later : new boolean[]{false, true}) {
+                SavedEdge page = new SavedEdge(saved(12, later, "Synthetic reply"), null);
+                page.frame(SIDE, WINDOW);
+                SavedList list = page.history;
+                View card = list.shown.get(list.shown.size() - (later ? 2 : 1)), line = status(card);
+                int listTop = TOP + list.y(), top = listTop + card.top + line.top, bottom = top + line.height;
+                int height = Math.min(bottom, REPORTED) - top, gap = REPORTED - Math.min(bottom, REPORTED);
+                System.out.println("     later row " + later + ": list " + listTop + ".." + (listTop + list.height) + ", status "
+                        + top + ".." + bottom + ", drawn to " + (listTop + list.end()) + ", reported " + height + " high, gap " + gap);
+                check.that(Math.abs(listTop - 360) <= 4 && Math.abs(height - (later ? 70 : 62)) <= 4
+                        && Math.abs(gap - (later ? 403 : 0)) <= 4, "Direct 63 numbers, later row " + later, height + ", " + gap);
+                check.that(bottom <= listTop + list.end() && clipped(list, list.getCount() - (later ? 2 : 1)) == null,
+                        "the same line is whole in the list, later row " + later, bottom);
+            }
+            String[] texts = {"Synthetic reply", "Synthetic words that wrap over the card. ".repeat(12), "é".repeat(1024)};
+            int[][] windows = {{SIDE, WINDOW}, {2904, 1344}, {2904, 900}};
+            String[] names = {"portrait", "landscape", "narrow landscape"};
+            for (double size : new double[]{1, 1.5}) for (boolean later : new boolean[]{false, true})
+                    for (int t = 0; t < texts.length; t++) for (boolean notice : new boolean[]{false, true}) {
+                ShortScreen.scale = size;
+                MessengerHost host = saved(14, later, texts[t]);
+                if (notice) host.closedEarly(true, false, true, false, false, true);
+                String about = Math.round(size * 100) + "%, text " + t + (later ? ", later row" : "") + (notice ? ", notice" : "");
+                for (int w = 0; w < windows.length; w++) {
+                    // Android can lay the page out before it reports the bars.
+                    for (boolean late : new boolean[]{false, true}) {
+                        SavedEdge page = new SavedEdge(host, null);
+                        if (late) page.frame(windows[w][0], windows[w][1] + 296);
+                        page.frame(windows[w][0], windows[w][1]);
+                        String name = about + ", " + names[w] + (late ? ", late insets" : "");
+                        newest(check, name, page, later);
+                        // Rotation builds a new Activity. Nothing is saved for a reader at the end.
+                        Bundle state = page.save();
+                        check.that(state.isEmpty(), name + ": the end is not an older position", state);
+                        SavedEdge turned = new SavedEdge(host, state);
+                        turned.frame(windows[w == 0 ? 1 : 0][0], windows[w == 0 ? 1 : 0][1]);
+                        newest(check, name + ", rotated", turned, later);
+                        // The same Activity can change size, in split screen or a second layout.
+                        page.frame(windows[w][0] - 200, windows[w][1] - 150);
+                        newest(check, name + ", resized", page, later);
+                    }
+                    // A reader further up stays there, through a resize and a rotation.
+                    SavedEdge page = new SavedEdge(host, null);
+                    page.frame(windows[w][0], windows[w][1]);
+                    int moves = page.history.corrections;
+                    for (int i = 0; i < 40 && page.history.first > 4; i++) page.history.drag(300);
+                    int first = page.history.first, top = page.history.shown.get(0).top;
+                    boolean away = page.history.getLastVisiblePosition() < page.history.getCount() - 1;
+                    page.frame(windows[w][0], windows[w][1]);
+                    boolean still = page.history.first == first && page.history.shown.get(0).top == top;
+                    page.frame(windows[w][0], windows[w][1] - 100);
+                    check.that(away && still && page.history.first == first && page.history.shown.get(0).top == top
+                            && page.history.corrections == moves, about + ", " + names[w] + ": a reader is not moved", first);
+                    Bundle state = page.save();
+                    SavedEdge turned = new SavedEdge(host, state);
+                    turned.frame(windows[w == 0 ? 1 : 0][0], windows[w == 0 ? 1 : 0][1]);
+                    check.that(state.getOrDefault("historyFirst", -1) == first && turned.history.corrections == 0
+                            && turned.history.first <= first && first <= turned.history.getLastVisiblePosition(),
+                            about + ", " + names[w] + ": rotation keeps the reader's message", turned.history.first);
+                }
+            }
+            check.done();
+        } catch (Throwable failure) {
+            failure.printStackTrace();
+            System.exit(1);
+        }
+        System.exit(0);
+    }
+}

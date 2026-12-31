@@ -1,0 +1,108 @@
+package org.seaforged.rnode.messenger;
+
+/** A frame of the recovery form. Geometry and draw scheduling are stand-ins. */
+public final class RecoveryReveal implements MessengerHost.Listener {
+    final MessengerHost app = new MessengerHost();
+    final ViewTreeObserver root = new ViewTreeObserver();
+    final LinearLayout form = new LinearLayout();
+    TextView error = new TextView();
+    int screen;
+    @Override public void changed(String event) {}
+
+    static final class ViewTreeObserver {
+        interface OnPreDrawListener { boolean onPreDraw(); }
+        OnPreDrawListener next;
+        ViewTreeObserver getViewTreeObserver() { return this; }
+        void addOnPreDrawListener(OnPreDrawListener listener) { assert next == null; next = listener; }
+        void removeOnPreDrawListener(OnPreDrawListener listener) { assert next == listener; next = null; }
+        void frame() { assert next.onPreDraw() && next == null; }
+    }
+    static final class LinearLayout {
+        final ScrollView scroll = new ScrollView();
+        Object getParent() { return scroll; }
+    }
+    static final class ScrollView {
+        int height, offset, calls;
+        int getHeight() { return height; }
+        int getScrollY() { return offset; }
+        void scrollTo(int x, int y) { assert x == 0 && y >= 0; offset = y; calls++; }
+    }
+    static final class TextView {
+        int height;
+        int getTop() { return 3100; }
+        int getHeight() { return height; }
+        boolean isShown() { return true; }
+    }
+
+    EXTRACTED_CALLBACK
+
+    RecoveryReveal(boolean radio) {
+        app.listener = this;
+        app.closedEarly(radio, true, true, false, false, true);
+        assert app.hasClosureNotice();
+        revealClosure(form);
+        assert form.scroll.calls == 0; // The first measurement is not available yet.
+    }
+
+    static void position(boolean radio, int viewport, int height) {
+        RecoveryReveal page = new RecoveryReveal(radio);
+        ScrollView scroll = page.form.scroll;
+        scroll.height = viewport;
+        page.error.height = height;
+        page.root.frame();
+        int top = page.error.getTop() - scroll.offset;
+        assert scroll.calls == 1 && top >= 0;
+        if (height > viewport) assert top == 0;
+        else assert top + height <= viewport && Math.abs(top - (viewport - height - top)) <= 1;
+        scroll.offset = 0; // Reader returned to the top, or came back from Saved messages.
+        page.revealClosure(page.form);
+        assert page.root.next == null && scroll.calls == 1;
+    }
+
+    public static void main(String[] args) {
+        position(true, 2800, 507);   // S20 radio warning measured 403 before scrolling, 507 after.
+        position(false, 2800, 365);  // Estimated TCP height from the same 104 px shortfall.
+        position(true, 1250, 1141);
+        position(true, 960, 1590);
+        // Longest notice, with storage. Estimated from 7 and 12 measured lines for the notice of 299 characters.
+        position(true, 2800, 860);
+        position(true, 2800, 2030);
+        position(true, 960, 2030);
+        // The same notice under the reason of a start that failed. Estimated in the same way.
+        position(true, 2800, 1080);
+        position(true, 960, 2460);
+        // A start that failed on the same form. The reader is still at the button that was tapped.
+        for (int[] size : new int[][]{{1344, 460}, {1344, 1900}, {2800, 1080}}) {
+            RecoveryReveal page = new RecoveryReveal(true);
+            page.root.next = null;
+            page.app.error = "Could not connect to the RNode. Check the link.\n\n" + page.app.error;
+            page.form.scroll.height = size[0];
+            page.form.scroll.offset = 2600;
+            page.error.height = size[1];
+            page.placeNotice(page.form, false);
+            page.root.frame();
+            int top = page.error.getTop() - page.form.scroll.offset;
+            assert page.form.scroll.calls == 1 && top >= 0 && top < size[0] : top;
+            assert size[1] > size[0] ? top == 0 : top + size[1] <= size[0] : top;
+        }
+        RecoveryReveal failed = new RecoveryReveal(true);
+        failed.app.error = "Bluetooth start cancelled. No radio settings were sent.\n\n" + failed.app.error;
+        assert failed.app.hasClosureNotice();
+        for (int race = 0; race < 6; race++) {
+            RecoveryReveal page = new RecoveryReveal(true);
+            page.form.scroll.height = 2800;
+            page.error.height = 507;
+            switch (race) {
+                case 0: page.app.listener = null; break;
+                case 1: page.app.error = "Another error"; assert !page.app.hasClosureNotice(); break;
+                case 2: page.error = new TextView(); break;
+                case 3: page.form.scroll.offset = 90; break;
+                case 4: page.app.setupIssue = "Invalid field"; break;
+                case 5: page.app.statusError = "Unavailable"; break;
+            }
+            page.root.frame();
+            assert page.form.scroll.calls == 0;
+        }
+        assert !new MessengerHost().hasClosureNotice();
+    }
+}

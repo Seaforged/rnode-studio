@@ -662,25 +662,39 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     .gps-help {grid-column:1 / -1;display:flex;align-items:flex-start;gap:12px;padding:16px 20px}
     .gps-help svg {flex:none;width:18px;height:18px;color:#7dd3fc;margin-top:2px}
     .gps-help strong {color:#e2e8f0}
-    :is(#beacon,#relay) {grid-column:1/-1;padding:12px 20px;overflow-wrap:anywhere}
-    :is(#beacon,#relay) summary {cursor:pointer;color:#e2e8f0;font-weight:600;font-size:14px;padding:8px 0}
-    :is(#beacon,#relay) summary span {margin-left:6px;font:500 12px/1.6 'JetBrains Mono',monospace;color:#a6e7ff}
-    :is(#beacon,#relay) p {margin:8px 0;max-width:90ch}
-    :is(#beacon,#relay) .gps-head {margin:12px 0 6px;justify-content:flex-start}
-    :is(#beacon,#relay) button {color:#dbeafe;border:1px solid #324153;background:#182231}
-    :is(#beacon,#relay) button:enabled:hover {border-color:#a6e7ff}
-    :is(#beacon-start,#relay-start) {background:#34d399;color:#05251c}
+    :is(#beacon,#relay,#record,#host,#hostview) {grid-column:1/-1;padding:12px 20px;overflow-wrap:anywhere}
+    :is(#beacon,#relay,#record,#host,#hostview) summary {cursor:pointer;color:#e2e8f0;font-weight:600;font-size:14px;padding:8px 0}
+    :is(#beacon,#relay,#record,#host,#hostview) summary span {margin-left:6px;font:500 12px/1.6 'JetBrains Mono',monospace;color:#a6e7ff}
+    :is(#beacon,#relay,#record,#host,#hostview) p {margin:8px 0;max-width:90ch}
+    :is(#beacon,#relay,#record,#host,#hostview) .gps-head {margin:12px 0 6px;justify-content:flex-start}
+    :is(#beacon,#relay,#record,#host,#hostview) button {color:#dbeafe;border:1px solid #324153;background:#182231}
+    :is(#beacon,#relay,#record,#host,#hostview) button:enabled:hover {border-color:#a6e7ff}
+    :is(#beacon-start,#relay-start,#record-apply) {background:#34d399;color:#05251c}
     :is(#beacon-stop,#relay-stop) {background:#392d17;color:#fde68a;border-color:#7d5822}
-    :is(#beacon,#relay) button:disabled {opacity:.5;cursor:not-allowed}
-    #beacon-config,#beacon-info,#relay-config,#relay-info {border-top:1px solid #334155;margin:16px 0 6px;padding-top:12px}
-    :is(#beacon,#relay) label {display:block;min-width:0;color:#dbeafe;font-weight:500;margin:6px 0}
-    :is(#beacon,#relay) input,:is(#beacon,#relay) textarea,:is(#beacon,#relay) code {display:block;margin-top:4px;border:1px solid #334155;border-radius:8px;
+    :is(#beacon,#relay,#record,#host,#hostview) button:disabled {opacity:.5;cursor:not-allowed}
+    #beacon-config,#beacon-info,#relay-config,#relay-info,#record-info,#host-info,#hostview-info {border-top:1px solid #334155;margin:16px 0 6px;padding-top:12px}
+    :is(#beacon,#relay,#record,#host,#hostview) label {display:block;min-width:0;color:#dbeafe;font-weight:500;margin:6px 0}
+    :is(#beacon,#relay,#record,#host,#hostview) input,:is(#beacon,#relay,#record,#host,#hostview) textarea,:is(#beacon,#relay,#record,#host,#hostview) code {display:block;margin-top:4px;border:1px solid #334155;border-radius:8px;
       background:#0a1019;color:#dbeafe;font:12px/1.65 'JetBrains Mono',monospace;padding:8px;width:100%;min-width:0}
-    :is(#beacon,#relay) textarea {resize:vertical;word-break:break-all}
-    :is(#beacon,#relay) .beacon-options {display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
-    :is(#beacon,#relay) code {color:#a6e7ff;user-select:all}
-    :is(#beacon-feedback,#relay-feedback) {color:#fde68a}
-    :is(#beacon-feedback,#relay-feedback):empty {margin:0}
+    :is(#beacon,#relay,#record,#host,#hostview) textarea {resize:vertical;word-break:break-all}
+    :is(#beacon,#relay,#record,#host,#hostview) .beacon-options {display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+    :is(#beacon,#relay,#record,#host,#hostview) code {color:#a6e7ff;user-select:all}
+    :is(#beacon-feedback,#relay-feedback,#record-feedback,#host-feedback,#hostview-feedback) {color:#fde68a}
+    #host-feedback {white-space:pre-line}
+    #host input[type=checkbox] {display:inline;width:auto;margin:0 6px 0 0;vertical-align:middle}
+    #host-summary,#host-file {white-space:pre-wrap}
+    #hostview input[hidden] {display:none}
+    /* Amber, as a caution is. This view never shows a green or live state. */
+    #hostview-title {color:#fde68a;font-size:14px;font-weight:600}
+    #hostview-rows {margin:8px 0}
+    #hostview-rows > div {display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;padding:6px 0;border-bottom:1px solid #ffffff12}
+    #hostview-rows dt {color:#dbeafe;font-weight:500}
+    #hostview-rows dd {color:#e2e8f0;font:500 12px/1.6 'JetBrains Mono',monospace;overflow-wrap:anywhere}
+    :is(#beacon-feedback,#relay-feedback,#beacon-last-status,#record-feedback,#host-feedback,#hostview-feedback,#hostview-status):empty {margin:0}
+    #beacon-last {border-top:1px solid #334155;margin:16px 0 6px;padding-top:12px}
+    #beacon-last h3 {color:#e2e8f0;font-size:13px;font-weight:600}
+    #beacon-last dl {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));gap:8px 16px;margin:8px 0}
+    #beacon-last dd {color:#e2e8f0;font:500 12px/1.5 'JetBrains Mono',monospace}
     @media (max-width:779px) {
       #panel-gps {grid-template-columns:1fr;gap:14px}
       .gps-card {padding:16px}
@@ -1254,7 +1268,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
           <div class="config-heading flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="text-base font-semibold text-white">Your Reticulum Config</h3>
-              <p class="text-xs text-slate-400 mt-0.5">Paste this into <code class="font-mono text-emerald-400">~/.reticulum/config</code> under <code class="font-mono text-slate-300">[interfaces]</code>.</p>
+              <p id="basic-rns-paste" class="text-xs text-slate-400 mt-0.5">Paste this into <code class="font-mono text-emerald-400">~/.reticulum/config</code> under <code class="font-mono text-slate-300">[interfaces]</code>.</p>
             </div>
             <div class="flex items-center gap-2">
               <button id="basic-btn-copy-rns" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-obsidian-950 transition cursor-pointer">
@@ -1266,6 +1280,14 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
             </div>
           </div>
 
+          <div>
+            <label for="basic-rns-target" class="text-xs block text-slate-300 mb-1">Export for</label>
+            <select id="basic-rns-target" autocomplete="off" aria-describedby="basic-rns-target-help" class="field-input rounded-xl px-3 py-2 text-xs text-white w-full">
+                <option value="generic">Reticulum interface (any client)</option>
+                <option value="messenger">Messenger Direct USB (complete file)</option>
+              </select>
+            <p id="basic-rns-target-help" class="text-xs text-slate-300 mt-1" hidden>Complete file for one RNode on USB. Save it as reticulum/config for Linux Messenger Direct, or as radio.config for the mailbox operator. A COM port works only for the operator on Windows. The operator’s recipients file stays separate. Android does not import this file. Exporting does not change the connected radio.</p>
+          </div>
           <p id="basic-rns-secret-note" class="text-xs text-amber-300" hidden>Preview hides the IFAC passphrase. Copy and Download include it in plain text.</p>
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs text-slate-400 mr-1">Host connection</span>
@@ -1386,6 +1408,17 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
                 <i data-lucide="fingerprint" class="w-3.5 h-3.5"></i> Identify firmware &amp; board
               </button>
               <div id="build-result" role="status" class="mt-1.5 leading-relaxed"></div>
+              <div id="build-digests" class="mt-1.5 space-y-2 leading-relaxed" hidden>
+                <div>Running application digest
+                  <code id="build-running" class="block font-mono break-all"></code>
+                  <button type="button" id="build-copy-running" class="screen-link mt-1">Copy running digest</button>
+                </div>
+                <div>Stored target digest
+                  <code id="build-stored" class="block font-mono break-all"></code>
+                  <button type="button" id="build-copy-stored" class="screen-link mt-1">Copy stored digest</button>
+                </div>
+                <p>A match means only that these two values are equal. It does not show that the build is approved, where it came from or that it suits this hardware. Neither value is the SHA-256 of the whole firmware file.</p>
+              </div>
             </div>
             <div class="pt-3 border-t border-white/[0.06] grid grid-cols-2 gap-2">
               <button id="view-screen" class="screen-link" type="button" hidden>
@@ -1929,6 +1962,29 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
             </details>
           </div>
         </section>
+        <details id="record" class="gps-card glass-card rounded-2xl">
+          <summary>Review receiver record <span>Optional setup</span></summary>
+          <p>Fill the receiver fields in Battery sharing and Fixed relay from one public record. On the receiving host run <b>gps_share.py public --identity FILE</b> and paste the whole line it prints. Never paste the identity file or a configuration. You can still type the values yourself.</p>
+          <p id="record-status" role="status"></p>
+          <label>Public receiver record
+            <textarea id="record-input" rows="4" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+          </label>
+          <div class="gps-head"><button type="button" id="record-check" disabled>Review record</button></div>
+          <p id="record-feedback" role="alert"></p>
+          <section id="record-info" aria-label="Receiver record review" hidden>
+            <p>The values in this record match each other. That does not show who supplied it. Compare them with the operator of the intended receiver over a channel you already trust.</p>
+            <label>Identity hash <code id="record-identity"></code></label>
+            <label>Destination <code id="record-destination"></code></label>
+            <label>Public key <code id="record-public"></code></label>
+            <p id="record-sharing"></p>
+            <p id="record-relay"></p>
+            <p>Apply only fills these fields. It does not prepare, start or send anything.</p>
+            <div class="gps-head">
+              <button type="button" id="record-apply">Apply to fields</button>
+              <button type="button" id="record-cancel">Cancel</button>
+            </div>
+          </section>
+        </details>
         <details id="beacon" class="gps-card glass-card rounded-2xl">
           <summary>Battery sharing <span id="beacon-label">Reticulum</span></summary>
           <p>Send encrypted GPS reports from a Heltec V4 PA R2 to one Reticulum receiver. Start sharing explicitly, then unplug USB. Keep the board powered. Restarting it clears the session. Each fix is current for five seconds. The map can show last-known peer positions between reports.</p>
@@ -1937,6 +1993,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
             <button type="button" id="beacon-stop" hidden>Stop sharing</button>
           </div>
           <p id="beacon-status" role="status"></p>
+          <p id="beacon-age"></p>
           <p id="beacon-feedback" role="alert"></p>
           <div id="beacon-config" hidden>
             <p>Run <b>gps_share.py public --identity FILE</b> on the receiving host. Paste its public key below. Use a separate board for reception and match the radio settings.</p>
@@ -1967,7 +2024,15 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
             <p id="beacon-radio"></p>
           </div>
           <p>Map pins expire after five seconds. With longer intervals, pins disappear between reports even during normal operation. The board counts transmissions without confirming receipt.</p>
-          <p>Use Check status to refresh. Hiding this panel or stopping USB reads leaves sharing running. Use Stop sharing or press and release the board button to stop. Stopping leaves the radio setting unchanged.</p>
+          <p>Use Check status to refresh. Between checks the time left is an estimate. Hiding this panel or stopping USB reads leaves sharing running. Use Stop sharing or press and release the board button to stop. Stopping leaves the radio setting unchanged.</p>
+          <section id="beacon-last" aria-labelledby="beacon-last-title">
+            <h3 id="beacon-last-title">Last sharing session</h3>
+            <p id="beacon-last-note">Reads one summary from boards with private sender diagnostics. Reading changes nothing. Released firmware does not answer.</p>
+            <div class="gps-head"><button type="button" id="beacon-last-read" disabled aria-describedby="beacon-last-note">Read last session</button></div>
+            <p id="beacon-last-status" role="status"></p>
+            <dl id="beacon-last-fields" hidden></dl>
+            <p id="beacon-last-limits" hidden>Counts are local to this board. Completed means the local modem finished a send. None of these values shows reception, range or why a board restarted.</p>
+          </section>
         </details>
         <details id="relay" class="gps-card glass-card rounded-2xl">
           <summary>Fixed relay <span id="relay-label">Reticulum</span></summary>
@@ -1977,6 +2042,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
             <button type="button" id="relay-stop" hidden>Stop relay</button>
           </div>
           <p id="relay-status" role="status"></p>
+          <p id="relay-age"></p>
           <p id="relay-feedback" role="alert"></p>
           <div id="relay-config" hidden>
             <p>Check the destination hash on the receiving host with <b>gps_share.py public --identity FILE</b>. Use a matching radio profile of at least 2,500 bit/s without an interface access code.</p>
@@ -2002,7 +2068,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
             </div>
             <p id="relay-radio"></p>
           </div>
-          <p>Check status refreshes the counters. TX counts local sends. Confirm delivery at the receiver. Unplugging USB leaves forwarding active on battery. Stop relay or press and release the board button to end it. Set the radio to standby separately.</p>
+          <p>Check status refreshes the time left and the counters. Between checks the time left is an estimate. TX counts this board’s own sends. Confirm delivery at the receiver. Unplugging USB leaves forwarding active on battery. Stop relay or press and release the board button to end it. Set the radio to standby separately.</p>
         </details>
       </section>
 
@@ -2303,6 +2369,14 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
                 </button>
               </div>
             </div>
+            <div>
+              <label for="rns-target" class="text-xs block text-slate-300 mb-1">Export for</label>
+              <select id="rns-target" autocomplete="off" aria-describedby="rns-target-help" class="field-input rounded-xl px-3 py-2 text-xs text-white w-full">
+                <option value="generic">Reticulum interface (any client)</option>
+                <option value="messenger">Messenger Direct USB (complete file)</option>
+              </select>
+              <p id="rns-target-help" class="text-xs text-slate-300 mt-1" hidden>Complete file for one RNode on USB. Save it as reticulum/config for Linux Messenger Direct, or as radio.config for the mailbox operator. A COM port works only for the operator on Windows. The operator’s recipients file stays separate. Android does not import this file. Exporting does not change the connected radio.</p>
+            </div>
             <p id="rns-secret-note" class="text-xs text-amber-300" hidden>Preview hides the IFAC passphrase. Copy and Download include it in plain text.</p>
             <label class="text-xs block text-slate-300" for="rns-port">Port or device address</label>
             <input id="rns-port" type="text" autocomplete="off" class="field-input rounded-xl px-3 py-2 font-mono text-xs text-slate-100 w-full" />
@@ -2310,6 +2384,55 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
             <pre id="rns-output" class="flex-1 rounded-xl glass-sub p-4 font-mono text-xs text-emerald-300 overflow-x-auto whitespace-pre leading-relaxed"></pre>
           </div>
         </div>
+        <details id="host" class="gps-card glass-card rounded-2xl">
+          <summary>Transport host export <span>Optional, separate role</span></summary>
+          <p>Write <b>interface.config</b> for the separate Reticulum Transport host on a computer: this RNode on USB, and optionally one listener on 127.0.0.1 for a program on the same computer. Messenger Direct and the mailbox operator keep their own export above, with Transport off. You can still write the file by hand.</p>
+          <p id="host-status" role="status"></p>
+          <label><input type="checkbox" id="host-role" autocomplete="off">Export for the separate Transport host role</label>
+          <label>USB port of this RNode on the host computer
+            <input id="host-port" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="COM5 or /dev/serial/by-id/…">
+          </label>
+          <label><input type="checkbox" id="host-listener" autocomplete="off">Add a local application listener on 127.0.0.1</label>
+          <label>Listener port, 1024 to 65535
+            <input id="host-listen-port" type="text" inputmode="numeric" autocomplete="off" disabled>
+          </label>
+          <div class="gps-head"><button type="button" id="host-check" disabled>Review host export</button></div>
+          <p id="host-feedback" role="alert"></p>
+          <section id="host-info" aria-label="Transport host export review" hidden>
+            <label>What this file says <code id="host-summary"></code></label>
+            <label>interface.config <code id="host-file"></code></label>
+            <p>This is a configuration file only. Reviewing, copying or downloading it sends nothing to the board and changes no setting. It is not a radio test, a permission or an authorization. The Transport host checks the file again by itself when you start it.</p>
+            <p>When you later start the host and answer yes, it opens this USB port, sets the radio to these values and transmits by itself. It repeats announcements and forwards path requests, link requests and packets between the radio and the programs on its local listener, if the file has one. It does so without asking again, until its session ends or you stop it.</p>
+            <p>This is not the fixed relay in the firmware, which forwards one route of GPS reports in one direction without a computer. It is not the LXMF mailbox operator either, which keeps messages for listed recipients.</p>
+            <div class="gps-head">
+              <button type="button" id="host-copy">Copy</button>
+              <button type="button" id="host-download">Download interface.config</button>
+              <button type="button" id="host-cancel">Cancel</button>
+            </div>
+          </section>
+        </details>
+        <details id="hostview" class="gps-card glass-card rounded-2xl">
+          <summary>Imported Transport snapshot <span>Optional, read-only</span></summary>
+          <p>Look at one status record that a separate Reticulum Transport host wrote. While it runs, the host keeps a small file named <b>status</b>, with no extension, in its profile folder. Choose that one file, or a copy of it. Never choose the identity, a configuration or any other file of the profile.</p>
+          <p>Studio reads the chosen file once, in this browser. It opens no folder, port or network address, sends nothing to a board, changes no setting and stores nothing. This works with or without a board connected.</p>
+          <input id="hostview-file" type="file" hidden autocomplete="off" aria-label="Transport host status file">
+          <div class="gps-head">
+            <button type="button" id="hostview-choose">Choose status file</button>
+            <button type="button" id="hostview-clear" disabled>Clear snapshot</button>
+          </div>
+          <p id="hostview-status" role="status"></p>
+          <p id="hostview-feedback" role="alert"></p>
+          <section id="hostview-info" aria-labelledby="hostview-title" hidden>
+            <h3 id="hostview-title">Imported snapshot; live freshness unverified</h3>
+            <p id="hostview-loaded"></p>
+            <dl id="hostview-rows"></dl>
+            <p>The record holds a reading of the host’s own clock, which a browser cannot compare with any clock, and nothing that proves when or by whom it was written. So this view does not show that a host runs now, owns a USB port, has its radio in standby, can deliver a message or can be reached. “Running” is what the host wrote at that moment, and a host that was closed abruptly leaves the same file behind. The session end is the plan the host wrote; a host can stop sooner. Choosing the file again does not make it fresher.</p>
+            <p>The counts are cached table entries and interface flags that the host saw at one sample. An entry on an interface seen online is not an online remote peer. The counts are not reachability or delivery. The record holds no address, name, route or position, and Studio draws no map from it.</p>
+            <p>For the host’s current assessment, run its status command on the host computer, with your own profile folder. It compares the sample with the host’s own clock and lock. Studio cannot run it, and does not start, stop or change a host.</p>
+            <label>On Windows, from the kit folder <code>transport-relay\relay.bat status C:\Users\you\transport-relay</code></label>
+            <p>This view does not enable, join or prove any service: not this Transport host, not the fixed relay in the firmware and not the LXMF mailbox.</p>
+          </section>
+        </details>
       </section>
     </div>
 
@@ -3543,6 +3666,7 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
       for (const id of ['rns-flow','rns-disc','rns-template']) el(id).checked=false;
       for (const id of ['rns-mode','rns-type']) el(id).selectedIndex=0;
       rnsPortOverrides.clear();
+      hostExport.reset();
     }
     function clearUsbReadings(d) {
       delete d.reportTimes;
@@ -3555,7 +3679,7 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
     }
     function invalidateIdentityUI(d) {
       if (current.type==='usb') clearUsbReadings(d);
-      beacon.reset(); relay.reset();
+      beacon.reset(); relay.reset(); receiverRecord.reset(); lastSession.reset();
       clearBuildInfo();
       resetScreenFeed();
       clearPairing(d, true);
@@ -3723,7 +3847,7 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
     }
     function changeSession(session) {
       resetR2Check();
-      beacon.reset(); relay.reset();
+      beacon.reset(); relay.reset(); receiverRecord.reset(); lastSession.reset();
       clearBuildInfo();
       resetScreenFeed();
       if (current.type==='usb') {
@@ -3927,7 +4051,7 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
     }
     function expectReset() {
       if (current.type==='usb') {
-        beacon.reset(); relay.reset();
+        beacon.reset(); relay.reset(); receiverRecord.reset(); lastSession.reset();
         clearBuildInfo();
         gpsPanel.reset();
         flashReceipts.delete(current);
@@ -4001,7 +4125,7 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
     async function sendKissCommand(cmd, payload=[], note='') {
       const s = current;
       checkSession(s);
-      if (cmd===KISS.CMD_BEACON && !beacon.consume(payload) && !relay.consume(payload))
+      if (cmd===KISS.CMD_BEACON && !beacon.consume(payload) && !relay.consume(payload) && !lastSession.consume(payload))
         throw new Error('Use Battery sharing or Fixed relay on the GPS tab.');
       if (cmd===KISS.CMD_GPS && (payload.length!==1 ||
           !(payload===nodeLabelQuery && payload[0]===6 && canIdentifyBuild()) && !gpsPanel.canRead(payload[0])))
@@ -4058,7 +4182,7 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
         if (cmd===KISS.CMD_BEACON && owner.type==='usb') {
           // Some V4 replies stalled with exactly 64 wire bytes outstanding.
           // A single short read can release them. Never resend the control.
-          const guard=captureTarget(), limit=payload[1]===82?71:117;
+          const guard=captureTarget(), limit=payload[1]===82?71:payload[2]===68?49:117; // BRL1, BGD1, BGS1
           const expires=performance.now()+timeout;
           waiter.progress=(op,bytes)=>{
             clearTimeout(stallTimer); deferredProbe=null;
@@ -4321,7 +4445,7 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
           break;
         case KISS.CMD_FW_VERSION:
           if (p.length===2) {
-            if (d.fwMajor!==p[0] || d.fwMinor!==p[1]) { clearBuildInfo(); beacon.reset(); relay.reset(); }
+            if (d.fwMajor!==p[0] || d.fwMinor!==p[1]) { clearBuildInfo(); beacon.reset(); relay.reset(); receiverRecord.reset(); lastSession.reset(); }
             [d.fwMajor,d.fwMinor]=p; note='Firmware '+p[0]+'.'+p[1];
           }
           break;
@@ -5398,6 +5522,10 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
         else runAction(toggle);
       };
       el('btn-build').onclick=()=>runAction(identifyBuild);
+      for (const kind of ['running','stored']) el('build-copy-'+kind).onclick=()=>{
+        const digest=el('build-'+kind).textContent;
+        if (digest && canIdentifyBuild()) copyTextSafe(digest);
+      };
       for (const id of ['basic-btn-blink','btn-blink']) el(id).onclick=()=>runAction(async()=>{
         await sendKissCommand(KISS.CMD_BLINK,[1],'Blink LED');
         showToast('Blink command sent.');
@@ -6201,7 +6329,11 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
     // Running application digests from local V4 PA images. A label
     // identifies these bytes only. It never grants permission to install.
     const nodeLabelBuild='6765bf1c0db19865dcabeba7f580043f4e8632e20f11e48180ae637d7833aced';
+    const recoveryBuild='0f676a5c6f38953b2f5fd21da2138395efa75659acf84beffe66336f23e8bc94';
+    const candidateBuild='9ee98534e1eb75db791674ecd4cb934311146c935d28e578d59fbe35a58ba966';
     const knownBuilds = new Map([
+      [recoveryBuild,'Private V4 PA R2 · Wireless recovery · app cfa96172'],
+      [candidateBuild,'Private V4 PA R2 candidate · Not approved for release · app a3aa32db'],
       [nodeLabelBuild,'Studio GPS + fixed relay · 3c2ec00'],
       ['e0cdfcee9eb8430c80c2a41b53a6dc99a57b57b72f50f2dfc7da2e0f4358ebc6','Studio GPS + fixed relay · 419e1f5'],
       ['7657944e358dba6a4f593cefea297335acc12aac4d9fb451e069e66b67a79ab6','Studio GPS + fixed relay · 99115dc'],
@@ -6232,8 +6364,14 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
       updateConnectionStatus();
       queueRender();
     }
+    function showDigests(running='',stored='') {
+      el('build-running').textContent=running;
+      el('build-stored').textContent=stored;
+      el('build-digests').hidden=!running;
+    }
     function clearBuildInfo() {
       clearNodeLabel();
+      showDigests();
       el('build-inspect').hidden=true;
       el('build-result').textContent='';
     }
@@ -6251,6 +6389,7 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
         return bytesToHex(hash).replaceAll(' ','').toLowerCase();
       };
       clearNodeLabel();
+      showDigests();
       output.textContent='Reading firmware…';
       try {
         const running=await read(2), target=await read(1);
@@ -6259,15 +6398,17 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
         if (/^(0{64}|f{64})$/.test(running)) throw new Error('No running image digest.');
         const name=knownBuilds.get(running) || 'Unrecognized build · '+running.slice(0,12);
         const match=running===target;
+        const compared='Stored and running digests '+(match?'match':'differ. Check the installation before making changes.');
+        showDigests(running,target);
         let suffix='';
-        if (match && running===nodeLabelBuild) {
+        if (match && [nodeLabelBuild,recoveryBuild,candidateBuild].includes(running)) {
           let label;
           try {
             label=await readNodeLabel(guard);
           } catch (error) {
             guard();
             if (!canIdentifyBuild()) return clearBuildInfo();
-            output.textContent=name+' · Target matches · Name unavailable. Use Blink.';
+            output.textContent=name+' · '+compared+' · Name unavailable. Use Blink.';
             output.classList.add('text-amber-300');
             if (error.name==='TimeoutError') throw new Error('Board name timed out. Reconnect USB to retry.');
             throw error;
@@ -6281,7 +6422,7 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
             suffix=' · RNode '+label+' · USB '+verifiedUsbSerial();
           } else suffix=' · Name unavailable. Use Blink.';
         }
-        output.textContent=name+' · '+(match?'Target matches':'Target differs. Check the installation before making changes.')+suffix;
+        output.textContent=name+' · '+compared+suffix;
         output.classList.toggle('text-amber-300',!match);
       } catch(error) {
         if (output.textContent==='Reading firmware…') output.textContent='Build unavailable. Reconnect USB and try again.';
@@ -6523,9 +6664,12 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
       renderDeviceControls();
       beacon.sync();
       relay.sync();
+      receiverRecord.sync();
+      lastSession.sync();
       gpsPanel.sync();
       renderDisplayPreview();
       renderRnsConfig();
+      hostExport.sync();
     }
 
     // v1, 32 bytes, network byte order. The stock and GPS builds share a
@@ -7045,6 +7189,7 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
               last.age+=Math.max(0,atSample-age(last));
             }
           }
+          const listed=new Set();
           for(const f of data.positions) {
             if (!roster.includes(f.peer)||!valid(f.lat,f.lon)||!Number.isSafeInteger(f.fix_ms)||
                 !Number.isInteger(f.age)||f.age<0||f.age>=5000) { forget(f.peer);continue; }
@@ -7052,7 +7197,10 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
             // the age on the server's clock, then charge all client elapsed
             // time except measured work already included in that age.
             if (sample!=null && Number(sample)-f.fix_ms!==f.age) { forget(f.peer);continue; }
-            if (past.has(f.peer) && f.fix_ms<=past.get(f.peer).fixMs) continue;
+            if (past.has(f.peer) && f.fix_ms<=past.get(f.peer).fixMs) {
+              if (f.fix_ms===past.get(f.peer).fixMs) listed.add(f.peer);
+              continue;
+            }
             // Preserve the conservative wall-clock check for older servers.
             const measured=f.fix_ms+f.age-wall;
             const overlap=clamp(measured,0,transit);
@@ -7080,7 +7228,8 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
             }
             if (currentFix(best)){past.delete(f.peer);next.set(f.peer,best);previous.add(f.peer);}
           }
-          for(const [id,last] of past) if(Number(sample)-last.fixMs<5000) forget(id);
+          // A slow reply sampled before the expiry is a withdrawal only if it omits the fix.
+          for(const [id,last] of past) if(Number(sample)-last.fixMs<5000 && !listed.has(id)) forget(id);
           replacePositions(next);
           success=true;
           el('map-status').textContent=!data.enabled?'USB only. Start the local server with --map-dir for trusted peers.':
@@ -7236,6 +7385,66 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
       return {bind,sync,stop};
     })();
 
+    // How old a Battery sharing or Fixed relay reply is, and what it can still support.
+    // It only reads clocks. It never asks the board and never starts anything.
+    const sessionClock = (()=>{
+      // The board drops an unstarted preparation after 10 minutes (StudioBeacon.h, StudioRelay.h), and its
+      // replies do not say when that was. Studio knows only the preparations it made itself.
+      const LEASE_MS=600000, UNKNOWN_MS=60000, GAP_MS=10000;
+      const now=()=>({mono:performance.now(),wall:Date.now()});
+      // Either clock can stand still or be set back during a sleep. Take the larger age.
+      const elapsed=from=>Math.max(0,performance.now()-from.mono,Date.now()-from.wall);
+      const span=s=>s<60?s+' s':Math.floor(s/60)+' min '+s%60+' s';
+      const profile=()=>{const l=state.device.live;return [l?.freqHz,l?.bwHz,l?.sf,l?.cr,l?.txp].join();};
+      let breaks=0, beat=now();
+      function tick() {
+        if (elapsed(beat)>GAP_MS) ++breaks; // timers stood still, so the computer probably slept
+        beat=now();
+      }
+      // Take this before a request, so a slow reply never looks newer than it is.
+      const stamp=()=>{tick();return {...now(),breaks,profile:profile()};};
+      // made is the stamp of this session's Prepare, if Studio saw it. refusal says why Start is not allowed.
+      function view(status,made,what,running) {
+        tick();
+        if (!status) return {label:'Check required',text:'',refusal:''};
+        const {ready,active}=status, waiting=ready&&!active;
+        const age=elapsed(status.asked), since=waiting&&made?elapsed(made):null;
+        const expired=since!==null&&since>=LEASE_MS;
+        const left=active?Math.max(0,status.remaining-Math.floor(age/1000)):0;
+        const outdated=status.asked.breaks!==breaks?'This page was in the background or the computer slept after that check. ':
+          status.asked.profile!==profile()?'The radio settings changed after that check. ':'';
+        const refusal=!waiting?'':expired?'This preparation is more than 10 minutes old. Clear it and prepare again.':
+          outdated?outdated+'Check status before starting.':
+          since===null&&age>=UNKNOWN_MS?'Studio did not see when '+what+' was prepared, and that check is over a minute old. Check status before starting.':'';
+        const ago='Checked '+span(Math.floor(age/1000))+' ago';
+        const text=refusal||(outdated?outdated+'Check status for the current state.':
+          active?(left?ago+' · about '+span(left)+' left. This is an estimate. '+running[0].toUpperCase()+running.slice(1)+' can end sooner.':
+            'The time from the last check has run out. The board has not confirmed that '+running+' is off. Check status.'):
+          !ready?ago+'.':
+          since===null?'Studio did not see when '+what+' was prepared. Start within a minute of checking, or clear it and prepare again.':
+            'Prepared '+span(Math.floor(since/1000))+' ago · about '+span(LEASE_MS/1000-Math.floor(since/1000))+' left to start it.');
+        const label=expired?'Preparation expired':outdated||refusal||active&&!left?'Check required':
+          active?'Last check · active':ready?'Prepared':'Off';
+        return {label,text,refusal};
+      }
+      function bind() {
+        const redraw=()=>{beacon.live();relay.live();};
+        setInterval(redraw,1000);
+        // Timers and clocks can pause out of sight. A reply from before that needs a new check.
+        document.addEventListener('visibilitychange',()=>{++breaks;redraw();});
+      }
+      return {stamp,view,bind};
+    })();
+
+    // The addresses Reticulum derives from a GPS receiver's public key.
+    async function gpsReceiver(key) {
+      const hash=async data=>new Uint8Array(await crypto.subtle.digest('SHA-256',data));
+      const hex=bytes=>bytesToHex(bytes).replaceAll(' ','').toLowerCase();
+      const name=(await hash(new TextEncoder().encode('rnodestudio.gps.v1'))).slice(0,10);
+      const id=(await hash(key)).slice(0,16);
+      return {identity:hex(id),destination:hex((await hash(new Uint8Array([...name,...id]))).slice(0,16))};
+    }
+
     // BGS1 is deliberately separate from the read-only GPS feed. No automatic
     // probe, arming, retry or storage. The device owns the timer after unplug.
     const beacon = (()=>{
@@ -7245,21 +7454,28 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
       const supported=()=>canIdentifyBuild() && current.initialized &&
         current.identityEpoch===current.verifiedEpoch && state.device.boardCode===0x3f;
       let status=null, uncertain=false, permit=null, generation=0;
+      let preparation=null; // the last Prepare answered here, by sender key
       function reset() {
-        ++generation;status=permit=null;uncertain=false;
-        for (const key of ['status','feedback','destination','key','map-id','radio']) b(key).textContent='';
+        ++generation;status=permit=preparation=null;uncertain=false;
+        for (const key of ['status','age','feedback','destination','key','map-id','radio']) b(key).textContent='';
         b('recipient').value=b('via').value='';
         b('interval').value='30'; b('duration').value='10';
         b('label').textContent='Reticulum';
         b('config').hidden=b('info').hidden=b('stop').hidden=true;
         b('start').disabled=b('check').disabled=true;
       }
+      const view=()=>sessionClock.view(supported()&&status,preparation?.id===status?.publicKey?preparation:null,'this session','sharing');
+      function live() {
+        const ok=supported(), v=view();
+        b('label').textContent=!ok?'Reticulum':uncertain?'Unconfirmed':v.label;
+        b('start').disabled=!ok||!status?.ready||status.active||!!v.refusal||state.busy||state.inPipeline||
+          relay.occupied()||state.device.radioOnline!==true||state.device.btPairing;
+        if (b('age').textContent!==v.text) b('age').textContent=v.text;
+      }
       function sync() {
         const ok=supported(), busy=state.busy||state.inPipeline;
         const ready=ok && status?.ready, active=ready && status.active;
         const online=state.device.radioOnline===true;
-        b('label').textContent=!ok?'Reticulum':uncertain?'Unconfirmed':!status?'Check required':
-          active?'Last check · active':ready?'Prepared':'Off';
         b('check').disabled=!ok||busy;
         b('config').hidden=!ok||!status||ready;
         b('prepare').disabled=b('config').hidden||busy||relay.occupied()||state.device.btPairing;
@@ -7268,12 +7484,11 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
         b('stop').disabled=busy;
         b('stop').textContent=ready&&!active?'Clear session':'Stop sharing';
         b('start').hidden=!!active;
-        b('start').disabled=!ready||active||busy||relay.occupied()||!online||state.device.btPairing;
         b('status').textContent=!ok?'Connect a verified Heltec V4 PA R2 over USB.':
           !status?'Check for battery sharing firmware and the current session.':
-          status.at+' · '+(active?'Active · '+status.remaining+' s left · '+(status.fix?'UTC fix':'Waiting for UTC fix')+
+          status.at+' · '+(active?'Active · '+status.remaining+' s left at this check · '+(status.fix?'UTC fix':'Waiting for UTC fix')+
             (status.waiting?' · Queued':'')+' · '+status.sent+' sent':
-            ready?'Prepared for '+status.remaining+' s · Start within 10 minutes of preparation.':
+            ready?'Prepared for '+status.remaining+' s once started':
             'Sharing off · '+status.sent+' sent')+(ready?' · Every '+status.interval+' s':'')+
           (relay.occupied()?' · Check and clear Fixed relay before preparing a sender.':'');
         b('destination').textContent=ready?'Destination '+status.destination+(status.via?' via '+status.via:' · Direct'):'';
@@ -7281,6 +7496,7 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
         b('key').textContent=ready?'--beacon-key '+status.publicKey:'';
         b('radio').textContent=ready&&!active?(online?'Radio online. Disconnect Bluetooth and TCP clients before starting.':
           'Set the radio to Online in normal mode, then return here. Sharing never changes your radio profile.'):'';
+        live();
       }
       function parseKey(id,size,label) {
         const value=b(id).value.trim();
@@ -7296,9 +7512,7 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
         if (!Number.isInteger(interval)||interval<3||interval>300||!Number.isInteger(minutes)||minutes<1||minutes>60)
           throw new Error('Choose whole seconds from 3 to 300 and whole minutes from 1 to 60.');
         // Independently check the receiver address returned by the board.
-        const name=(await hash(new TextEncoder().encode('rnodestudio.gps.v1'))).slice(0,10);
-        const id=(await hash(recipient)).slice(0,16);
-        const destination=hex((await hash(new Uint8Array([...name,...id]))).slice(0,16));
+        const {destination}=await gpsReceiver(recipient);
         return {recipient,via,interval,duration:minutes*60,destination};
       }
       async function decode(bytes,op,options) {
@@ -7330,6 +7544,7 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
         crypto.getRandomValues(payload.subarray(5,9));
         payload.set(state.device.eeprom.subarray(3,7),9);
         const header=payload.slice(0,13);
+        const asked=sessionClock.stamp();
         let reply;
         try {
           if (op===2) {
@@ -7339,13 +7554,19 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
             view.setUint16(125,options.interval);view.setUint16(127,options.duration);
           }
           if (op===3) payload.set(status.startBytes,13);
+          // Even an unanswered mutation can change the sender. Retire the
+          // snapshot before dispatch, retaining the last confirmed prepare tag.
+          if (op!==1) lastSession.reset();
           permit=payload;
           reply=await query(KISS.CMD_BEACON,payload,'Battery sharing',
             p=>p.length===117 && header.every((byte,i)=>p[i]===byte),op===2?6000:2500);
           const next=await decode(reply,op,options);
           guard();
           if (ticket!==generation || !supported()) return;
-          status=next;uncertain=false;
+          status={...next,asked};uncertain=false;
+          if (op===2) preparation={...asked,id:status.publicKey};
+          if (!status.ready) preparation=null;
+          if (op===2) lastSession.prepared(header);
           b('recipient').value=b('via').value='';
         } catch(error) {
           if (ticket!==generation) return;
@@ -7359,25 +7580,28 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
         }
       }
       function submit(op) {
-        const ticket=generation, guard=captureTarget(), prepared=status;
+        const ticket=generation, guard=captureTarget(), shown=status;
+        live();
         const action=async()=>{
           b('feedback').textContent='';
           let options;
           try { if (op===2) options=await settings(); }
           catch(err) { b('feedback').textContent=err.message;return; }
           guard();
-          if (ticket!==generation||!supported()||prepared!==status||state.inPipeline||
+          if (ticket!==generation||!supported()||shown!==status||state.inPipeline||
               ((op===2||op===3)&&relay.occupied())||
               (op===2&&(!status||status.ready||state.device.btPairing))||
               (op===3&&(!status?.ready||status.active||state.device.radioOnline!==true||state.device.btPairing))||
               (op===4&&!status?.ready&&!uncertain)) return;
+          const why=op===3?view().refusal:'';
+          if (why) { b('feedback').textContent='Sharing not started. '+why;return; }
           await request(op,options);
         };
         if (op!==3) return runAction(action);
-        if (!prepared?.ready||prepared.active||b('start').disabled) return;
+        if (!shown?.ready||shown.active||b('start').disabled) return;
         openConfirmModal('Start GPS sharing over radio?',
-          'Send encrypted positions to '+prepared.destination+(prepared.via?' via '+prepared.via:' directly')+
-          ' every '+prepared.interval+' s for '+prepared.remaining+' s. Sender '+prepared.name+
+          'Send encrypted positions to '+shown.destination+(shown.via?' via '+shown.via:' directly')+
+          ' every '+shown.interval+' s for '+shown.remaining+' s. Sender '+shown.name+
           '. Check this destination against the receiver. Sharing continues on battery after USB disconnect. Press and release the board button to stop.',
           action,true);
       }
@@ -7390,7 +7614,7 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
         permit=null;
         return true;
       }
-      return {bind,sync,reset,consume,occupied:()=>uncertain||!!status?.ready};
+      return {bind,sync,live,reset,consume,supported,occupied:()=>uncertain||!!status?.ready,checked:()=>!!status};
     })();
 
     // BRL1 shares the opcode with BGS1 but has its own single-use permit and
@@ -7401,22 +7625,29 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
       const supported=()=>canIdentifyBuild() && current.initialized &&
         current.identityEpoch===current.verifiedEpoch && state.device.boardCode===0x3f;
       let status=null, uncertain=false, permit=null, generation=0;
+      let preparation=null; // the last Prepare sent from here, by transport ID
       const occupied=()=>uncertain||!!status?.ready;
       function reset() {
-        ++generation;status=permit=null;uncertain=false;
-        for (const key of ['status','feedback','id','route','radio']) r(key).textContent='';
+        ++generation;status=permit=preparation=null;uncertain=false;
+        for (const key of ['status','age','feedback','id','route','radio']) r(key).textContent='';
         r('destination').value=r('onward').value='';
         r('duration').value='300';r('limit').value='20';
         r('label').textContent='Reticulum';
         r('config').hidden=r('info').hidden=r('stop').hidden=true;
         r('start').disabled=r('check').disabled=true;
       }
+      const view=()=>sessionClock.view(supported()&&status,preparation?.id===status?.id?preparation:null,'this relay','the relay');
+      function live() {
+        const ok=supported(), v=view();
+        r('label').textContent=!ok?'Reticulum':uncertain?'Unconfirmed':v.label;
+        r('start').disabled=!ok||!status?.ready||status.active||!!v.refusal||state.busy||state.inPipeline||
+          beacon.occupied()||state.device.radioOnline!==true||state.device.btPairing;
+        if (r('age').textContent!==v.text) r('age').textContent=v.text;
+      }
       function sync() {
         const ok=supported(), busy=state.busy||state.inPipeline;
         const ready=ok&&status?.ready, active=ready&&status.active;
         const blocked=beacon.occupied(), online=state.device.radioOnline===true;
-        r('label').textContent=!ok?'Reticulum':uncertain?'Unconfirmed':!status?'Check required':
-          active?'Last check · active':ready?'Prepared':'Off';
         r('check').disabled=!ok||busy;
         r('config').hidden=!ok||!status||ready;
         r('prepare').disabled=r('config').hidden||busy||blocked||state.device.btPairing;
@@ -7425,17 +7656,17 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
         r('stop').disabled=busy;
         r('stop').textContent=ready&&!active?'Clear relay':'Stop relay';
         r('start').hidden=!!active;
-        r('start').disabled=!ready||active||busy||blocked||!online||state.device.btPairing;
         r('status').textContent=!ok?'Connect a verified Heltec V4 PA R2 over USB.':
           !status?(uncertain?'Relay state unknown.':'Check for fixed relay firmware and the current session.'):
-          status.at+' · '+(active?'Active · '+status.remaining+' s left'+(status.pending?' · Queued':''):
-            ready?'Prepared for '+status.remaining+' s · Start within 10 minutes of preparation.':'Relay off')+
+          status.at+' · '+(active?'Active · '+status.remaining+' s left at this check'+(status.pending?' · Queued':''):
+            ready?'Prepared for '+status.remaining+' s once started':'Relay off')+
           (ready?' · Limit '+status.limit+' attempts':'')+' · TX '+status.tx+' · Dropped '+status.dropped+
           (blocked?' · Check and clear Battery sharing before preparing a relay.':'');
         r('id').textContent=ready?status.id:'';
         r('route').textContent=ready?'Destination '+status.destination+(status.onward?' via '+status.onward:' · Final hop'):'';
         r('radio').textContent=ready&&!active?(online?'Radio online. Disconnect Bluetooth and TCP clients before starting.':
           'Set the radio to Online in normal mode, then return here.'):'';
+        live();
       }
       function route(id,destination,onward,duration,limit) {
         const parts=[id,destination,...(onward?[onward]:[])];
@@ -7476,6 +7707,8 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
         payload.set(state.device.eeprom.subarray(3,7),9);
         if (body) payload.set(body,13);
         const header=payload.slice(0,13);
+        const asked=sessionClock.stamp();
+        if (op===2) preparation={...asked,id:hex(body.subarray(0,16))};
         let reply;
         try {
           permit=payload;
@@ -7483,8 +7716,9 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
             p=>p.length===71&&header.every((byte,i)=>p[i]===byte));
           guard();
           if (ticket!==generation||!supported()) return;
-          status=decode(reply,op,body);
+          status={...decode(reply,op,body),asked};
           uncertain=false;
+          if (!status.ready) preparation=null;
           if (status.ready||op===4) r('destination').value=r('onward').value='';
         } catch(error) {
           if (ticket!==generation) return;
@@ -7498,16 +7732,19 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
         }
       }
       function submit(op) {
-        const ticket=generation, guard=captureTarget(), prepared=status;
+        const ticket=generation, guard=captureTarget(), shown=status;
+        live();
         const action=async()=>{
           guard();
-          if (ticket!==generation||!supported()||prepared!==status||state.inPipeline||
+          if (ticket!==generation||!supported()||shown!==status||state.inPipeline||
               ((op===2||op===3)&&(beacon.occupied()||state.device.btPairing))||
               (op===2&&(!status||occupied()))||
               (op===3&&(!status?.config||status.active||state.device.radioOnline!==true))||
               (op===4&&!occupied())) return;
-          r('feedback').textContent='';
-          let body=op===3?prepared.config:null;
+          const why=op===3?view().refusal:'';
+          r('feedback').textContent=why&&'Relay not started. '+why;
+          if (why) return;
+          let body=op===3?shown.config:null;
           if (op===2) {
             try {
               body=route(hex(crypto.getRandomValues(new Uint8Array(16))),
@@ -7518,11 +7755,11 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
           await request(op,body,guard,ticket);
         };
         if (op!==3) return runAction(action);
-        if (!prepared?.config||prepared.active||r('start').disabled) return;
+        if (!shown?.config||shown.active||r('start').disabled) return;
         openConfirmModal('Start fixed relay?',
-          'Transport '+prepared.id+' will forward to '+prepared.destination+
-          (prepared.onward?' via '+prepared.onward:' directly')+' for '+prepared.remaining+
-          ' s, up to '+prepared.limit+' attempts. The relay cannot authenticate senders. Forwarding continues on battery. Press and release the board button to stop.',
+          'Transport '+shown.id+' will forward to '+shown.destination+
+          (shown.onward?' via '+shown.onward:' directly')+' for '+shown.remaining+
+          ' s, up to '+shown.limit+' attempts. The relay cannot authenticate senders. Forwarding continues on battery. Press and release the board button to stop.',
           action,true);
       }
       function bind() {
@@ -7534,7 +7771,234 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
         permit=null;
         return true;
       }
-      return {bind,sync,reset,consume,occupied};
+      return {bind,sync,live,reset,consume,occupied,checked:()=>!!status};
+    })();
+
+    // Fills the receiver fields above from one gps_share.py public record. It never
+    // talks to the board and keeps nothing after Apply, Cancel, closing or a target change.
+    const receiverRecord = (()=>{
+      const r=id=>el('record-'+id);
+      const MAX_CHARS=1024; // the printed record is under 400
+      const FIELDS=['ok','mode','identity_hash','public','destination'];
+      let review=null, generation=0;
+      const refused=()=>!beacon.supported()?'Connect a verified Heltec V4 PA R2 over USB.':
+        beacon.occupied()||relay.occupied()?'A session on this board is prepared or may be active. Stop or clear it first.':
+        !beacon.checked()&&!relay.checked()?'Choose Check status under Battery sharing or Fixed relay first. Only the forms you checked can be filled.':'';
+      // The forms that can take a value now, with what each holds.
+      const forms=()=>refused()?[]:[['sharing',beacon,'beacon-recipient'],['relay',relay,'relay-destination']]
+        .filter(([,form])=>form.checked()).map(([id,,field])=>({id,field,value:el(field).value}));
+      const targets=()=>forms().map(form=>form.id).join();
+      function drop() {
+        ++generation;review=null;
+        r('info').hidden=true;
+        for (const id of ['identity','destination','public','sharing','relay']) r(id).textContent='';
+      }
+      function clear(feedback='',status='') {
+        drop();
+        r('input').value='';
+        r('feedback').textContent=feedback;
+        r('status').textContent=status||refused();
+      }
+      const reset=()=>{clear();r('check').disabled=true;};
+      function sync() {
+        const why=refused();
+        if (review&&review.targets!==targets()) clear('The board or its session changed. Review the record again.');
+        r('check').disabled=!!why||state.busy||state.inPipeline;
+        r('apply').disabled=state.busy||state.inPipeline;
+        if (why||!r('status').textContent.startsWith('Filled')) r('status').textContent=why;
+      }
+      // Errors never repeat the input. It could be a pasted secret.
+      async function parse(text) {
+        const bad=why=>new Error('Not accepted. '+why);
+        if (text.length>MAX_CHARS) throw bad('This is too long for a public record.');
+        if (/private|secret|passphrase|password|^\s*\[+\s*[a-z]/im.test(text))
+          throw bad('This looks like private key or configuration data. Paste only the output of gps_share.py public.');
+        let record;
+        try { record=JSON.parse(text); }
+        catch { throw bad('Paste the complete line printed by gps_share.py public.'); }
+        // Comparing the text again catches repeated fields, which JSON.parse hides.
+        if (!record||typeof record!=='object'||Array.isArray(record)||Object.keys(record).length!==FIELDS.length||
+            !FIELDS.every(key=>Object.hasOwn(record,key))||JSON.stringify(record)!==text.replace(/\s/g,''))
+          throw bad('These are not the fields of a public receiver record.');
+        if (record.ok!==true||record.mode!=='public') throw bad('This is not a gps_share.py public record.');
+        const digits=(value,size)=>typeof value==='string'&&value.length===size*2&&/^[a-f0-9]+$/.test(value);
+        if (!digits(record.identity_hash,16)||!digits(record.destination,16)||!digits(record.public,64)||
+            [record.public.slice(0,64),record.public.slice(64)].some(half=>/^0+$/.test(half)))
+          throw bad('A key or hash has the wrong length or format.');
+        const derived=await gpsReceiver(Uint8Array.from(record.public.match(/../g),pair=>parseInt(pair,16)));
+        if (derived.identity!==record.identity_hash||derived.destination!==record.destination)
+          throw bad('The public key, identity hash and destination do not belong together.');
+        return record;
+      }
+      async function check() {
+        if (state.busy||state.inPipeline||refused()) return;
+        drop();
+        r('feedback').textContent=r('status').textContent='';
+        const ticket=generation;
+        let guard, record;
+        try { guard=captureTarget(); record=await parse(r('input').value); }
+        catch(error) { if (ticket===generation) clear(error.message);return; }
+        if (ticket!==generation) return;
+        const shown=forms();
+        review={record,guard,forms:shown,targets:targets()};
+        r('identity').textContent=record.identity_hash;
+        r('destination').textContent=record.destination;
+        r('public').textContent=record.public;
+        for (const [id,label] of [['sharing','Battery sharing · Receiver public key: '],['relay','Fixed relay · Receiver destination hash: ']]) {
+          const form=shown.find(form=>form.id===id);
+          r(id).textContent=label+(!form?'will not change. Its status was not checked.':
+            form.value?'Replaces '+form.value:'now empty, will be filled.');
+        }
+        r('info').hidden=false;
+        sync();
+      }
+      function apply() {
+        if (!review||state.busy||state.inPipeline) return;
+        const {record,guard,forms:shown}=review;
+        try {
+          guard();
+          if (JSON.stringify(forms())!==JSON.stringify(shown)) throw new Error('A field or session changed.');
+        } catch { clear('The board, session or a field changed. Nothing was filled. Review the record again.');return; }
+        for (const {id,field} of shown) el(field).value=id==='sharing'?record.public:record.destination;
+        clear('','Filled '+shown.map(({id})=>id==='sharing'?'Battery sharing':'Fixed relay').join(' and ')+
+          '. Nothing was prepared or sent.');
+        r('input').focus();
+      }
+      function bind() {
+        r('check').onclick=check;
+        r('apply').onclick=apply;
+        r('cancel').onclick=()=>{clear();r('input').focus();};
+        r('input').oninput=()=>{drop();r('feedback').textContent='';r('status').textContent=refused();};
+        el('record').ontoggle=()=>{if (!el('record').open) clear();};
+        window.addEventListener('pagehide',()=>clear());
+      }
+      return {bind,sync,reset};
+    })();
+
+    // BGD1 op 1 reads the sender summary kept by private diagnostics builds.
+    // One read per click: no polling, retry, storage or console payload.
+    // Released firmware never answers, so silence stays unanswered, not empty.
+    const lastSession = (()=>{
+      const n=id=>el('beacon-last-'+id);
+      const hex=bytes=>bytesToHex(bytes).replaceAll(' ','').toLowerCase();
+      const put=(key,text)=>{ if (n(key).textContent!==text) n(key).textContent=text; };
+      const sec=s=>s===0xffff?'none':s+' s';
+      const reasons=['','Lease expired','Preparation expired before start','Stopped over USB','Board button',
+        'Radio went offline','Control conflict, such as a Bluetooth or TCP client, radio error, display loss or firmware update',
+        'Host data, radio settings, radio stop, host disconnect or sleep','Report encoder failure',
+        'A replacement preparation failed key setup and retired this one'];
+      // Only a validated BGS1 prepare names a session. A failed replacement keeps
+      // the earlier tag, so a tag never proves a restart or a delivery by itself.
+      let generation=0, permit=null, result=null, confirmed=null;
+      const sameBoard=()=>!!confirmed && verifiedUsbSerial()===confirmed.serial &&
+        sameDeviceIdentity(confirmed.identity,state.device.eeprom);
+      function prepared(header) {
+        confirmed={serial:verifiedUsbSerial(),identity:state.device.eeprom.slice(0,0x9c),tag:hex(header.subarray(5,9))};
+      }
+      // StudioBeacon::summary emits a zero body on refusal. For a successful
+      // read, distinguish an unstarted session from a run with no fresh fix.
+      function decode(p) {
+        if (p[13]===1 && !p.subarray(14).some(Boolean)) return {kind:'refused'};
+        const [seconds,first,last,epochs,gap,encodes,handoffs,aged,withdrawn,wait,ok,failed]=
+          Array.from({length:12},(_,i)=>u16(p,25+2*i));
+        const phase=p[14], reason=p[15], flags=p[24], queued=flags>>2&1, dropped=flags>>3&1;
+        const started=!!(flags&1), running=phase===2, ended=phase===3;
+        // An ended run can report a future reason code. Known reasons must
+        // agree with whether the sharing timer ever started.
+        const badState=phase>3 || (flags&0xf0) || (!phase && p.subarray(16,20).some(Boolean)) ||
+          (!ended && (reason || dropped || started!==running)) ||
+          (!running && (flags&6)) || (queued && !(flags&2)) ||
+          (!started && (flags || seconds || epochs || [1,4,5,8].includes(reason))) ||
+          (started && (reason===2 || reason===9));
+        const badTime=epochs
+          ? first===0xffff || last===0xffff || first>last || last>seconds || gap>last-first ||
+            (epochs!==0xffff && last-first>gap*(epochs-1))
+          : first!==0xffff || last!==0xffff || gap!==0 || encodes!==0;
+        if (p[13]||badState||badTime||wait>=2000||(!handoffs&&wait)||handoffs!==ok+failed||
+            encodes!==handoffs+aged+withdrawn+queued+dropped+(phase===3&&reason===8?1:0))
+          throw new Error('Unreadable reply. Its values were invalid or did not reconcile, so nothing is shown.');
+        return {kind:'summary',phase,reason,flags,tag:hex(p.subarray(16,20)),seconds,first,last,epochs,gap,
+          encodes,handoffs,aged,withdrawn,wait,ok,failed,queued,dropped};
+      }
+      function describe(r) {
+        if (r.kind==='reading') return 'Reading…';
+        const at=r.at+' · ';
+        if (r.kind==='unanswered') return at+'Unanswered. No reply within 2.5 s. Firmware without sender diagnostics, '+
+          'including the 3c2ec00 release, stays silent. Battery sharing and other tools are unaffected.';
+        if (r.kind==='refused') return at+'Unsupported. The board refused this diagnostics request.';
+        if (r.kind==='error') return at+r.message;
+        if (!r.phase) return at+'None since boot. The board holds no accepted preparation.'+(r.linked?
+          ' Studio confirmed a preparation on this board earlier in this page. The board no longer holds it, and Studio cannot tell why.':'');
+        return at+(r.linked?'This preparation.':'Earlier or unknown session. Its tag does not match the last preparation '+
+          'confirmed in this page, so it cannot show a restart or a delivery.');
+      }
+      function show() {
+        const r=result, list=n('fields');
+        put('status',r?describe(r):'');
+        const rows=[];
+        if (r?.kind==='summary' && r.phase) {
+          rows.push(['State at read',r.phase===1?'Prepared, not started':r.phase===2?'Running · '+(r.flags&2?'GPS fix at last check':'No GPS fix at last check'):
+            'Ended · '+(reasons[r.reason]||'Unknown reason (code '+r.reason+')')]);
+          if (!(r.flags&1)) rows.push(['Sharing time','Never started']);
+          else rows.push(['Sharing time',r.seconds+' s'],
+            ['Fresh GPS epochs',r.epochs?(r.epochs===0xffff?'65535 or more':r.epochs)+' · first '+sec(r.first)+' · last '+sec(r.last)+
+              ' · longest gap '+r.gap+' s':'0 · none while running'],
+            ['Reports encoded',String(r.encodes)],
+            ['Longest wait for modem',r.wait+' ms'+(r.queued?' · 1 waiting at read':'')],
+            ['Dropped before handoff',r.aged+' aged out · '+r.withdrawn+' withdrawn'+(r.dropped?' · 1 discarded at end':'')],
+            ['Handed to modem',String(r.handoffs)],['Modem completed',String(r.ok)],['Modem failed',String(r.failed)]);
+        }
+        list.replaceChildren(...rows.map(([term,value])=>{
+          const row=document.createElement('div'), dt=document.createElement('dt'), dd=document.createElement('dd');
+          dt.textContent=term; dd.textContent=value; row.append(dt,dd);
+          return row;
+        }));
+        list.hidden=n('limits').hidden=!rows.length;
+      }
+      function reset() { ++generation; permit=result=null; show(); }
+      async function read(guard,ticket) {
+        guard();
+        if (ticket!==generation||!beacon.supported()||state.inPipeline) return;
+        const payload=new Uint8Array(13);
+        payload.set([66,71,68,49,1]); // ASCII BGD1, op 1
+        crypto.getRandomValues(payload.subarray(5,9));
+        payload.set(state.device.eeprom.subarray(3,7),9);
+        const header=payload.slice(0,13);
+        let reply, next;
+        result={kind:'reading'}; show();
+        try {
+          permit=payload;
+          reply=await query(KISS.CMD_BEACON,payload,'Last sharing session',
+            p=>p.length===49&&header.every((byte,i)=>p[i]===byte));
+          guard();
+          next=decode(reply);
+        } catch(error) {
+          next={kind:error.name==='TimeoutError'?'unanswered':'error',message:error.message};
+        } finally {
+          permit=null;payload.fill(0);reply?.fill(0);
+        }
+        if (ticket!==generation) return;
+        // State 0 links to this page's own prepare by board; other states by tag.
+        const linked=next.kind==='summary' && sameBoard() && (!next.phase || next.tag===confirmed.tag);
+        result=beacon.supported()?{...next,linked,at:new Date().toLocaleTimeString()}:null;
+        show();
+      }
+      function sync() {
+        if (confirmed && verifiedUsbSerial() && !sameBoard()) confirmed=null;
+        n('read').disabled=!beacon.supported()||state.busy||state.inPipeline;
+      }
+      function bind() {
+        n('read').onclick=()=>{
+          const guard=captureTarget(), ticket=generation;
+          if (beacon.supported()) runAction(()=>read(guard,ticket));
+        };
+      }
+      function consume(payload) {
+        if (!permit||permit!==payload||!beacon.supported()) return false;
+        permit=null;
+        return true;
+      }
+      return {bind,sync,reset,consume,prepared};
     })();
 
     const gpsPanel = (()=>{
@@ -8005,6 +8469,10 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
           renderRnsConfig();
         });
       }
+      for (const id of ['rns-target', 'basic-rns-target']) el(id).addEventListener('change', e => {
+        el('rns-target').value = e.target.value;
+        renderRnsConfig();
+      });
       for (const id of ['inp-wifi-ip', 'inp-wifi-nm']) el(id).addEventListener('input', renderRnsConfig);
       // Re-check the target synchronously. A board reply can precede the next preview render.
       for (const prefix of ['', 'basic-']) {
@@ -8015,8 +8483,9 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
         el(prefix + 'btn-dl-rns').addEventListener('click', () => {
           const config = renderRnsConfig(true);
           if (!config) return;
-          downloadFile('rnode-interface.conf', config + '\n', 'text/plain');
-          showToast('Downloaded rnode-interface.conf', 'success');
+          const file = el('rns-target').value === 'messenger' ? 'radio.config' : 'rnode-interface.conf';
+          downloadFile(file, config + '\n', 'text/plain');
+          showToast('Downloaded ' + file, 'success');
         });
       }
     }
@@ -8092,6 +8561,45 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
         '% in Reticulum 1.6.2. Choose a supported value such as ' + [nearest(-1), nearest(1)].filter(Boolean).join(' or ') + '.');
     }
 
+    // The radio limits of linux/usb_profile.py, for both complete-file exports.
+    function usbProfileRadio(d, need) {
+      const radio = 'Advanced → Radio & TNC';
+      const hz = radioTargetHz(d);
+      need((hz >= 863e6 && hz <= 870e6) || (hz >= 902e6 && hz <= 928e6),
+        'Frequency must be 863–870 MHz or 902–928 MHz. Change it in ' + radio + '.');
+      need([125000, 250000, 500000].includes(d.bwHz), 'Bandwidth must be 125000, 250000 or 500000 Hz. Change it in ' + radio + '.');
+      need(d.sf >= 7 && d.sf <= 12, 'Spreading factor must be 7 to 12. Change it in ' + radio + '.');
+      need(d.txp === 13 || d.txp === 14, 'TX power must be 13 or 14 dBm' +
+        (Number.isInteger(d.txp) ? ', not ' + d.txp + ' dBm' : '') + '. Set it in ' + radio +
+        '. The radio keeps its own setting until you apply the change.');
+    }
+
+    // What linux/usb_profile.py would refuse, with where to change it here. Nothing is
+    // corrected or left out for the user. The other checks in renderRnsConfig still apply.
+    function messengerProfileErrors(d, name, transport, port) {
+      const value = key => el('rns-' + key).value;
+      const errors = [];
+      const need = (ok, text) => { if (!ok) errors.push('• ' + text); };
+      const rns = 'Advanced → RNS Config';
+      need(value('type') === 'RNodeInterface', 'Select RNodeInterface in ' + rns + '.');
+      need(/^[A-Za-z0-9](?:[A-Za-z0-9 ._-]{0,46}[A-Za-z0-9._-])?$/.test(name),
+        'Interface Name: use up to 48 letters, digits, spaces, dots, dashes or underscores, in ' + rns + '.');
+      need(value('mode') === 'full', 'Set Interface Mode to full in ' + rns + '.');
+      need(!value('netname'), 'Messenger has no IFAC network_name. Clear it in ' + rns + ', or use a radio network without IFAC.');
+      need(!value('pass'), 'Messenger has no IFAC passphrase. Clear it in ' + rns + ', or use a radio network without IFAC.');
+      need(!value('callsign').trim(), 'Clear id_callsign in ' + rns + '. It transmits by itself.');
+      need(!el('rns-flow').checked, 'Turn off flow_control in ' + rns + '.');
+      need(!el('rns-disc').checked, 'Turn off discoverable in ' + rns + '.');
+      if (!transport.startsWith('usb')) need(false, 'Choose a USB host connection. Messenger Direct USB has no WiFi or Bluetooth port.');
+      else if (transport === 'usb-win') need(/^COM[1-9][0-9]{0,2}$/.test(port),
+        'Type this RNode’s serial port as Device Manager shows it, such as COM5.');
+      else need(/^\/dev\/[A-Za-z0-9._:+/-]{1,200}$/.test(port) &&
+          !port.split('/').slice(2).some(part => ['', '.', '..'].includes(part)),
+        'Type this RNode’s serial port as a Linux path, such as a name under /dev/serial/by-id.');
+      usbProfileRadio(d, need);
+      return errors;
+    }
+
     function renderRnsConfig(forExport = false) {
       const d = state.device;
       const field = key => document.getElementById('rns-' + key);
@@ -8102,6 +8610,10 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
       const type = field('type').value;
       const multi = type === 'RNodeMultiInterface';
       const transport = field('transport').value;
+      const messenger = field('target').value === 'messenger';
+      el('basic-rns-target').value = field('target').value;
+      el('basic-rns-paste').hidden = messenger;
+      for (const prefix of ['', 'basic-']) el(prefix + 'rns-target-help').hidden = !messenger;
       const mode = field('mode').value;
       const discover = field('disc').checked;
       field('template-options').classList.toggle('hidden', !multi);
@@ -8149,6 +8661,10 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
       try {
         if (current.type === 'usb' && !current.ready)
           throw new Error('Wait for identification or use Overview → Poll Device before exporting.');
+        if (messenger) {
+          const errors = messengerProfileErrors(d, name, transport, override.trim());
+          if (errors.length) throw new Error('Messenger cannot use these settings yet:\n' + errors.join('\n'));
+        }
         if (/[\[\]"'\r\n\0]/.test(name)) throw new Error('Remove brackets and quotes from the interface name.');
         if (netname === 'None' || pass === 'None') throw new Error('Reticulum ignores the literal IFAC value “None”. Choose another value.');
         if (callsign && new TextEncoder().encode(callsign).length > 32) throw new Error('The callsign can contain up to 32 UTF-8 bytes.');
@@ -8193,6 +8709,8 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
           '# enable_transport = yes or static_transport_identity = yes.');
         if (d.stAlock == null) lines.push('# Short airtime limit unknown and omitted.');
         if (d.ltAlock == null) lines.push('# Long airtime limit unknown and omitted.');
+        if (messenger) lines.push('# Messenger Direct USB. Frequency, bandwidth, spreading factor and coding rate must match the other radio.',
+          '[reticulum]', 'share_instance = no', 'enable_transport = no', '', '[interfaces]');
         lines.push('[[' + name + ']]', '  type = ' + type, '  enabled = yes', '  port = ' + rnsScalar(port));
         if (mode !== 'full') lines.push('  mode = ' + mode);
         if (callsign) lines.push('  id_callsign = ' + rnsScalar(callsign), '  id_interval = ' + interval);
@@ -8232,6 +8750,281 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
         return changed || invalid ? null : output;
       }
     }
+
+    // A reviewed interface.config for the separate host Transport relay: this RNode on USB and
+    // at most one 127.0.0.1 listener. Review and export only read the page. They send no board
+    // command and store nothing. The host checks the file again by itself at its own start.
+    const hostExport = (() => {
+      const h = id => el('host-' + id);
+      const NAMES = {freqHz: 'frequency', bwHz: 'bandwidth', txp: 'TX power', sf: 'spreading factor', cr: 'coding rate',
+        stAlock: 'short airtime limit', ltAlock: 'long airtime limit'};
+      const stale = 'The board, its session, a radio value or an entry changed. Nothing was exported. Review again.';
+      let review = null;
+      const idle = () => !state.busy && !state.inPipeline;
+      const refused = () => !verifiedUsbSerial() || current.needsPoll
+        ? 'Connect the host’s RNode over USB and wait for identification. A simulator or an unidentified board cannot be reviewed.'
+        : beacon.occupied() || relay.occupied() ? 'A session on this board is prepared or may be active. Stop or clear it first.'
+        : !h('role').checked ? 'Tick the Transport host role to use this export.' : '';
+      // The file as the page stands now, with what it says. Throws what must change first.
+      function draft() {
+        const d = state.device, errors = [];
+        const need = (ok, text) => { if (!ok) errors.push('• ' + text); };
+        const port = h('port').value.trim();
+        const windows = /^COM[1-9][0-9]{0,2}$/.test(port);
+        need(windows || (/^\/dev\/[A-Za-z0-9._:+/-]{1,200}$/.test(port) &&
+            !port.split('/').slice(2).some(part => ['', '.', '..'].includes(part))),
+          'USB port: type this RNode’s port on the host computer, such as COM5 on Windows or a name under ' +
+          '/dev/serial/by-id on Linux. Bluetooth, WiFi and network addresses are not accepted.');
+        const typed = Object.keys(NAMES).filter(key => d.editedRadio.has(key));
+        // Studio's own defaults are a guess. Only a board report or a typed value is exported.
+        const unknown = ['live', 'saved'].includes(d.radioSource) ? [] :
+          Object.keys(NAMES).slice(0, 5).filter(key => !typed.includes(key));
+        if (unknown.length) need(false, 'Radio: this board reported no settings, and Studio’s defaults are not exported. Set ' +
+          unknown.map(key => NAMES[key]).join(', ') + ' in Advanced → Radio & TNC.');
+        else {
+          // An unsolicited report can move the radio while the form keeps its earlier values.
+          const moved = !reportedProfile(d) ? [] : Object.keys(NAMES).slice(0, 5).filter(key =>
+            !typed.includes(key) && Math.abs(d.live[key] - d[key]) > (key === 'freqHz' ? 100 : 0));
+          need(!moved.length, 'Radio: the board now reports another ' + moved.map(key => NAMES[key]).join(', ') +
+            ' than this page shows. Choose Overview → Poll Device, then review again.');
+          const error = radioValidationError(d);
+          need(!error, error);
+          usbProfileRadio(d, need);
+          for (const [label, percent] of [['Short', d.stAlock], ['Long', d.ltAlock]]) {
+            try { checkRnsAirtime(label, percent); } catch (e) { need(false, e.message); }
+          }
+        }
+        const listen = h('listener').checked ? h('listen-port').value.trim() : null;
+        need(listen === null || (/^[1-9][0-9]{3,4}$/.test(listen) && listen >= 1024 && listen <= 65535),
+          'Listener port: use a whole number from 1024 to 65535.');
+        if (errors.length) throw new Error('This export needs the following first:\n' + errors.join('\n'));
+        const hz = radioTargetHz(d);
+        const lines = ['[reticulum]', 'share_instance = no', 'enable_transport = yes', '[interfaces]', '[[RNode on USB]]',
+          'type = RNodeInterface', 'enabled = yes', 'port = ' + port, 'frequency = ' + hz, 'bandwidth = ' + d.bwHz,
+          'txpower = ' + d.txp, 'spreadingfactor = ' + d.sf, 'codingrate = ' + d.cr];
+        if (d.stAlock != null) lines.push('airtime_limit_short = ' + d.stAlock);
+        if (d.ltAlock != null) lines.push('airtime_limit_long = ' + d.ltAlock);
+        if (listen) lines.push('[[Local hub]]', 'type = TCPServerInterface', 'enabled = yes', 'listen_ip = 127.0.0.1',
+          'listen_port = ' + listen);
+        const airtime = (label, percent) => 'Airtime limit, ' + label + ': ' +
+          (percent == null ? 'not set by this file' : percent + ' %');
+        const summary = ['Role: Transport host. Not Messenger Direct, the mailbox operator or the fixed GPS relay.',
+          'Reviewed with: ' + d.board.name + ', USB serial ' + d.serial,
+          'USB port on the host: ' + port + (windows ? ' (Windows)' : ' (Linux)'),
+          'Frequency: ' + hz + ' Hz', 'Bandwidth: ' + d.bwHz + ' Hz', 'Spreading factor: ' + d.sf,
+          'Coding rate: 4/' + d.cr, 'Transmit power: ' + d.txp + ' dBm',
+          airtime('short', d.stAlock), airtime('long', d.ltAlock),
+          'Radio values: ' + (typed.length ? 'typed in Radio & TNC and not applied to this board: ' +
+            typed.map(key => NAMES[key]).join(', ') : 'as this board reports'),
+          'Local application listener: ' + (listen ? '127.0.0.1 port ' + listen + ', for programs on this computer only' : 'none'),
+          'Reticulum: share_instance = no, enable_transport = yes'];
+        return {text: lines.join('\n') + '\n', summary: summary.join('\n')};
+      }
+      function drop(feedback = '') {
+        review = null;
+        h('info').hidden = true;
+        h('summary').textContent = h('file').textContent = '';
+        h('feedback').textContent = feedback;
+      }
+      // The reviewed file, only while it is still exactly what the page would write for this board.
+      function approved() {
+        if (!review || !idle()) return null;
+        try {
+          review.guard();
+          if (refused() || JSON.stringify(draft()) !== review.key) throw new Error();
+          return review.text;
+        } catch { drop(stale); return null; }
+      }
+      function sync() {
+        approved();
+        const why = refused();
+        h('listen-port').disabled = !h('listener').checked;
+        h('check').disabled = !!why || !idle();
+        for (const id of ['copy', 'download']) h(id).disabled = !idle();
+        if (why || !/^(Copied|Downloaded)/.test(h('status').textContent)) h('status').textContent = why;
+      }
+      function reset() {
+        drop();
+        h('role').checked = h('listener').checked = false;
+        h('port').value = h('listen-port').value = h('status').textContent = '';
+        h('check').disabled = true; // until the next redraw has looked at the new board
+      }
+      function check() {
+        if (refused() || !idle()) return;
+        drop();
+        h('status').textContent = '';
+        try {
+          const guard = captureTarget(), found = draft();
+          review = {guard, text: found.text, key: JSON.stringify(found)};
+          h('summary').textContent = found.summary;
+          h('file').textContent = found.text;
+          h('info').hidden = false;
+        } catch (error) { drop(error.message); }
+      }
+      function bind() {
+        h('check').onclick = check;
+        h('copy').onclick = () => {
+          const text = approved();
+          if (!text) return;
+          copyTextSafe(text);
+          h('status').textContent = 'Copied. Nothing was sent to the board.';
+        };
+        h('download').onclick = () => {
+          const text = approved();
+          if (!text) return;
+          downloadFile('interface.config', text, 'text/plain');
+          h('status').textContent = 'Downloaded interface.config. Nothing was sent to the board.';
+        };
+        h('cancel').onclick = () => { drop(); h('check').focus(); };
+        for (const id of ['role', 'port', 'listener', 'listen-port'])
+          h(id).oninput = () => { drop(); h('status').textContent = ''; sync(); };
+        el('host').ontoggle = () => { if (!el('host').open) drop(); };
+      }
+      return {bind, sync, reset};
+    })();
+
+    // A read-only look at one status record of the separate Transport host: what transport_relay.py's _Record
+    // writes, at most 4096 bytes. The file holds no time or owner that a browser can verify, so nothing here is
+    // called current. Import, view and clear send no board command, change no setting and store nothing.
+    const hostSnapshot = (() => {
+      const h = id => el('hostview-' + id);
+      const LIMIT = 4096, SAMPLE = 512; // the host's read bound, and topology_status.MAX_SAMPLE
+      const LARGE = 'the file is larger than the 4096 bytes of a host status record.';
+      const FLAGS = ['radio', 'radio_present', 'paths_truncated', 'sample_complete'];
+      const OBSERVED = ['radio_online', 'listener_online']; // null: the host could not tell
+      const COUNTS = ['clients', 'rx', 'tx', 'paths_sampled', 'paths_expired', 'paths_online_interface',
+        'paths_unavailable_interface', 'paths_unknown'];
+      const TOTALS = ['paths', 'links', 'paths_total', 'links_total']; // null: the host could not read the table
+      const KEYS = ['state', 'ends', 'interface', 'port', 'sample_monotonic', ...FLAGS, ...OBSERVED, ...COUNTS, ...TOTALS];
+      let ticket = 0, shown = false;
+      // The record exactly as the host writes it, or a fixed reason. Nothing of a refused file is shown.
+      function read(bytes) {
+        const need = (ok, why) => { if (!ok) throw new Error(why); };
+        need(bytes.length, 'the file is empty.');
+        need(bytes.length <= LIMIT, LARGE);
+        need(bytes.every(b => (b >= 32 && b < 127) || [9, 10, 13].includes(b)),
+          'the file is not the plain ASCII text the host writes.');
+        const text = String.fromCharCode(...bytes);
+        let r;
+        try { r = JSON.parse(text); } catch { need(false, 'the file is not JSON.'); }
+        need(r !== null && typeof r === 'object' && !Array.isArray(r), 'the file is not one JSON object.');
+        need(Object.keys(r).every(key => KEYS.includes(key)), 'the file has a field the host’s status record does not have.');
+        const lacks = KEYS.find(key => !Object.hasOwn(r, key));
+        need(!lacks, 'the file lacks the field ' + lacks + ' of a host status record.');
+        // JSON.parse keeps the last of two equal names and would hide the first.
+        need(KEYS.every(key => text.split('"' + key + '":').length === 2),
+          'the file names a field more than once, or not the way the host writes it.');
+        const held = (key, ok) => need(ok, 'the field ' + key + ' does not hold what the host writes there.');
+        const count = value => Number.isSafeInteger(value) && value >= 0;
+        held('state', r.state === 'running');
+        held('ends', typeof r.ends === 'number' && r.ends > 0 && r.ends < 1e11);
+        held('interface', typeof r.interface === 'string' &&
+          /^[A-Za-z0-9](?:[A-Za-z0-9 ._-]{0,46}[A-Za-z0-9._-])?$/.test(r.interface)); // host_config.NAME
+        held('port', r.port === null || (Number.isInteger(r.port) && r.port >= 1024 && r.port <= 65535));
+        held('sample_monotonic', Number.isFinite(r.sample_monotonic) && r.sample_monotonic >= 0);
+        for (const key of FLAGS) held(key, typeof r[key] === 'boolean');
+        for (const key of OBSERVED) held(key, r[key] === null || typeof r[key] === 'boolean');
+        for (const key of COUNTS) held(key, count(r[key]));
+        for (const key of TOTALS) held(key, r[key] === null || count(r[key]));
+        held('paths_sampled', r.paths_sampled <= SAMPLE);
+        // What one run of topology_status.snapshot and _Record.tick always has in common.
+        need(r.paths === r.paths_total && r.links === r.links_total && r.radio === r.radio_present &&
+          (r.radio || r.radio_online === null) && (r.port !== null || (r.listener_online === null && !r.clients)) &&
+          r.paths_expired + r.paths_online_interface + r.paths_unavailable_interface + r.paths_unknown === r.paths_sampled &&
+          r.paths_sampled === Math.min(r.paths_total ?? 0, SAMPLE) && r.paths_truncated === r.paths_total > SAMPLE &&
+          (!r.sample_complete || (r.paths_total !== null && r.links_total !== null && !r.paths_truncated &&
+            !r.paths_unknown && (!r.radio || r.radio_online !== null))),
+          'one value in the file contradicts another, so it is not one host sample.');
+        return r;
+      }
+      // Local time of this browser, as YYYY-MM-DD HH:MM or with seconds.
+      const clock = (ms, length) => new Date(ms - new Date(ms).getTimezoneOffset() * 60000).toISOString()
+        .slice(0, length).replace('T', ' ');
+      function drop(status = '') {
+        shown = false;
+        h('info').hidden = true;
+        delete h('info').dataset.sampling;
+        h('rows').replaceChildren();
+        h('loaded').textContent = h('feedback').textContent = '';
+        h('status').textContent = status;
+        h('clear').disabled = true;
+      }
+      function show(r) {
+        // Fixed labels and checked values, as text only. A null total stays unavailable and never becomes 0.
+        const total = value => value === null ? 'unavailable' : String(value);
+        const seen = value => value === null ? 'unknown' : value ? 'online' : 'offline';
+        const sampled = value => r.paths_total === null ? 'not sampled' : String(value);
+        const missed = [];
+        if (r.paths_truncated) missed.push(r.paths_total + ' cached path entries, ' + r.paths_sampled + ' sampled');
+        if (r.paths_total === null) missed.push('path table unavailable');
+        if (r.links_total === null) missed.push('link table unavailable');
+        if (r.paths_unknown) missed.push(r.paths_unknown + ' sampled path ' +
+          (r.paths_unknown === 1 ? 'entry' : 'entries') + ' not classified');
+        if (r.radio && r.radio_online === null) missed.push('USB interface state unknown');
+        if (r.port !== null && r.listener_online === null) missed.push('listener state unknown');
+        const sampling = r.sample_complete ? 'complete' : r.paths_truncated ? 'truncated' : 'incomplete';
+        const rows = [
+          ['Record says', 'running, when the host wrote this file'],
+          ['Interface in the record', r.interface + (r.port === null ? ': guarded USB RNode, no local TCP listener'
+            : ': local TCP listener on 127.0.0.1 port ' + r.port + ', that computer only')],
+          ['Guarded USB RNode interface at the sample', r.radio ? seen(r.radio_online) : 'none in this record'],
+          ['Local TCP listener at the sample', r.port === null ? 'none in this record' : seen(r.listener_online)],
+          ['Programs connected to the listener at the sample', String(r.clients)],
+          ['Bytes through the interfaces', r.rx + ' received, ' + r.tx + ' sent'],
+          ['Cached path entries', total(r.paths_total)],
+          ['Link-table entries', total(r.links_total)],
+          ['Path entries sampled', r.paths_total === null ? 'none: the path table was unavailable'
+            : r.paths_sampled + ' (the host samples at most ' + SAMPLE + ')'],
+          ['Sampled entries expired or marked', sampled(r.paths_expired)],
+          ['Sampled entries on an interface seen online', sampled(r.paths_online_interface)],
+          ['Sampled entries on an unavailable interface', sampled(r.paths_unavailable_interface)],
+          ['Sampled entries not classified', sampled(r.paths_unknown)],
+          ['Sampling', r.sample_complete
+            ? 'Complete: each table and flag was captured and classified. That is not a statement of network health.'
+            : (sampling === 'truncated' ? 'Truncated: ' : 'Incomplete: ') +
+              (missed.join('; ') || 'the record does not say which part was missed') + '.'],
+          ['Planned session end in the record', clock(r.ends * 1000, 16)]];
+        h('rows').replaceChildren(...rows.map(([label, value]) => {
+          const row = document.createElement('div'), name = document.createElement('dt'), text = document.createElement('dd');
+          name.textContent = label;
+          text.textContent = value;
+          row.append(name, text);
+          return row;
+        }));
+        h('loaded').textContent = 'Loaded into this view at ' + clock(Date.now(), 19) + ' by this browser’s clock. ' +
+          'That is import time only. It is not when the host took the sample, and neither is the date of the file.';
+        h('info').dataset.sampling = sampling;
+        h('status').textContent = 'The file has the form of a host status record. It is shown below as an imported snapshot.';
+        h('info').hidden = false;
+        h('clear').disabled = false;
+        shown = true;
+      }
+      async function choose() {
+        const file = h('file').files[0], had = shown;
+        h('file').value = '';
+        if (!file) return;
+        const mine = ++ticket;
+        // The earlier snapshot leaves the screen now, so a slow or failed read cannot leave it looking current.
+        drop('Reading the chosen file. Nothing is shown until it has been checked.');
+        h('clear').disabled = false; // a read under way can be discarded
+        let record = null, why = '';
+        try {
+          if (file.size > LIMIT) throw new Error(LARGE); // a larger file is not read at all
+          const data = await file.arrayBuffer().catch(() => { throw new Error('the file could not be read.'); });
+          record = read(new Uint8Array(data));
+        } catch (error) { why = error.message; }
+        if (mine !== ticket) return; // a newer import or Clear decides what this view shows
+        if (record) return show(record);
+        drop();
+        h('feedback').textContent = 'Not imported: ' + why + (had ? ' The earlier snapshot was removed from this view.' : '');
+      }
+      function bind() {
+        h('choose').onclick = () => h('file').click();
+        h('file').onchange = choose;
+        h('clear').onclick = () => { ++ticket; drop('Snapshot cleared. Nothing of the file is kept.'); };
+      }
+      return {bind};
+    })();
 
 
     function renderEepromGrid() {
@@ -8504,6 +9297,11 @@ any other hardware connected to IOs.`)}catch(i){throw new $("Unable to verify fl
       gpsPanel.bind();
       beacon.bind();
       relay.bind();
+      receiverRecord.bind();
+      hostExport.bind();
+      hostSnapshot.bind();
+      sessionClock.bind();
+      lastSession.bind();
       bindEvents();
       changeSession({type:'sim'});
       initChart();

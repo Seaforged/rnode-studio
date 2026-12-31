@@ -34,11 +34,19 @@
 	#define BT_STATE_ON        0x01
 	#define BT_STATE_PAIRING   0x02
 	#define BT_STATE_CONNECTED 0x03
-	uint8_t bt_state = BT_STATE_NA;
-	uint32_t bt_ssp_pin = 0;
+	#if BOARD_MODEL == BOARD_HELTEC32_V4
+		#include <atomic>
+		// The BLE callback and the radio loop run in different tasks.
+		std::atomic<uint8_t> bt_state{BT_STATE_NA};
+		std::atomic<uint32_t> bt_ssp_pin{0};
+		std::atomic<bool> bt_allow_pairing{false};
+	#else
+		uint8_t bt_state = BT_STATE_NA;
+		uint32_t bt_ssp_pin = 0;
+		bool bt_allow_pairing = false;
+	#endif
 	bool bt_ready = false;
 	bool bt_enabled = false;
-	bool bt_allow_pairing = false;
 
 	#define WR_CHANNEL_DEFAULT 1
 	#define WR_WIFI_OFF        0x00

@@ -1,0 +1,11 @@
+# Windows only: CPython 3.11, 64-bit (win_amd64). The complete set of packages for the Transport host and its
+# test participant, each pinned to one wheel file of its release on pypi.org by SHA-256. Install it as section 1 of
+# README.md beside this file says. Another Python version or platform has no wheel that matches: pip then stops.
+# The first three lines are those of linux/requirements.txt, unchanged. The last three give Reticulum the PyCA
+# cryptography provider that the Windows hardware records were made with. Linux keeps linux/requirements.txt.
+rns==1.6.2 --hash=sha256:37257114f991c6d7717c94a4969dc549e46d1d1635f1c83e9d03065ddb200e16
+lxmf==0.9.4 --hash=sha256:72debace801dec8b2c841ee3475fce36b7b00ea8e259822e15557ddfddc1e464
+pyserial==3.5 --hash=sha256:c4451db6ba391ca6ca299fb3ec7bae67a5c55dde170964c7a14ceefec02f2cf0
+cryptography==46.0.4 --hash=sha256:6225d3ebe26a55dbc8ead5ad1265c0403552a63336499564675b29eb3184c09b
+cffi==2.0.0 --hash=sha256:66f011380d0e49ed280c789fbd08ff0d40968ee7b665575489afa95c98196ab5
+pycparser==3.0 --hash=sha256:b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992

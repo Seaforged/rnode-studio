@@ -1,9 +1,12 @@
 """BGS1 UI with a simulated USB board. No physical device or live location."""
+import re
 from hashlib import sha256
+
 import pytest
 from playwright.sync_api import expect
 
 from test_gps import studio, page, usb
+from test_relay_ui import background, tap, timed
 
 
 RECIPIENT = bytes(range(160, 224))
@@ -33,6 +36,8 @@ def board(page):
             if(cmd!==0x77)throw Error('unexpected command');
             kissDecoder((cmd,request)=>{
                 requests.push(Array.from(request));
+                // BGD1: silent like released firmware unless a test supplies a reply.
+                if(request[2]===68){const r=window.diagReply?.(request);if(r)feedReply(r);return;}
                 const op=request[4], reply=new Uint8Array(117);
                 reply.set(request.slice(0,13));
                 if(op===2){
@@ -230,3 +235,112 @@ def test_battery_layout(page,width,height):
         element=page.locator(selector)
         element.scroll_into_view_if_needed()
         expect(element).to_be_in_viewport(ratio=.95)
+
+
+def timed_prepare(page):
+    timed(page, board)
+    page.fill('#beacon-recipient', RECIPIENT.hex())
+    tap(page, '#beacon-prepare')
+    expect(page.locator('#beacon-start')).to_be_enabled()
+
+
+def timed_confirm(page):
+    confirm(page)
+    page.clock.run_for(50)
+
+
+def ops(page):
+    return page.evaluate('requests.map(q=>q[4])')
+
+
+def test_sharing_preparation_ends_locally_and_a_check_does_not_renew_it(page):
+    timed_prepare(page)
+    age = page.locator('#beacon-age')
+    page.clock.run_for(300000)
+    tap(page, '#beacon-check')
+    expect(age).to_contain_text('Prepared 5 min 0 s ago')
+    page.clock.run_for(298500)
+    # The lease ends while the confirmation is open.
+    page.click('#beacon-start')
+    page.check('#confirm-hardware')
+    page.clock.run_for(2000)
+    tap(page, '#modal-confirm')
+    expect(page.locator('#beacon-feedback')).to_contain_text('Sharing not started')
+    expect(page.locator('#beacon-start')).to_be_disabled()
+    expect(page.locator('#beacon-label')).to_have_text('Preparation expired')
+    tap(page, '#beacon-check')
+    expect(age).to_contain_text('more than 10 minutes old')
+    expect(page.locator('#beacon-start')).to_be_disabled()
+    tap(page, '#beacon-stop')
+    page.fill('#beacon-recipient', RECIPIENT.hex())
+    tap(page, '#beacon-prepare')
+    expect(page.locator('#beacon-start')).to_be_enabled()
+    assert ops(page) == [1, 2, 1, 1, 4, 2]
+
+
+def test_sharing_countdown_is_an_estimate_and_never_becomes_off(page):
+    timed_prepare(page)
+    timed_confirm(page)
+    age, status = page.locator('#beacon-age'), page.locator('#beacon-status')
+    expect(status).to_contain_text('600 s left at this check')
+    page.clock.run_for(100000)
+    expect(age).to_contain_text(re.compile(r'Checked 1 min (39|40) s ago · about 8 min 2[01] s left'))
+    expect(age).to_contain_text('estimate')
+    assert age.get_attribute('role') is None and not age.get_attribute('aria-live')
+    page.evaluate('()=>{window.changeReply=p=>{p.set([0,150],17);return p}}')
+    tap(page, '#beacon-check')
+    expect(age).to_contain_text('about 2 min 30 s left')
+    page.clock.run_for(151000)
+    expect(age).to_contain_text('not confirmed')
+    expect(page.locator('#beacon-label')).to_have_text('Check required')
+    expect(status).not_to_contain_text('Sharing off')
+    page.evaluate('()=>{window.changeReply=p=>p}')
+    tap(page, '#beacon-stop')
+    expect(status).to_contain_text('Sharing off')
+    assert ops(page) == [1, 2, 3, 1, 4]
+
+
+@pytest.mark.parametrize('event', ['background', 'sleep', 'profile'])
+def test_sharing_needs_a_new_check_after_an_interruption(page, event):
+    timed_prepare(page)
+    page.clock.run_for(5000)
+    if event == 'background':
+        background(page)
+    elif event == 'sleep':
+        page.clock.fast_forward(30000)
+    else:
+        page.evaluate('()=>{state.device.live.sf=state.device.live.sf===9?10:9;renderAll()}')
+    page.clock.run_for(50)
+    expect(page.locator('#beacon-start')).to_be_disabled()
+    expect(page.locator('#beacon-age')).to_contain_text('Check status')
+    expect(page.locator('#beacon-stop')).to_be_enabled()
+    assert ops(page) == [1, 2]
+    tap(page, '#beacon-check')
+    expect(page.locator('#beacon-age')).to_contain_text('Prepared ' + ('35' if event == 'sleep' else '5') + ' s ago')
+    timed_confirm(page)
+    expect(page.locator('#beacon-status')).to_contain_text('Active')
+    background(page)
+    expect(page.locator('#beacon-age')).to_contain_text('Check status')
+    expect(page.locator('#beacon-age')).not_to_contain_text('left')
+    tap(page, '#beacon-stop')
+    expect(page.locator('#beacon-status')).to_contain_text('Sharing off')
+    assert ops(page) == [1, 2, 1, 3, 4]
+
+
+def test_sharing_with_a_lost_prepare_reply_starts_only_soon_after_a_check(page):
+    timed(page, board)
+    page.fill('#beacon-recipient', RECIPIENT.hex())
+    page.evaluate('()=>{window.changeReply=()=>null}')
+    tap(page, '#beacon-prepare')
+    page.clock.run_for(6100)
+    expect(page.locator('#beacon-feedback')).to_contain_text('No matching reply')
+    page.evaluate('()=>{window.changeReply=p=>p}')
+    tap(page, '#beacon-check')
+    age, button = page.locator('#beacon-age'), page.locator('#beacon-start')
+    expect(age).to_contain_text('did not see when')
+    expect(button).to_be_enabled()
+    page.clock.run_for(61000)
+    expect(button).to_be_disabled()
+    tap(page, '#beacon-check')
+    expect(button).to_be_enabled()
+    assert ops(page) == [1, 2, 1, 1]

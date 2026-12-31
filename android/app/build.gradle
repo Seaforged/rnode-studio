@@ -3,6 +3,16 @@ plugins {
     id 'com.chaquo.python'
 }
 
+// One build-time choice for the whole app: -PstudioMode=direct or -PstudioMode=private.
+// Direct is the attended preview and the default. Nothing at run time can change it.
+def studioMode = project.hasProperty('studioMode') ? project.property('studioMode').toString() : 'direct'
+if (!(studioMode in ['direct', 'private'])) {
+    throw new GradleException("studioMode must be direct or private, not '" + studioMode + "'")
+}
+def directMode = studioMode == 'direct'
+// Each mode builds in its own folder, so one mode never reuses the other's outputs.
+layout.buildDirectory = layout.projectDirectory.dir('build/' + studioMode)
+
 android {
     namespace 'org.seaforged.rnode.messenger'
     compileSdk 35
@@ -10,10 +20,16 @@ android {
         applicationId 'org.seaforged.rnode.messenger'
         minSdk 26
         targetSdk 35
-        versionCode 4
-        versionName '0.1.0-alpha4'
+        versionCode directMode ? 68 : 78
+        versionName directMode ? '0.1.0-alpha68' : '0.1.0-alpha78'
         ndk { abiFilters 'arm64-v8a', 'x86_64' }
+        // A compile-time constant. The Java policy tests it as BuildConfig.DIRECT.
+        buildConfigField 'boolean', 'DIRECT', directMode.toString()
+        // Only Private compiles the sender UI. Direct has no entry point.
+        buildConfigField 'java.util.function.BiFunction<MainActivity,MessengerHost,MainActivity.SenderPanel>',
+                'SENDER', directMode ? 'null' : 'DepositAction::open'
     }
+    buildFeatures { buildConfig true }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
@@ -24,6 +40,13 @@ android {
             debuggable false
             signingConfig signingConfigs.debug
             matchingFallbacks = ['release']
+        }
+    }
+    // The main manifest is the Direct one. Private adds the background service and its permissions.
+    if (!directMode) {
+        sourceSets.main.java.srcDir 'src/privateMode/java'
+        ['debug', 'release', 'alpha'].each {
+            sourceSets.getByName(it).manifest.srcFile 'src/privateMode/AndroidManifest.xml'
         }
     }
 }
@@ -52,7 +75,10 @@ chaquopy {
     sourceSets {
         main {
             srcDir '../../messenger'
-            include 'messenger.py', 'android_runtime.py', 'radio_runtime.py'
+            // Direct excludes mailbox code. Neither phone mode runs an operator.
+            include(['messenger.py', 'android_runtime.py', 'radio_runtime.py'] + (directMode ? [] :
+                    ['mailbox_api.py', 'mailbox_sync.py', 'mailbox_store.py', 'mailbox_receive.py',
+                     'mailbox_deposit.py', 'mailbox_submit.py', 'mailbox_journal.py']))
         }
     }
 }

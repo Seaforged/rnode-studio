@@ -1,0 +1,314 @@
+package org.seaforged.rnode.messenger;
+
+import static org.seaforged.rnode.messenger.MailboxFlowTest.KEPT;
+import static org.seaforged.rnode.messenger.MailboxFlowTest.NODE;
+import static org.seaforged.rnode.messenger.MailboxFlowTest.PAGE;
+import static org.seaforged.rnode.messenger.MailboxFlowTest.REAL;
+import static org.seaforged.rnode.messenger.MailboxFlowTest.drain;
+import static org.seaforged.rnode.messenger.MessengerHostTest.PEER;
+import static org.seaforged.rnode.messenger.MessengerHostTest.replies;
+import static org.seaforged.rnode.messenger.MessengerHostTest.session;
+import static org.seaforged.rnode.messenger.MessengerHostTest.settle;
+import static org.seaforged.rnode.messenger.MessengerHostTest.status;
+
+import com.chaquo.python.Python;
+import java.util.ArrayList;
+import java.util.List;
+import org.json.JSONObject;
+
+/**
+ * What a recipient sees and taps, from Check mailbox to a removal request. MailboxPanel is cut from MainActivity
+ * by test_android.py and runs against the real MessengerHost, MailboxText and Ux. The widgets are stand-ins and the
+ * engine is scripted with lines mailbox_api._reply writes. No phone, node, radio or network. Synthetic addresses.
+ */
+public final class MailboxRecipient implements MessengerHost.Listener {
+    // ---- stand-ins ----
+    static class View {
+        static final int IMPORTANT_FOR_AUTOFILL_NO = 2;
+        interface OnClickListener { void onClick(View v); }
+        final List<View> children = new ArrayList<>();
+        String label = "";
+        void addView(View v) { children.add(v); }
+        void setPadding(int l, int t, int r, int b) {}
+        void setBackgroundColor(int color) {}
+    }
+    static class LinearLayout extends View {}
+    static class ScrollView extends View { ScrollView(Object owner) {} }
+    static class TextView extends View {}
+    static class EditText extends View {
+        String typed = "", error;
+        String getText() { return typed; }
+        void setText(String s) { typed = s; }
+        void setError(String e) { error = e; }
+        void requestFocus() {}
+        void setFilters(InputFilter[] f) {}
+        void setInputType(int type) {}
+        void setTypeface(Object face) {}
+        void setImportantForAutofill(int mode) {}
+        void setImeOptions(int options) {}
+    }
+    static class InputFilter {}
+    static class InputType { static final int TYPE_CLASS_TEXT = 1, TYPE_TEXT_FLAG_NO_SUGGESTIONS = 2; }
+    static class Typeface { static final Object MONOSPACE = null; }
+    static class EditorInfo { static final int IME_FLAG_NO_PERSONALIZED_LEARNING = 1, IME_ACTION_DONE = 2; }
+    interface DialogInterface {}
+    interface OnClick { void click(DialogInterface tapped, int which); }
+    interface OnCancel { void cancelled(DialogInterface closed); }
+    static class Button extends View {
+        OnClick given;
+        View.OnClickListener own;
+        void setOnClickListener(View.OnClickListener l) { own = l; }
+    }
+    static class AlertDialog implements DialogInterface {
+        static final int BUTTON_POSITIVE = -1;
+        final Button positive = new Button(), negative = new Button(), neutral = new Button();
+        String title, message = "";
+        View view;
+        boolean visible;
+        OnCancel listener;
+        void show() { visible = true; }
+        void dismiss() { visible = false; }
+        void setOnCancelListener(OnCancel l) { listener = l; }
+        void setCanceledOnTouchOutside(boolean cancel) {}
+        Button getButton(int which) { return positive; }
+        /** The platform runs a button's own handler, or the builder's one and then closes the dialog. */
+        void tap(String label) {
+            for (Button b : new Button[]{positive, negative, neutral}) {
+                if (!visible || !label.equals(b.label)) continue;
+                if (b.own != null) b.own.onClick(b);
+                else {
+                    if (b.given != null) b.given.click(this, 0);
+                    dismiss();
+                }
+                return;
+            }
+            throw new AssertionError("no " + label + " in " + title);
+        }
+        boolean offers(String label) {
+            return label.equals(positive.label) || label.equals(negative.label) || label.equals(neutral.label);
+        }
+        static class Builder {
+            final AlertDialog made = new AlertDialog();
+            Builder(Object owner) {}
+            Builder setTitle(String t) { made.title = t; return this; }
+            Builder setMessage(String m) { made.message = m; return this; }
+            Builder setView(View v) { made.view = v; return this; }
+            private Builder button(Button b, String label, OnClick act) { b.label = label; b.given = act; return this; }
+            Builder setPositiveButton(String t, OnClick act) { return button(made.positive, t, act); }
+            Builder setNegativeButton(String t, OnClick act) { return button(made.negative, t, act); }
+            Builder setNeutralButton(String t, OnClick act) { return button(made.neutral, t, act); }
+            AlertDialog create() { return made; }
+        }
+    }
+    static final int BG = 0, INK = 0, MUTED = 0;
+    LinearLayout column() { return new LinearLayout(); }
+    int dp(int x) { return x; }
+    TextView text(String s, int size, int color, boolean bold) { TextView t = new TextView(); t.label = s; return t; }
+    void add(View parent, View v, int gap) { parent.addView(v); }
+    EditText field(LinearLayout area, String label, String hint, int max) {
+        EditText e = new EditText();
+        e.label = label;
+        area.addView(e);
+        fields.add(e);
+        return e;
+    }
+
+    MessengerHost app;
+    int screen = 1;
+    MailboxPanel mailboxPanel;
+    final List<EditText> fields = new ArrayList<>();
+    final List<String> toasts = new ArrayList<>();
+    boolean isFinishing() { return false; }
+    void toast(String s) { toasts.add(s); }
+
+    // ---- cut from MainActivity.java, unedited apart from the class name ----
+    EXTRACTED_PANEL
+    @Override public void changed(String event) {
+        EXTRACTED_CHANGED
+    }
+
+    // ---- a recipient ----
+    static final List<Object[]> checks = new ArrayList<>();
+    static String answer;
+    static int failures;
+
+    static void that(boolean ok, String name, Object seen) {
+        if (!ok) failures++;
+        System.out.println((ok ? "PASS" : "FAIL") + " MailboxRecipient " + name + (ok ? "" : "  [" + seen + "]"));
+    }
+    static MailboxRecipient online() throws Exception {
+        String online = status(true, "");
+        Python.reply = action -> {
+            if (!action.equals("check")) return replies.getOrDefault(action, online);
+            checks.add(Python.args.clone());
+            return answer;
+        };
+        MailboxRecipient r = new MailboxRecipient();
+        r.app = session(MessengerHost.TCP, online);
+        r.app.listener = r;
+        checks.clear();
+        r.open();
+        return r;
+    }
+    void open() {
+        fields.clear();
+        mailboxPanel = new MailboxPanel();
+        mailboxPanel.open();
+    }
+    AlertDialog shown() { return mailboxPanel.dialog; }
+    MailboxRecipient review(String sender, String node) {
+        fields.get(0).typed = sender;
+        fields.get(1).typed = node;
+        shown().tap("Review");
+        return this;
+    }
+    /** A tap after the review could have been read, and the engine's answer to it. */
+    void send(String label, String reply) throws Exception {
+        answer = reply;
+        android.os.SystemClock.offset += 1100;
+        shown().tap(label);
+        settle();
+        drain();
+    }
+    static boolean asked(int n, boolean removal, boolean more) {
+        Object[] a = checks.isEmpty() ? null : checks.get(checks.size() - 1);
+        return checks.size() == n && a[1].equals(PEER) && a[2].equals(NODE) && a[3].equals(removal) && a[5].equals(more);
+    }
+    static String words(View v) {
+        StringBuilder all = new StringBuilder(v.label);
+        for (View child : v.children) all.append('\n').append(words(child));
+        return all.toString();
+    }
+
+    static void sequence() throws Exception {
+        MailboxRecipient r = online();
+        String form = words(r.shown().view);
+        that(form.contains("Expected sender") && form.contains("Mailbox operator") && form.contains("does not ask for removal")
+                && checks.isEmpty(), "the form names the sender and the operator, and asks nobody", form);
+        r.review(Ux.grouped(PEER), " " + Ux.grouped(NODE) + "\n");
+        String text = r.shown().message;
+        that(text.contains("Expected sender\n" + Ux.grouped(PEER)) && text.contains("Mailbox operator’s node\n" + Ux.grouped(NODE))
+                && text.contains("No removal request."), "the review shows both addresses in groups, also when pasted that way", text);
+        r.shown().tap("Fetch now");
+        that(checks.isEmpty() && r.shown().visible && r.toasts.size() == 1, "a double tap on Review fetches nothing", r.toasts);
+        r.send("Fetch now", KEPT);
+        that(asked(1, false, false), "the first check never asks for removal", checks.size());
+        text = r.shown().message;
+        that(text.contains("Verified 2 of 2") && text.contains("saved on this phone") && text.endsWith("No removal requested.")
+                && r.shown().offers("Request removal"), "a verified save is shown before removal is offered", text);
+        r.shown().tap("Request removal");
+        text = r.shown().message;
+        r.shown().tap("Request removal");
+        that(checks.size() == 1 && r.shown().visible && text.contains("asks the node to delete")
+                && text.contains("arrived since your last check"), "removal has its own review, and a double tap requests nothing", text);
+        r.send("Request removal", REAL[0][1]);
+        that(asked(2, true, false), "the reviewed request asks once, with removal", checks.size());
+        text = r.shown().message;
+        that(text.contains("Removal attempted for 1. Deletion is unconfirmed.") && !r.shown().offers("Request removal"),
+                "the result claims no deletion and does not offer removal again", text);
+        r.shown().tap("Inbox");
+        boolean closed = r.mailboxPanel == null && r.app.mailboxNote == null;
+        r.open();
+        r.review(PEER, NODE).send("Fetch now", REAL[4][1]);
+        that(closed && asked(3, false, false), "the next check starts without removal", checks.size());
+        text = r.shown().message;
+        that(text.startsWith("Check complete. The node listed no messages") && !r.shown().offers("Request removal"),
+                "an empty mailbox reads as a completed check", text);
+    }
+
+    static void failed() throws Exception {
+        List<String> wrong = new ArrayList<>();
+        for (String[] real : REAL) {
+            JSONObject value = new JSONObject(real[1]);
+            if (value.optBoolean("ok") || value.optLong("cleanup_attempted") > 0
+                    || List.of("readback_failed", "invalid_page", "save_unconfirmed").contains(value.optString("status"))) continue;
+            MailboxRecipient r = online();
+            r.review(PEER, NODE).send("Fetch now", real[1]);
+            if (!r.shown().message.startsWith("Check failed. Messages may still be waiting.")
+                    || r.shown().offers("Request removal")) wrong.add(real[0] + ": " + r.shown().message);
+        }
+        that(wrong.isEmpty(), "a failed check never reads as an empty mailbox or offers removal", wrong);
+        MailboxRecipient r = online();
+        r.review(PEER, NODE).send("Fetch now", REAL[3][1].replace("\"verified\":1", "\"verified\":0")
+                .replace("\"cleanup_attempted\":1", "\"cleanup_attempted\":0"));
+        that(r.shown().message.contains("Nothing was saved.") && !r.shown().offers("Request removal"),
+                "a check that saved nothing says so and offers no removal", r.shown().message);
+    }
+
+    static void choices() throws Exception {
+        MailboxRecipient r = online();
+        r.review(PEER, NODE + "0");
+        that(r.fields.get(1).error != null && r.shown().visible && r.shown().title.equals("Check mailbox"),
+                "a wrong node address stays in the form", r.shown().title);
+        r.review(NODE, NODE);
+        that(r.shown().title.equals("Check mailbox"), "one address for both is refused", r.shown().title);
+        r.review(PEER, NODE).send("Fetch now", PAGE);
+        r.shown().tap("Next page");
+        r.send("Fetch now", KEPT);
+        that(asked(2, false, true), "Next page does not ask for removal", checks.size());
+        r.shown().tap("Request removal");
+        r.shown().tap("Cancel");
+        that(checks.size() == 2 && r.mailboxPanel == null, "Cancel in the removal review requests nothing", checks.size());
+
+        r = online();
+        r.review(PEER, NODE).send("Fetch now", PAGE);
+        r.shown().tap("Request removal");
+        r.send("Request removal", PAGE.replace("\"cleanup_attempted\":0", "\"cleanup_attempted\":3"));
+        r.shown().tap("Next page");
+        boolean again = r.shown().message.contains("asks the node to delete") && checks.size() == 2;
+        r.send("Request removal", REAL[0][1]);
+        that(again && asked(3, true, true), "each further page of a removal has its own review", checks.size());
+    }
+
+    void leave() { mailboxPanel.EXTRACTED_AWAY app.listener = null; }
+    static void interrupted() throws Exception {
+        String half = "0123 4567";
+        for (String way : new String[]{"left", "changed"}) for (boolean reviewed : new boolean[]{false, true}) {
+            MailboxRecipient r = online();
+            r.fields.get(0).typed = PEER;
+            r.fields.get(1).typed = reviewed ? NODE : half;
+            if (reviewed) r.shown().tap("Review");
+            AlertDialog old = r.shown();
+            if (way.equals("left")) {
+                r.leave();
+                Lifecycle.resume(r.app, r);
+            } else MessengerHostTest.poll(r.app, status(true, ",\"reconnects\":1"));
+            boolean closed = r.mailboxPanel == null && !old.visible && checks.isEmpty();
+            r.open();
+            String form = words(r.shown().view);
+            that(closed && r.fields.get(0).typed.equals(PEER) && r.fields.get(1).typed.equals(reviewed ? NODE : half)
+                    && form.contains("review closed") && form.contains(way.equals("left") ? "left the screen" : "connection changed")
+                    && r.shown().title.equals("Check mailbox"), way + ", reviewed " + reviewed
+                    + ": the fields come back with the reason, and the review does not", form);
+            if (!reviewed) r.fields.get(1).typed = NODE;
+            r.shown().tap("Review");
+            android.os.SystemClock.offset += 1100;
+            that(r.shown().title.equals("Review mailbox") && checks.isEmpty(), way + ": a new review is needed", r.shown().title);
+            r.shown().tap("Cancel");
+            r.open();
+            that(!words(r.shown().view).contains("review closed"), way + ": the reason is given once", null);
+            r.shown().tap("Cancel");
+            r.open();
+            that(r.fields.get(0).typed.isEmpty() && r.fields.get(1).typed.isEmpty(), "Cancel in the form discards the fields", null);
+        }
+        MailboxRecipient r = online();
+        r.leave();
+        Lifecycle.resume(r.app, r);
+        r.open();
+        that(!words(r.shown().view).contains("review closed"), "an empty form that closes needs no explanation", null);
+        replies.remove("status");
+    }
+
+    public static void main(String[] args) {
+        try {
+            interrupted();
+            sequence();
+            failed();
+            choices();
+        } catch (Throwable failure) {
+            failure.printStackTrace();
+            System.exit(1);
+        }
+        System.exit(failures == 0 ? 0 : 1);
+    }
+}

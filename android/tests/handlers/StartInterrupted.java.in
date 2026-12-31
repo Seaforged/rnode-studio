@@ -1,0 +1,212 @@
+package org.seaforged.rnode.messenger;
+
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.os.Handler;
+import com.chaquo.python.Python;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.TimeUnit;
+
+import static org.seaforged.rnode.messenger.MessengerHostTest.*;
+
+/**
+ * One approved Start radio, interrupted at each stage. The Activity's own pause and stop statements run here
+ * against the real host and Bluetooth port. Android's lifecycle calls, GATT, routes and engine are stand-ins.
+ */
+public final class StartInterrupted implements MessengerHost.Listener {
+    static final class Box { void setChecked(boolean on) {} }
+
+    final MessengerHost app;
+    final Box permit = new Box();
+    boolean rotating;
+
+    StartInterrupted(MessengerHost app) { this.app = app; }
+    @Override public void changed(String event) {}
+    boolean isChangingConfigurations() { return rotating; }
+
+    void onResume() { app.listener = this; app.foreground = true; }
+    void onPause() {
+        PAUSE_STATEMENTS
+    }
+    void onStop() {
+        STOP_STATEMENTS
+    }
+
+    enum Leave {
+        HOME, GLANCE, ROTATE, ROTATE_AWAY;
+
+        /** Returns the Activity on screen afterwards, or null while Messenger is in the background. */
+        StartInterrupted run(StartInterrupted page) {
+            page.rotating = this == ROTATE || this == ROTATE_AWAY;
+            page.onPause();
+            if (this == GLANCE) { page.onResume(); return page; }
+            page.onStop();
+            if (this == HOME) return null;
+            StartInterrupted next = new StartInterrupted(page.app);
+            // Android can stop the new Activity before it was ever resumed.
+            if (this == ROTATE_AWAY) { next.onStop(); return null; }
+            next.onResume();
+            return next;
+        }
+        boolean left() { return this != ROTATE; }
+    }
+
+    enum Stage { QUEUED, CONNECTING, READY, ENGINE, RESULT }
+
+    /** The bond is read again after GATT is ready, just before the port is adopted. */
+    static final class Board extends Selected {
+        Runnable whenReady;
+        int bonds;
+        @Override public int getBondState() {
+            if (++bonds == 2 && whenReady != null) whenReady.run();
+            return super.getBondState();
+        }
+    }
+
+    static void start(MessengerHost app, Object target, boolean reconnect) {
+        app.startRadio("Test", target, 915000000, 125000, 7, 5, 13, reconnect);
+    }
+
+    static void interrupt(Check check, int mode, Stage stage, Leave leave, boolean reconnect) throws Exception {
+        boolean ble = mode == MessengerHost.BLE;
+        String name = LinkStatusTest.NAMES[mode] + ", " + leave + " at " + stage + (reconnect ? ", reconnect: " : ", once: ");
+        MessengerHost app = new MessengerHost();
+        StartInterrupted page = new StartInterrupted(app);
+        page.onResume();
+        app.mode = mode;
+        Board board = new Board();
+        Object target = ble ? board : "10.0.0.2";
+        if (ble) app.paired = board; else approve(app);
+        StartInterrupted[] now = {page};
+        Runnable event = () -> now[0] = leave.run(page);
+        int[] dials = new int[1];
+        boolean[] portOpen = {true};
+        Python.calls.clear();
+        Python.reply = action -> {
+            if (!action.equals("start_radio")) return replies.getOrDefault(action, "{\"ok\":true}");
+            if (stage == Stage.ENGINE) event.run();
+            // The engine dials after it was entered. Bluetooth is already open by then.
+            if (!ble && app.bindWifi(7)) dials[0]++;
+            if (ble) portOpen[0] = !board.peer.last.closed;
+            return status(true, ",\"stamp\":\"ready\"");
+        };
+        CountDownLatch free = new CountDownLatch(1);
+        if (stage == Stage.QUEUED) {
+            java.lang.reflect.Field field = MessengerHost.class.getDeclaredField("worker");
+            field.setAccessible(true);
+            ((ExecutorService) field.get(app)).execute(() -> {
+                try { free.await(); } catch (InterruptedException e) { throw new AssertionError(e); }
+            });
+        }
+        if (stage == Stage.CONNECTING) board.duringConnect = event;
+        if (stage == Stage.READY) board.whenReady = event;
+        try {
+            start(app, target, reconnect);
+            if (stage == Stage.QUEUED) { event.run(); free.countDown(); }
+            Runnable result = Handler.posted.poll(10, TimeUnit.SECONDS);
+            if (result == null) throw new AssertionError("no result");
+            if (stage == Stage.RESULT) event.run();
+            result.run();
+            if (now[0] == null) (now[0] = new StartInterrupted(app)).onResume();
+
+            boolean cancelled = ble && leave.left() && stage.compareTo(Stage.ENGINE) < 0;
+            boolean before = stage == Stage.QUEUED;
+            if (cancelled) {
+                check.that(app.state == null && !app.busy && !app.restartRequired && Python.calls.isEmpty()
+                                && board.connectCalls == (before ? 0 : 1) && (before || board.peer.last.closed)
+                                && (before || board.peer.last.writes.isEmpty()) && !app.reconnectChosen()
+                                && app.openSession() == null && app.error != null
+                                && app.error.startsWith("Bluetooth start ") && !app.error.contains("133")
+                                && !app.error.contains("tandby") && app.error.endsWith(" No radio settings were sent."),
+                        name + "cancelled before the engine, port closed, no radio setting", app.error);
+                // The old approval is spent. Only a new tap, on the board now selected, starts one radio.
+                board.duringConnect = board.whenReady = null;
+                Board other = new Board();
+                app.paired = other;
+                start(app, board, reconnect);
+                check.that(!app.busy && Python.calls.isEmpty() && other.connectCalls == 0,
+                        name + "the old approval cannot start another board", app.error);
+                return;
+            }
+            check.that(app.state != null && !app.busy && app.error == null && count("radio_runtime.start_radio") == 1
+                            && Python.calls.size() == 1 && app.reconnectChosen() == reconnect
+                            && (ble ? board.connectCalls == 1 && portOpen[0] && !board.peer.last.closed : dials[0] == 1),
+                    name + "one start, completed, with the port kept and the choice unchanged",
+                    app.error + " " + Python.calls);
+            start(app, target, !reconnect);
+            check.that(count("radio_runtime.start_radio") == 1 && app.reconnectChosen() == reconnect,
+                    name + "no second start and no changed choice on return", Python.calls);
+            // Connect once never reopens. The engine's own request is refused.
+            if (!reconnect) {
+                boolean reopened = app.canReconnect();
+                if (ble) try { reopened |= app.reopenBonded(Long.MAX_VALUE) != null; } catch (java.io.IOException refused) {}
+                check.that(!reopened && (!ble || board.connectCalls == 1), name + "Connect once is not reconnect", null);
+            }
+            replies.put("shutdown", "{\"ok\":true,\"standby_confirmed\":true}");
+            app.stop();
+            settle();
+            if (!ble) approveLate(app);
+            start(app, target, reconnect);
+            check.that(app.stopWarning == null && app.openSession() == null && count("radio_runtime.start_radio") == 1
+                            && (ble ? board.peer.last.closed : !app.bindWifi(7)),
+                    name + "after Stop nothing warns, starts or dials", Python.calls);
+        } finally {
+            board.peer.thread.shutdownNow();
+            Python.reply = action -> replies.getOrDefault(action, "{\"ok\":true}");
+        }
+    }
+
+    static void approveLate(MessengerHost app) {
+        boolean refused = false;
+        try { approve(app); } catch (AssertionError expected) { refused = true; }
+        if (!refused) throw new AssertionError("approved after Stop");
+    }
+
+    /** The phone changes Wi-Fi while the approved start is in the background. */
+    static void otherNetwork(Check check, Leave leave) throws Exception {
+        MessengerHost app = new MessengerHost();
+        StartInterrupted page = new StartInterrupted(app);
+        page.onResume();
+        app.mode = MessengerHost.WIFI;
+        approve(app);
+        List<Network> all = ConnectivityManager.shared.networks, earlier = new java.util.ArrayList<>(all);
+        boolean[] dialed = {true};
+        Python.calls.clear();
+        Python.reply = action -> {
+            leave.run(page);
+            all.clear();
+            all.add(new Network(NetworkCapabilities.TRANSPORT_WIFI));
+            dialed[0] = app.bindWifi(7);
+            return "{\"ok\":false,\"error\":\"Could not connect to the RNode. No radio settings were sent.\",\"restart_required\":true}";
+        };
+        start(app, "10.0.0.2", false);
+        settle();
+        check.that(!dialed[0] && app.state == null && app.restartRequired && !app.bindWifi(7) && !app.reconnectChosen()
+                        && app.error != null && !app.error.contains("tandby"),
+                "Wi-Fi, " + leave + ": the approval does not reach a different network", app.error);
+        all.clear();
+        all.addAll(earlier);
+        Python.reply = action -> replies.getOrDefault(action, "{\"ok\":true}");
+    }
+
+    public static void main(String[] args) {
+        try {
+            Check check = new Check("StartInterrupted");
+            for (int mode : new int[]{MessengerHost.WIFI, MessengerHost.BLE})
+                for (Stage stage : Stage.values()) {
+                    if (mode == MessengerHost.WIFI && (stage == Stage.CONNECTING || stage == Stage.READY)) continue;
+                    for (Leave leave : Leave.values())
+                        for (boolean reconnect : new boolean[]{false, true}) interrupt(check, mode, stage, leave, reconnect);
+                }
+            for (Leave leave : Leave.values()) otherNetwork(check, leave);
+            check.done();
+        } catch (Throwable failure) {
+            failure.printStackTrace();
+            System.exit(1);
+        }
+        System.exit(0);
+    }
+}

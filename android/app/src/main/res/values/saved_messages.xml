@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="saved_messages">Saved messages</string>
+    <string name="reading_saved">Reading saved messages…</string>
+    <string name="saved_offline">Offline · Read only</string>
+    <string name="back_to_setup">Back to setup</string>
+    <string name="saved_empty">No saved messages yet. Messages you send or receive will appear here.</string>
+    <string name="saved_incomplete">This list may be incomplete. Messenger may not have saved an earlier session. Ask your contact before you write a message again.</string>
+</resources>

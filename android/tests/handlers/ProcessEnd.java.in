@@ -1,0 +1,563 @@
+package org.seaforged.rnode.messenger;
+
+import com.chaquo.python.Python;
+import java.util.Map;
+import java.util.TreeMap;
+
+import static org.seaforged.rnode.messenger.MessengerHostTest.*;
+
+/**
+ * A pressed Send or Retry, then Home, then the end of the process, then the restored screen. The Activity's own
+ * save and restore statements run here against a scripted engine. Bundle and process end are stand-ins.
+ */
+public final class ProcessEnd {
+    static final String ID = "a".repeat(64), OTHER = "c".repeat(32), TEXT = "Synthetic";
+    static final String ARRIVED = "may have arrived", STANDBY = "Radio off not confirmed. Check standby on the board",
+            STORAGE = "Message history may not have been saved.";
+
+    static final class Bundle {
+        final Map<String, Object> values = new TreeMap<>();
+        void putBoolean(String key, boolean value) { values.put(key, value); }
+        boolean getBoolean(String key) { return Boolean.TRUE.equals(values.get(key)); }
+    }
+
+    static Bundle save(MessengerHost app) {
+        Bundle state = new Bundle();
+        SAVE_STATEMENTS
+        for (Object value : state.values.values()) if (!(value instanceof Boolean)) throw new AssertionError(value);
+        return state;
+    }
+
+    /** A new process. Restoring must reach the engine for nothing. */
+    static MessengerHost reopen(Bundle b) {
+        MessengerHost app = new MessengerHost();
+        Python.calls.clear();
+        RESTORE_STATEMENT
+        app.foreground = true;
+        app.listener = event -> {};
+        if (!Python.calls.isEmpty() || app.state != null || !app.draft.isEmpty() || !app.recipient.isEmpty())
+            throw new AssertionError("restoring acted: " + Python.calls);
+        return app;
+    }
+
+    /** Connect once, on any link. */
+    static MessengerHost open(int mode, String reply) throws Exception {
+        if (mode != MessengerHost.BLE) return session(mode, reply);
+        MessengerHost host = LinkStatusTest.online(mode, false);
+        host.composing = false;
+        host.draft = host.recipient = "";
+        host.draftRecipient.clear();
+        poll(host, reply);
+        return host;
+    }
+
+    static String row(String peer, String state) {
+        return "{\"id\":\"" + ID + "\",\"peer\":\"" + peer + "\",\"outgoing\":true,\"text\":\"" + TEXT
+                + "\",\"state\":\"" + state + "\",\"timestamp\":1,\"retry_ts\":123.5}";
+    }
+
+    static String with(String row) { return status(true, "").replace("\"messages\":[]", "\"messages\":[" + row + "]"); }
+    static long sends() { return count("messenger.send") + count("radio_runtime.send"); }
+    static boolean says(MessengerHost host, String text) { return host.error != null && host.error.contains(text); }
+
+    static void afterSend(Check check, int mode) throws Exception {
+        String name = LinkStatusTest.NAMES[mode] + ": ";
+        boolean radio = mode != MessengerHost.TCP;
+
+        // An unaddressed draft. Nothing was tapped.
+        MessengerHost host = open(mode, status(true, ""));
+        compose(host, "");
+        MessengerHost next = reopen(save(host));
+        check.that(says(next, "draft text may be missing") && says(next, STANDBY) == radio && !says(next, "you sent"),
+                name + "an unaddressed draft is reported as a draft only", next.error);
+
+        // New contact, no route: refused, and the draft stays. No row exists to be confirmed.
+        compose(host, OTHER);
+        replies.put("send", "{\"ok\":false,\"error\":\"Path requested.\",\"path_peer\":\"" + OTHER
+                + "\",\"path_state\":\"missing_identity\"}");
+        host.send(OTHER, DRAFT);
+        settle();
+        boolean kept = DRAFT.equals(host.draft) && OTHER.equals(host.recipient) && sends() == 1;
+        next = reopen(save(host));
+        check.that(kept && says(next, "draft text may be missing") && !says(next, "you sent"),
+                name + "a refused send to a new contact names no sent message", next.error);
+
+        // Existing contact. A double tap is one request, and the accepted send clears the editor.
+        host = open(mode, status(true, ""));
+        compose(host, PEER);
+        host.draft = TEXT;
+        replies.put("send", with(row(PEER, "queued")));
+        String first = host.send(PEER, TEXT), second = host.send(PEER, TEXT);
+        settle();
+        boolean cleared = first == null && second != null && host.draft.isEmpty() && host.recipient.isEmpty() && sends() == 1;
+        next = reopen(save(host));
+        check.that(cleared && says(next, "A message you sent") && says(next, ARRIVED) && !says(next, "draft")
+                        && says(next, STANDBY) == radio && !says(next, "ailed") && !says(next, "elivered"),
+                name + "a queued message with the editor cleared may have arrived", next.error);
+
+        // The receipt was on screen before leaving. Nothing is left open.
+        poll(host, with(row(PEER, "delivered")));
+        next = reopen(save(host));
+        check.that(next.error != null && !says(next, ARRIVED), name + "an acknowledged message is not called open", next.error);
+
+        // A second draft while the first message waits. Both are named.
+        poll(host, with(row(PEER, "queued")));
+        host.draft = "Another";
+        next = reopen(save(host));
+        check.that(says(next, "draft text may be missing") && says(next, "A message you sent"),
+                name + "a draft does not hide a waiting message", next.error);
+    }
+
+    static void afterRetry(Check check, int mode) throws Exception {
+        String name = LinkStatusTest.NAMES[mode] + ": ";
+        MessengerHost host = open(mode, with(row(PEER, "unconfirmed")));
+        host.composing = false;
+        MessengerHost next = reopen(save(host));
+        check.that(next.error != null && !says(next, ARRIVED), name + "an old unconfirmed message is not called new", next.error);
+
+        // Retry tapped twice, then Home before the engine answers.
+        Python.calls.clear();
+        replies.put("send", with(row(PEER, "queued")));
+        MessengerHost.CardRetry offer = new MessengerHost.CardRetry(host, PEER, TEXT, ID);
+        String first = host.retryCard(offer), second = host.retryCard(offer);
+        boolean busy = host.busy;
+        Bundle away = save(host);
+        settle();
+        boolean one = first == null && second != null && busy && sends() == 1;
+        next = reopen(away);
+        check.that(one && says(next, "A message you sent") && says(next, ARRIVED) && !says(next, "draft"),
+                name + "a confirmed retry without an answer may have arrived", next.error);
+
+        // Saved messages, back to setup, then a second process end. The warning is still there.
+        replies.put("saved_messages", "{\"ok\":true,\"messages\":[" + row(PEER, "unconfirmed") + "]}");
+        String warning = next.error;
+        next.readSaved();
+        settle();
+        boolean offline = next.saved != null && next.state == null && Python.calls.size() == 1;
+        Bundle again = save(next);
+        next.saved = null;
+        boolean back = next.hasClosureNotice();
+        next = reopen(again);
+        check.that(offline && back && warning.equals(next.error),
+                name + "the warning outlives Saved messages and a second process end", next.error);
+
+        // Only a new, chosen session can retry. The row keeps its ID and address, and typing it again is no new message.
+        next = open(mode, with(row(PEER, "unconfirmed")));
+        compose(next, PEER);
+        next.draft = TEXT;
+        String typed = next.send(PEER, TEXT);
+        boolean silent = typed != null && sends() == 0 && ID.equals(next.reviewRetry(PEER, TEXT));
+        next.draft = next.recipient = "";
+        next.draftRecipient.clear();
+        next.composing = false;
+        boolean target = !new MessengerHost.CardRetry(next, OTHER, TEXT, ID).current(next);
+        replies.put("send", "{\"ok\":false,\"error\":\"Path requested.\",\"path_peer\":\"" + PEER
+                + "\",\"path_state\":\"missing_identity\"}");
+        next.retryCard(new MessengerHost.CardRetry(next, PEER, TEXT, ID));
+        settle();
+        poll(next, with(row(PEER, "unconfirmed")));
+        boolean refused = sends() == 1 && says(next, "Retry not submitted");
+        replies.put("send", with(row(PEER, "queued")));
+        String retried = next.retryCard(new MessengerHost.CardRetry(next, PEER, TEXT, ID));
+        settle();
+        check.that(silent && target && refused && retried == null && sends() == 2
+                        && next.state.optJSONArray("messages").length() == 1,
+                name + "after a restart only an explicit retry of that row and address submits it", Python.calls.toString());
+    }
+
+    static void duringStop(Check check, int mode) throws Exception {
+        boolean radio = mode != MessengerHost.TCP;
+        MessengerHost host = open(mode, status(true, ""));
+        host.draft = "Discarded";
+        replies.put("shutdown", "{\"ok\":true,\"standby_confirmed\":false}");
+        host.stop();
+        Bundle away = save(host);
+        settle();  // The engine thread is done before the next process counts its calls.
+        MessengerHost next = reopen(away);
+        check.that(next.error != null && says(next, STANDBY) == radio && !says(next, "draft"),
+                LinkStatusTest.NAMES[mode] + ": a Stop that never finished is not silent", next.error);
+        check.that(reopen(save(new MessengerHost())).error == null, "setup without a session saves nothing", null);
+    }
+
+    /** Tap Start radio once. The engine's answer waits until settle(). */
+    static MessengerHost starting(int mode, String reply) {
+        MessengerHost host = new MessengerHost();
+        host.foreground = true;
+        host.listener = event -> {};
+        host.mode = mode;
+        Object target = "10.0.0.2";
+        if (mode == MessengerHost.BLE) target = host.paired = new Selected();
+        else approve(host);
+        Python.calls.clear();
+        replies.put("start_radio", reply);
+        host.startRadio("Test", target, 915000000, 125000, 7, 5, 13, true);
+        return host;
+    }
+
+    static String failed(String problem) {
+        return "{\"ok\":false,\"error\":\"" + problem + "\",\"restart_required\":true}";
+    }
+
+    /** Android recreates the Activity while this process lives on. */
+    static void rotate(MessengerHost app, Bundle b) {
+        RESTORE_STATEMENT
+    }
+
+    static void duringStart(Check check, int mode) throws Exception {
+        String name = LinkStatusTest.NAMES[mode] + ": ";
+        MessengerHost host = starting(mode, status(true, ""));
+        Bundle away = save(host);
+        rotate(host, away);
+        boolean quiet = host.busy && host.error == null;
+        settle();
+        rotate(host, away);
+        check.that(quiet && host.state != null && host.error == null && count("radio_runtime.start_radio") == 1,
+                name + "rotation during a start adds no warning and no second start", host.error);
+        MessengerHost next = reopen(away);
+        check.that(says(next, STANDBY) && says(next, "tapped Start radio") && !says(next, "session was open")
+                        && !says(next, "you sent") && !says(next, "draft"),
+                name + "a start still waiting for its result asks for a standby check", next.error);
+
+        // The warning survives Saved messages and another process end, and restores no choice of board or network.
+        String warning = next.error;
+        replies.put("saved_messages", "{\"ok\":true,\"messages\":[]}");
+        next.readSaved();
+        settle();
+        boolean open = next.saved != null && warning != null && warning.equals(next.error);
+        next = reopen(save(next));
+        next.mode = mode;
+        next.startRadio("Test", mode == MessengerHost.WIFI ? "10.0.0.2" : new Selected(), 915000000, 125000, 7, 5, 13, true);
+        check.that(open && warning.equals(next.error) && !next.busy && !next.reconnectChosen() && next.paired == null
+                        && Python.calls.isEmpty(),
+                name + "the start warning returns again and nothing starts without a new approval", next.error);
+
+        // What the user could already read before leaving. Only a proven outcome is silent.
+        for (String end : new String[]{"No radio settings were sent.", "No radio start command was sent.", "Radio standby confirmed."}) {
+            host = starting(mode, failed("Could not connect to the RNode. Check the link. " + end));
+            settle();
+            next = reopen(save(host));
+            check.that(says(host, end) && next.error == null, name + "nothing is left to check after: " + end, next.error);
+        }
+        for (String problem : new String[]{"RNode did not reply. Radio off not confirmed. Check standby on the board.",
+                "Radio already active. Stop its current session and verify standby before reconnecting. No radio settings were sent.",
+                "A reply this build does not know."}) {
+            host = starting(mode, failed(problem));
+            settle();
+            next = reopen(save(host));
+            check.that(host.restartRequired && says(next, STANDBY) && says(next, "tapped Start radio"),
+                    name + "a failed start keeps its standby check: " + problem, next.error);
+        }
+        host = starting(mode, "{\"ok\":true}");  // An answer that proves nothing.
+        settle();
+        next = reopen(save(host));
+        check.that(says(next, STANDBY), name + "an unreadable start answer keeps its standby check", next.error);
+    }
+
+    static void afterStop(Check check, int mode) throws Exception {
+        String name = LinkStatusTest.NAMES[mode] + ": ";
+        boolean radio = mode != MessengerHost.TCP;
+        MessengerHost host = open(mode, with(row(PEER, "queued")));
+        host.draft = "Discarded";
+        replies.put("shutdown", "{\"ok\":true,\"standby_confirmed\":true}");
+        host.stop();
+        settle();
+        MessengerHost next = reopen(save(host));
+        check.that(host.stopWarning == null && next.error == null, name + "a finished Stop without a warning is silent", next.error);
+
+        host = open(mode, with(row(PEER, "queued")));
+        host.draft = "Discarded";
+        replies.put("shutdown", "{\"ok\":false,\"error\":\"Shutdown incomplete.\",\"standby_confirmed\":false}");
+        host.stop();
+        settle();
+        String unread = host.stopWarning;
+        Bundle away = save(host);
+        rotate(host, away);
+        next = reopen(away);
+        check.that(unread != null && unread.equals(host.stopWarning) && host.error.equals("Shutdown incomplete.")
+                        && says(next, "tapped Stop") && says(next, STANDBY) == radio && says(next, "A message you sent")
+                        && !says(next, "draft") && !says(next, "session was open") && !says(next, "elivered"),
+                name + "an unread Stop warning comes back, with the waiting message", next.error);
+        String warning = next.error;
+        next = reopen(save(next));
+        check.that(warning != null && warning.equals(next.error), name + "the Stop warning survives another process end", next.error);
+
+        // Standby is known here, so only the saved history is in doubt.
+        host = open(mode, status(true, ""));
+        replies.put("shutdown", "{\"ok\":false,\"error\":\"Shutdown incomplete.\",\"standby_confirmed\":true}");
+        host.stop();
+        settle();
+        next = reopen(save(host));
+        check.that(says(next, "tapped Stop") && says(next, "Check Saved messages") && !says(next, STANDBY) && !says(next, "you sent"),
+                name + "a history warning after confirmed standby does not doubt the radio", next.error);
+    }
+
+    /** A Stop that could not save or verify history. Standby is a separate fact, in either direction. */
+    static void storage(Check check, int mode) throws Exception {
+        String name = LinkStatusTest.NAMES[mode] + ": ";
+        boolean radio = mode != MessengerHost.TCP;
+        String unsaved = "Stopped with unsaved history. Check storage before restarting.",
+                unverified = "Stopped with unverified history. Check storage before restarting.";
+        for (String problem : new String[]{unsaved, unverified}) for (String standby : new String[]{"true", "false"}) {
+            String which = name + problem.substring(13, problem.indexOf('.')) + ", standby " + standby + ": ";
+            MessengerHost host = open(mode, with(row(PEER, "queued")));
+            host.draft = "Another";
+            replies.put("shutdown", "{\"ok\":false,\"error\":\"" + problem + "\",\"standby_confirmed\":" + standby + "}");
+            host.stop();
+            settle();
+            Bundle away = save(host);
+            rotate(host, away);
+            boolean kept = host.stopWarning.startsWith(problem) && host.error.equals(problem);
+            MessengerHost next = reopen(away);
+            check.that(kept && says(next, STORAGE) && says(next, "tapped Stop") && says(next, "A message you sent")
+                            && says(next, STANDBY) == (radio && standby.equals("false")),
+                    which + "storage and standby are reported separately", next.error);
+            check.that(next.error.indexOf(STORAGE) < next.error.indexOf("Check Saved messages")
+                            && !says(next, problem) && !says(next, TEXT) && !says(next, PEER) && !says(next, ID),
+                    which + "the limit is read before the advice, without raw errors or message data", next.error);
+
+            // Saved messages, back, a rotation of setup, then a second process end from each screen.
+            String warning = next.error;
+            replies.put("saved_messages", "{\"ok\":true,\"messages\":[]}");
+            next.readSaved();
+            settle();
+            boolean reading = next.saved != null && next.state == null;
+            MessengerHost fromSaved = reopen(save(next));
+            next.saved = null;
+            rotate(next, save(next));
+            boolean back = warning.equals(next.error) && next.hasClosureNotice();
+            MessengerHost fromSetup = reopen(save(next));
+            check.that(says(next, STORAGE) && reading && back && warning.equals(fromSaved.error) && warning.equals(fromSetup.error),
+                    which + "it outlives Saved messages, rotation and a second process end", fromSetup.error);
+        }
+
+        // Controls: no storage claim without the engine's own finding.
+        for (String reply : new String[]{
+                "{\"ok\":false,\"error\":\"Shutdown incomplete. Check message history after reopening.\",\"standby_confirmed\":true}",
+                "{\"ok\":false,\"error\":\"Could not confirm that stamp preparation stopped. Close Messenger.\",\"standby_confirmed\":true}",
+                "{\"ok\":false,\"error\":\"Messenger operation failed (ValueError).\",\"standby_confirmed\":false}",
+                "{\"ok\":true,\"standby_confirmed\":false}", "not json"}) {
+            MessengerHost host = open(mode, status(true, ""));
+            replies.put("shutdown", reply);
+            host.stop();
+            settle();
+            MessengerHost next = reopen(save(host));
+            check.that((host.stopWarning == null) == (next.error == null) && !says(next, STORAGE),
+                    name + "no storage claim after: " + reply, next.error);
+        }
+        MessengerHost host = open(mode, status(true, ""));
+        replies.put("shutdown", "{\"ok\":true,\"standby_confirmed\":true}");
+        host.stop();
+        settle();
+        check.that(host.stopWarning == null && reopen(save(host)).error == null, name + "a clean Stop is silent", host.stopWarning);
+
+        // The engine already reported it during the session. Ending the process then, or during Stop, loses it as well.
+        for (String problem : new String[]{"Cannot save history. Check free space and profile permissions.",
+                "History could not be verified. Check storage and reopen Messenger."}) {
+            host = open(mode, with(row(PEER, "queued")));
+            host.draft = "Another";
+            poll(host, "{\"ok\":false,\"error\":\"" + problem + "\"}");
+            MessengerHost next = reopen(save(host));
+            check.that(problem.equals(host.statusError) && says(next, STORAGE) && says(next, "draft text may be missing")
+                            && says(next, "A message you sent") && says(next, STANDBY) == radio,
+                    name + "a live history failure is named with the draft and the waiting message", next.error);
+            replies.put("shutdown", "{\"ok\":true,\"standby_confirmed\":true}");
+            host.stop();
+            Bundle working = save(host);
+            settle();
+            boolean during = says(reopen(working), STORAGE);
+            check.that(during && host.stopWarning == null && reopen(save(host)).error == null,
+                    name + "it is kept while Stop works and cleared by a Stop that saved", host.stopWarning);
+        }
+        host = open(mode, status(true, ""));
+        poll(host, "{\"ok\":false,\"error\":\"Messenger operation failed (ValueError).\"}");
+        check.that(!says(reopen(save(host)), STORAGE), name + "another status failure makes no storage claim", null);
+        poll(host, "{\"ok\":false,\"error\":\"Cannot save history. Check free space and profile permissions.\"}");
+        poll(host, status(true, ""));
+        check.that(!says(reopen(save(host)), STORAGE), name + "a later successful save clears it", null);
+    }
+
+    /** A tap on Start in a process that already shows a notice. */
+    static void restart(MessengerHost host, int mode, String reply) {
+        host.mode = mode;
+        Python.calls.clear();
+        if (mode == MessengerHost.TCP) {
+            replies.put("start", reply);
+            host.start("server.invalid", 4242, "Test");
+            return;
+        }
+        Object target = "10.0.0.2";
+        if (mode == MessengerHost.BLE) target = host.paired = new Selected();
+        else approve(host);
+        replies.put("start_radio", reply);
+        host.startRadio("Test", target, 915000000, 125000, 7, 5, 13, false);
+    }
+
+    /** The notice after a Stop that saved nothing, with a waiting message and an unknown radio. */
+    static MessengerHost warned(int mode) throws Exception {
+        MessengerHost host = open(mode, with(row(PEER, "queued")));
+        replies.put("shutdown", "{\"ok\":false,\"error\":\"Stopped with unsaved history. Check storage before restarting.\","
+                + "\"standby_confirmed\":false}");
+        host.stop();
+        settle();
+        return reopen(save(host));
+    }
+
+    static void newStart(Check check, int mode) throws Exception {
+        String name = LinkStatusTest.NAMES[mode] + ": ";
+        boolean radio = mode != MessengerHost.TCP;
+        String refused = "Could not connect. No radio settings were sent.";
+        for (int round = 0; round < (radio ? 2 : 1); round++) {
+            boolean cancel = round == 1;
+            if (cancel && mode != MessengerHost.BLE) break;
+            String which = name + (cancel ? "a cancelled start: " : "a failed start: ");
+            MessengerHost host = warned(mode);
+            String warning = host.error;
+            for (int attempt = 0; attempt < 2; attempt++) {
+                restart(host, mode, "{\"ok\":false,\"error\":\"" + refused + "\",\"restart_required\":false}");
+                if (cancel) host.pauseSetup();
+                Bundle working = save(host);
+                settle();
+                host.foreground = true;
+                MessengerHost lost = reopen(working);
+                check.that(says(lost, STORAGE) && says(lost, "A message you sent") && says(lost, STANDBY) == radio
+                                && says(lost, "tapped Start radio") == radio,
+                        which + "the process ends while it is working", lost.error);
+                rotate(host, save(host));
+                check.that(host.state == null && host.error.startsWith(cancel ? "Bluetooth start cancelled." : refused)
+                                && host.error.endsWith("\n\n" + warning) && host.hasClosureNotice()
+                                && host.error.indexOf(STORAGE) == host.error.lastIndexOf(STORAGE),
+                        which + "its reason comes first and the notice stays, once, through rotation", host.error);
+                check.that(warning.equals(reopen(save(host)).error),
+                        which + "the same notice returns after a second process end", reopen(save(host)).error);
+            }
+            replies.put("saved_messages", "{\"ok\":true,\"messages\":[]}");
+            host.readSaved();
+            settle();
+            check.that(host.saved != null && host.savedIncomplete(), which + "Saved messages still says it may be incomplete", null);
+        }
+        if (radio) {
+            MessengerHost host = warned(mode);
+            restart(host, mode, failed("RNode did not reply. Radio off not confirmed. Check standby on the board."));
+            settle();
+            MessengerHost next = reopen(save(host));
+            check.that(host.restartRequired && says(host, STORAGE) && says(next, STORAGE) && says(next, "tapped Start radio")
+                            && says(next, STANDBY) && says(next, "A message you sent"),
+                    name + "a start that may have left a radio on adds its check and drops nothing", next.error);
+        }
+        // Offline preparation carries no messages. It must not eat the notice either.
+        if (radio) {
+            MessengerHost host = warned(mode);
+            String warning = host.error;
+            replies.put("prepare", status(false, ",\"offline\":true,\"stamp\":\"working\""));
+            host.mode = mode;
+            host.prepare("Test");
+            settle();
+            check.that(host.state != null && says(host, "An earlier session") && warning.equals(reopen(save(host)).error),
+                    name + "offline preparation keeps the notice", host.error);
+        }
+        // A session that opens says once that its list can lack messages, and carries only the storage flag.
+        MessengerHost host = warned(mode);
+        restart(host, mode, status(true, ""));
+        settle();
+        boolean said = host.state != null && says(host, "An earlier session may not have saved") && !says(host, "tandby");
+        poll(host, status(true, ",\"history\":\"saved\""));
+        MessengerHost next = reopen(save(host));
+        check.that(said && says(next, STORAGE) && !says(next, "A message you sent") && says(next, STANDBY) == radio,
+                name + "a new session does not clear the earlier storage risk", host.error + " / " + next.error);
+        replies.put("shutdown", "{\"ok\":true,\"standby_confirmed\":true}");
+        host.stop();
+        settle();
+        check.that(host.stopWarning == null && reopen(save(host)).error == null, name + "a clean Stop ends it", host.stopWarning);
+
+        // The next failure is a different one. Nothing was saved in between.
+        host = open(mode, status(true, ""));
+        poll(host, "{\"ok\":false,\"error\":\"Cannot save history. Check free space and profile permissions.\"}");
+        for (String other : new String[]{"{\"ok\":false,\"error\":\"Messenger operation failed (ValueError).\"}", "not json", "{\"ok\":true}"}) {
+            poll(host, other);
+            check.that(says(reopen(save(host)), STORAGE), name + "another failure does not hide it: " + other, host.statusError);
+        }
+    }
+
+    static void close(MessengerHost app) {
+        EXIT_STATEMENTS
+    }
+
+    /** Android can drop the task, and the saved screen with it. */
+    static void newTask(Check check, int mode, java.io.File folder) throws Exception {
+        String name = LinkStatusTest.NAMES[mode] + ", new task: ", earlier = "An earlier session may not have saved its messages.";
+        String full = "{\"ok\":false,\"error\":\"Cannot save history. Check free space and profile permissions.\"}";
+        MessengerHost host = open(mode, with(row(PEER, "queued")));
+        check.that(reopen(new Bundle()).error == null && folder.list().length == 0, name + "nothing to say in a healthy session", null);
+        poll(host, full);
+        MessengerHost next = reopen(new Bundle());
+        check.that(says(next, earlier) && says(next, "check standby") && next.hasClosureNotice() && !says(next, "you sent")
+                        && !says(next, "draft"), name + "the storage risk is known without a saved screen", next.error);
+        String[] files = folder.list();
+        check.that(files.length == 1 && new java.io.File(folder, files[0]).length() == 0,
+                name + "one empty file, no data", java.util.Arrays.toString(files));
+        restart(next, mode, "{\"ok\":false,\"error\":\"Could not connect. No radio settings were sent.\",\"restart_required\":false}");
+        settle();
+        check.that(says(next, earlier) && says(reopen(save(next)), STORAGE) && says(reopen(new Bundle()), earlier),
+                name + "a failed start keeps it, with or without a saved screen", next.error);
+        // The prior queued row cannot disappear from a one-message inbox.
+        poll(host, status(true, ""));
+        check.that(says(reopen(new Bundle()), earlier) && !host.statusComplete,
+                name + "a missing queued message is not proof of a successful save", null);
+        poll(host, with(row(PEER, "delivered")));
+        check.that(reopen(new Bundle()).error == null && folder.list().length == 0, name + "a successful save ends it", null);
+
+        // The Stop result arrives after Android saved the screen.
+        replies.put("shutdown", "{\"ok\":false,\"error\":\"Stopped with unsaved history. Check storage before restarting.\","
+                + "\"standby_confirmed\":true}");
+        host.stop();
+        Bundle away = save(host);
+        settle();
+        next = reopen(away);
+        check.that(says(next, STORAGE) && says(next, "tapped Stop"), name + "a late Stop result is not lost", next.error);
+        close(host);
+        check.that(reopen(new Bundle()).error == null && folder.list().length == 0, name + "Close app is the end of it", null);
+
+        // The phone is so full that even the mark fails. It is made when space returns.
+        host = open(mode, status(true, ""));
+        check.that(folder.delete(), "folder removed", null);
+        poll(host, full);
+        boolean carried = says(reopen(save(host)), STORAGE);
+        check.that(folder.mkdir(), "folder back", null);
+        poll(host, full);
+        check.that(carried && says(reopen(new Bundle()), earlier), name + "a mark that failed is tried again", null);
+        close(host);
+    }
+
+    public static void main(String[] args) {
+        try {
+            Python.reply = action -> replies.getOrDefault(action, "{\"ok\":true}");
+            Check check = new Check("ProcessEnd");
+            for (int mode : new int[]{MessengerHost.TCP, MessengerHost.WIFI, MessengerHost.BLE}) {
+                afterSend(check, mode);
+                afterRetry(check, mode);
+                duringStop(check, mode);
+                afterStop(check, mode);
+                storage(check, mode);
+                newStart(check, mode);
+                java.io.File usual = android.app.Application.noBackup;
+                java.io.File folder = android.app.Application.noBackup = java.nio.file.Files.createTempDirectory("risk").toFile();
+                newTask(check, mode, folder);
+                folder.delete();
+                android.app.Application.noBackup = usual;
+                if (mode != MessengerHost.TCP) duringStart(check, mode);
+            }
+            MessengerHost tcp = new MessengerHost();
+            replies.put("start", status(true, ""));
+            tcp.start("server.invalid", 4242, "Test");
+            boolean opening = tcp.busy;
+            Bundle away = save(tcp);
+            settle();
+            check.that(opening && reopen(away).error == null, "a TCP connection still opening leaves nothing to check", null);
+            check.done();
+        } catch (Throwable failure) {
+            failure.printStackTrace();
+            System.exit(1);
+        }
+        System.exit(0);
+    }
+}

@@ -104,6 +104,9 @@ struct ReceivedPacket {
 };
 
 inline void kiss_write_packet(const ReceivedPacket &packet) {
+  #if defined(BOARD_HELTEC32_V4) && BOARD_MODEL == BOARD_HELTEC32_V4
+    packetOutput.begin();
+  #endif
   kiss_indicate_stat_rssi();
   kiss_indicate_stat_snr();
   serial_write(FEND);
@@ -113,6 +116,9 @@ inline void kiss_write_packet(const ReceivedPacket &packet) {
   serial_write(FEND);
   #if MCU_VARIANT == MCU_ESP32 && HAS_BLE
     bt_flush();
+  #endif
+  #if defined(BOARD_HELTEC32_V4) && BOARD_MODEL == BOARD_HELTEC32_V4
+    packetOutput.end();
   #endif
   // Count host payload bytes offered, never KISS/LoRa framing or fragments.
   stat_rx += packet.length;

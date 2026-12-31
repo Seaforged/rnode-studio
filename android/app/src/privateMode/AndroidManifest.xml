@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Merged over the main manifest by -PstudioMode=private only. The Direct build never includes it. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The opt-in background session. Notifications are requested only when it is switched on. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Time-limited CPU hold for a user-enabled, promoted direct radio session. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Install-time and unused. Android 14 needs it for a connected-device service over Wi-Fi. -->
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+    <application>
+        <!-- Same process as the engine. Started only from the visible inbox, never at boot. -->
+        <service android:name=".SessionService" android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+    </application>
+</manifest>

@@ -1,0 +1,360 @@
+package org.seaforged.rnode.messenger;
+
+import com.chaquo.python.Python;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import org.seaforged.rnode.messenger.ShortScreen.LinearLayout.LayoutParams;
+
+import static org.seaforged.rnode.messenger.MessengerHostTest.*;
+import static org.seaforged.rnode.messenger.UnsavedHistoryTest.*;
+
+/**
+ * The Stop question of MainActivity, cut from its source, over the real MessengerHost and DraftKeeper. Dialogs and
+ * widgets are stand-ins with text sizes fitted to a Galaxy S20. Hit areas need a phone.
+ */
+public final class StopChoices implements MessengerHost.Listener {
+    static final int DENSITY = 4, INK = 0, BG = 0;
+    interface DialogInterface {}
+    interface OnClick { void click(DialogInterface d, int which); }
+    interface OnDismiss { void dismissed(DialogInterface d); }
+    static final class Build { static final class VERSION { static final int SDK_INT = 33; } }
+    static class ViewGroup {
+        static final int FOCUS_BEFORE_DESCENDANTS = 0;
+        static final class LayoutParams { static final int MATCH_PARENT = -1, WRAP_CONTENT = -2; }
+    }
+    static class View extends ShortScreen.View {}
+    static class TextView extends ShortScreen.TextView {
+        TextView(String s, int sp, double em) { super(s, sp, em); }
+        void setAccessibilityHeading(boolean on) {}
+    }
+    static final class Button extends TextView {
+        boolean single = true;
+        Button(String s) { super(s, 14, .547); }
+        void setSingleLine(boolean on) { single = on; }
+        void setEllipsize(Object o) {}
+        void setMinimumHeight(int px) {}
+    }
+    static final class LinearLayout extends ShortScreen.LinearLayout {
+        LinearLayout() { super(true); }
+        void setBackgroundColor(int c) {}
+    }
+    static final class ScrollView extends ShortScreen.ScrollView {
+        ScrollView(Object context) { super(context); }
+        void setFocusableInTouchMode(boolean on) {}
+        void setDescendantFocusability(int how) {}
+        void addView(ShortScreen.View v, int w, int h) { addView(v); }
+    }
+    static final class AlertDialog implements DialogInterface {
+        boolean showing;
+        String title, message = "", no, yes;
+        OnClick onNo, onYes;
+        OnDismiss closed;
+        ScrollView view;
+        void setOnDismissListener(OnDismiss l) { closed = l; }
+        void show() { showing = true; }
+        boolean isShowing() { return showing; }
+        void dismiss() { if (showing) { showing = false; closed.dismissed(this); } }
+        void cancel() { dismiss(); }
+        void tap(boolean positive) {
+            OnClick act = positive ? onYes : onNo;
+            if (act != null) act.click(this, 0);
+            dismiss();
+        }
+        static final class Builder {
+            final AlertDialog made = new AlertDialog();
+            Builder(Object context) {}
+            Builder setTitle(String s) { made.title = s; return this; }
+            Builder setMessage(String s) { made.message = s; return this; }
+            Builder setView(ScrollView v) { made.view = v; return this; }
+            Builder setNegativeButton(String s, OnClick l) { made.no = s; made.onNo = l; return this; }
+            Builder setPositiveButton(String s, OnClick l) { made.yes = s; made.onYes = l; return this; }
+            AlertDialog create() { return made; }
+        }
+    }
+
+    final MessengerHost app;
+    final DraftKeeper drafts;
+    AlertDialog draftDialog;
+    DraftKeeper.Shown asked;
+    MessengerHost.StopReview stopReview;
+    String said;
+    StopChoices(MessengerHost app, File folder) {
+        this.app = app;
+        drafts = new DraftKeeper(folder);
+        app.listener = this;
+    }
+    boolean live;  // off: the question stays open after a change, for the tap that arrives before the repaint
+    @Override public void changed(String event) {
+        if (!live) return;
+        EXTRACTED_ASKED
+    }
+    boolean isFinishing() { return false; }
+    void toast(String s) { said = s; }
+    void showInbox() { app.composing = false; }
+    int dp(int x) { return x * DENSITY; }
+    LinearLayout column() { return new LinearLayout(); }
+    void add(LinearLayout parent, ShortScreen.View v, int gap) {
+        LayoutParams spec = new LayoutParams(-1, -2);
+        spec.topMargin = dp(gap);
+        parent.addView(v, spec);
+    }
+    TextView text(String s, int size, int color, boolean bold) { return new TextView(s, size, .467); }
+    Button button(String title, boolean primary, ShortScreen.View.OnClickListener handler) {
+        Button b = new Button(title);
+        b.setMinHeight(dp(48));
+        b.setPadding(dp(4), dp(7), dp(4), dp(7));
+        b.setOnClickListener(handler);
+        return b;
+    }
+
+    EXTRACTED_REVIEWED
+
+    EXTRACTED_ACTION
+
+    EXTRACTED_DIALOG
+
+    Button find(String label) {
+        for (ShortScreen.View v : ((LinearLayout) draftDialog.view.child).children)
+            if (v instanceof Button && ((Button) v).getText().equals(label)) return (Button) v;
+        return null;
+    }
+    static String words(AlertDialog d) {
+        StringBuilder all = new StringBuilder(d.message);
+        if (d.view != null) for (ShortScreen.View v : ((LinearLayout) d.view.child).children) all.append(((TextView) v).getText()).append('\n');
+        return all.toString();
+    }
+
+    static final String DRAFT_KEPT = "Synthetic draft that must stay";
+    /** An uncertain send, a failed save after it, and a draft begun since. */
+    static MessengerHost troubled(int mode, boolean draft) throws Exception {
+        MessengerHost host = sent(mode, accepted(null, in(1), out(2, "delivered"), out(3, "queued")));
+        poll(host, proved(evidence("1", "received", "matched", "2", "delivered", "different", "4", "received", "absent"),
+                in(1), out(2, "delivered"), out(3, "queued"), in(4)));
+        if (draft) {
+            host.draft = DRAFT_KEPT;
+            host.recipient = PEER;
+            host.composing = true;
+        }
+        return host;
+    }
+    static long stops() { return count("messenger.shutdown") + count("radio_runtime.shutdown"); }
+
+    /** The question, read for a second. A tap sooner than that is ignored. */
+    void ask() {
+        confirmStop();
+        android.os.SystemClock.offset += 1000;
+    }
+
+    static final String FAULT = "{\"ok\":false,\"history\":\"unsaved\",\"error\":\"Cannot save history. Free storage and try again.\"}";
+    /** A status the engine is still answering, as while it recovers a radio. */
+    static java.util.concurrent.CountDownLatch held(MessengerHost host, String answer) throws Exception {
+        java.util.concurrent.CountDownLatch entered = new java.util.concurrent.CountDownLatch(1), gate = new java.util.concurrent.CountDownLatch(1);
+        Python.reply = action -> {
+            if (!action.equals("status")) return replies.getOrDefault(action, "{\"ok\":true}");
+            entered.countDown();
+            try { gate.await(5, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException e) { throw new AssertionError(e); }
+            return answer;
+        };
+        host.poll();
+        if (!entered.await(5, java.util.concurrent.TimeUnit.SECONDS)) throw new AssertionError("no status call");
+        return gate;
+    }
+    void press(String label) {
+        if (label.equals("Stop")) { draftDialog.tap(true); return; }
+        Button b = find(label);
+        b.click.onClick(b);
+    }
+
+    static void recovering(Check check) throws Exception {
+        for (int mode : new int[]{MessengerHost.WIFI, MessengerHost.BLE}) {
+            for (String choice : new String[]{"Stop", "Discard draft and stop", "Keep draft and stop"}) {
+                String name = LinkStatusTest.NAMES[mode] + ", " + choice + ": ", down = status(false, ",\"reconnecting\":true");
+                replies.put("shutdown", "{\"ok\":true,\"standby_confirmed\":true}");
+                for (boolean warned : new boolean[]{false, true}) {
+                    Python.reply = action -> replies.getOrDefault(action, "{\"ok\":true}");
+                    MessengerHost host = LinkStatusTest.online(mode, true);
+                    File folder = DraftKeeperTest.folder();
+                    StopChoices page = new StopChoices(host, folder);
+                    page.live = true;
+                    boolean draft = !choice.equals("Stop");
+                    host.draft = draft ? DRAFT_KEPT : "";
+                    host.recipient = draft ? PEER : "";
+                    host.composing = draft;
+                    poll(host, down);
+                    Python.calls.clear();
+                    page.ask();
+                    boolean before = host.canReconnect();
+                    java.util.concurrent.CountDownLatch gate = held(host, warned ? FAULT : down);
+                    page.press(choice);
+                    boolean revoked = !host.canReconnect() && !host.stopping && stops() == 0 && page.draftDialog == null;
+                    host.poll();
+                    String refused = host.unavailable(false);
+                    gate.countDown();
+                    settle();
+                    check.that(before && revoked && refused != null && count("radio_runtime.status") == 1, name + "a confirmed Stop ends the "
+                            + "reconnect consent while the status call is still recovering, and nothing else starts", before + " " + revoked);
+                    if (warned) {
+                        String asked = page.draftDialog == null ? null : words(page.draftDialog);
+                        check.that(stops() == 0 && !host.stopping && !host.busy && asked != null && asked.contains("history")
+                                        && !host.canReconnect() && host.draft.equals(choice.equals("Stop") ? "" : DRAFT_KEPT)
+                                        && DraftKeeperTest.stored(folder).isEmpty(),
+                                name + "a storage warning that arrives is shown in a new question before shutdown", asked);
+                        if (page.draftDialog == null) { DraftKeeperTest.wipe(folder); continue; }
+                        android.os.SystemClock.offset += 1000;
+                        page.press(choice.startsWith("Keep") ? "Discard draft and stop" : choice);
+                    }
+                    if (!host.stopping) throw new AssertionError(name + "Stop never ran");
+                    settle();
+                    check.that(stops() == 1 && host.stopping && !host.canReconnect() && count("radio_runtime.start_radio") == 0
+                                    && DraftKeeperTest.stored(folder).isEmpty() == (warned || !choice.startsWith("Keep")),
+                            name + "then exactly one shutdown runs, warned " + warned, stops());
+                    DraftKeeperTest.wipe(folder);
+                }
+            }
+        }
+        // The person leaves before the status returns. Stop was confirmed, so it still completes.
+        MessengerHost host = session(MessengerHost.WIFI, status(true, ""), true);
+        StopChoices page = new StopChoices(host, DraftKeeperTest.folder());
+        Python.calls.clear();
+        page.ask();
+        java.util.concurrent.CountDownLatch gate = held(host, status(true, ""));
+        page.press("Stop");
+        Lifecycle.pause(host, page);
+        gate.countDown();
+        settle();
+        if (host.stopping) settle();
+        check.that(stops() == 1, "a confirmed Stop still completes after leaving Messenger", stops());
+        Python.reply = action -> replies.getOrDefault(action, "{\"ok\":true}");
+
+        // Keep needs the person there when it stores the draft. Leaving first loses nothing and stops nothing.
+        host = LinkStatusTest.online(MessengerHost.WIFI, true);
+        host.draft = DRAFT_KEPT;
+        File folder = DraftKeeperTest.folder();
+        page = new StopChoices(host, folder);
+        page.live = true;
+        Python.calls.clear();
+        page.ask();
+        gate = held(host, status(true, ""));
+        page.press("Keep draft and stop");
+        Lifecycle.pause(host, page);
+        gate.countDown();
+        settle();
+        boolean kept = stops() == 0 && !host.stopping && host.draft.equals(DRAFT_KEPT) && DraftKeeperTest.stored(folder).isEmpty()
+                && !host.canReconnect() && page.draftDialog == null;
+        Python.reply = action -> replies.getOrDefault(action, "{\"ok\":true}");
+        Lifecycle.resume(host, page);
+        check.that(kept && page.draftDialog != null && page.find("Keep draft and stop") != null && stops() == 0,
+                "leaving before Keep could store the draft keeps it in memory and asks about Stop again on return", kept);
+        DraftKeeperTest.wipe(folder);
+
+        host = session(MessengerHost.TCP, status(true, ""));
+        page = new StopChoices(host, DraftKeeperTest.folder());
+        Python.calls.clear();
+        page.confirmStop();
+        page.press("Stop");
+        check.that(stops() == 0 && !host.stopping && page.said != null, "the second tap of a double tap on Stop stops nothing", page.said);
+    }
+
+    public static void main(String[] args) {
+        try {
+            Python.reply = action -> replies.getOrDefault(action, "{\"ok\":true}");
+            Check check = new Check("StopChoices");
+            for (int mode : new int[]{MessengerHost.TCP, MessengerHost.WIFI, MessengerHost.BLE}) {
+                String name = LinkStatusTest.NAMES[mode] + ": ";
+                File folder = DraftKeeperTest.folder();
+                MessengerHost host = troubled(mode, true);
+                StopChoices page = new StopChoices(host, folder);
+                page.ask();
+                AlertDialog question = page.draftDialog;
+                Button keep = page.find("Keep draft and stop"), discard = page.find("Discard draft and stop");
+                String all = words(question);
+                check.that("Cancel".equals(question.no) && question.yes == null && keep != null && discard != null
+                                && page.find("Cancel") == null && all.contains("marked Not saved may be lost"),
+                        name + "Cancel is in the footer, both draft actions are in the text", all);
+                // The dialog keeps its footer. 32 dp around it and 64 dp for the footer are estimates on the large side.
+                for (int[] window : new int[][]{{1440, 2904}, {2904, 1344}, {2904, 900}}) for (double size : new double[]{1, 1.5}) {
+                    ShortScreen.scale = size;
+                    int view = window[1] - 32 * DENSITY - (int) (64 * DENSITY * size);
+                    question.view.measure(Math.min(window[0], 2240) - 32 * DENSITY, view | ShortScreen.View.MeasureSpec.AT_MOST);
+                    int range = question.view.child.height - question.view.height;
+                    boolean reached = !keep.single && !discard.single && !question.view.fading;
+                    for (Button b : new Button[]{keep, discard}) {
+                        int at = Math.min(range, b.y() - question.view.y());  // Scrolled as far as this button needs.
+                        reached &= b.height >= 48 * DENSITY && b.y() - question.view.y() - at + b.height <= question.view.height;
+                    }
+                    check.that(reached && question.view.height <= view, name + window[0] + " x " + window[1] + " at " + size
+                            + ": both draft actions scroll into view whole", range + " " + question.view.height);
+                }
+                question.tap(false);
+                check.that(host.draft.equals(DRAFT_KEPT) && host.recipient.equals(PEER) && host.composing && stops() == 0
+                        && DraftKeeperTest.stored(folder).isEmpty() && page.draftDialog == null && host.marks.size() == 3,
+                        name + "Cancel changes nothing", host.draft);
+                discard.click.onClick(discard);
+                keep.click.onClick(keep);
+                check.that(host.draft.equals(DRAFT_KEPT) && stops() == 0 && DraftKeeperTest.stored(folder).isEmpty(),
+                        name + "taps behind a closed question do nothing", null);
+
+                // The storage picture changes while the question is open.
+                page.ask();
+                poll(host, unsaved(in(1), out(2, "delivered"), out(3, "queued"), in(4), in(5)));
+                discard = page.find("Discard draft and stop");
+                discard.click.onClick(discard);
+                check.that(host.draft.equals(DRAFT_KEPT) && stops() == 0 && page.draftDialog == null && page.said != null,
+                        name + "a second arrival ends the question before Discard counts", page.said);
+
+                // The same rows, but one of them turns out to be saved. The question described something else.
+                page.ask();
+                boolean asked = page.draftDialog != null;
+                poll(host, proved(evidence("4", "received", "matched"), in(1), out(2, "delivered"), out(3, "queued"), in(4), in(5)));
+                discard = page.find("Discard draft and stop");
+                discard.click.onClick(discard);
+                check.that(asked && host.draft.equals(DRAFT_KEPT) && stops() == 0 && page.draftDialog == null,
+                        name + "a badge that changes ends the question too", host.marks);
+
+                // Keep, then a Stop with three failures. The kept copy is the exact draft.
+                replies.put("shutdown", "{\"ok\":false,\"error\":\"Stopped with unsaved history. Check storage before restarting.\","
+                        + "\"history\":\"unsaved\",\"cleanup\":\"failed\",\"standby_confirmed\":false}");
+                page.ask();
+                keep = page.find("Keep draft and stop");
+                keep.click.onClick(keep);
+                settle();
+                String warning = host.stopWarning;
+                check.that(stops() == 1 && !DraftKeeperTest.stored(folder).isEmpty() && warning.contains("unsaved history")
+                                && warning.contains("closed cleanly") && warning.contains("standby") == (mode != MessengerHost.TCP),
+                        name + "Keep stores the draft once and every fault is named", warning);
+
+                // A stored copy is never replaced. Only Discard and Cancel remain, and Cancel keeps the new text.
+                byte[] kept = DraftKeeperTest.record(folder);
+                host = troubled(mode, true);
+                host.draft = "Another synthetic draft";
+                page = new StopChoices(host, folder);
+                page.ask();
+                check.that(page.find("Keep draft and stop") == null && page.find("Discard draft and stop") != null
+                        && "Cancel".equals(page.draftDialog.no), name + "no Keep over a stored draft", null);
+                page.draftDialog.tap(false);
+                check.that(host.draft.equals("Another synthetic draft") && java.util.Arrays.equals(kept, DraftKeeperTest.record(folder)),
+                        name + "both drafts are as they were", null);
+
+                // Without a draft: the two system buttons.
+                host = troubled(mode, false);
+                page = new StopChoices(host, folder);
+                page.ask();
+                question = page.draftDialog;
+                check.that("Cancel".equals(question.no) && "Stop".equals(question.yes) && words(question).contains("marked Not saved may be lost"),
+                        name + "no draft, the same warning", words(question));
+                question.tap(true);
+                settle();
+                check.that(stops() == 1 && java.util.Arrays.equals(kept, DraftKeeperTest.record(folder)),
+                        name + "Stop runs once and leaves the stored draft", null);
+                DraftKeeperTest.wipe(folder);
+            }
+            recovering(check);
+            check.done();
+        } catch (Throwable failure) {
+            failure.printStackTrace();
+            System.exit(1);
+        }
+        System.exit(0);
+    }
+}

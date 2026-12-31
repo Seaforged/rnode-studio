@@ -1,0 +1,4 @@
+<resources>
+    <string name="keep_running">Keep running in the background</string>
+    <string name="background_retry">Reconnect in background</string>
+</resources>

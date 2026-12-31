@@ -798,7 +798,58 @@ int8_t  led_standby_direction = 0;
 	#endif
 #endif
 
+#if defined(BOARD_HELTEC32_V4) && BOARD_MODEL == BOARD_HELTEC32_V4
+// The decoder can switch streams while a TCP client is parked. Only the
+// wireless session which actually started the radio owns its lifetime.
+struct WirelessHost {
+  uint8_t source; // 0 none, 1 USB, 2 BLE, 3 TCP (buffer_serial)
+  uint32_t epoch;
+  bool present() const {
+    if (source == 2) return SerialBT.linkEpoch() == epoch && bt_state == BT_STATE_CONNECTED;
+    if (source == 3) return wr_stream_epoch == epoch && wr_state == WR_STATE_CONNECTED &&
+                            wifi_host_is_connected();
+    return true;
+  }
+};
+static WirelessHost radioHost = {};
+
+// The loop delivers one received packet at a time. Never redirect a partial
+// KISS frame to a different stream if a callback changes the active link.
+static struct PacketOutput {
+  enum Route { Normal=0, Usb=1, Ble=2, Tcp=3, Discard=4 } route = Normal;
+  uint32_t epoch = 0;
+  void begin() {
+    epoch = SerialBT.linkEpoch();
+    if (bt_state == BT_STATE_CONNECTED) route = Ble;
+    else if (wifi_host_is_connected()) { route = Tcp; epoch = wr_stream_epoch; }
+    else route = Usb;
+    if (radioHost.source && (radioHost.source != route || radioHost.epoch != epoch ||
+                             !radioHost.present())) route = Discard;
+  }
+  void write(uint8_t byte) {
+    switch (route) {
+      case Usb:
+        if (Serial.write(byte) != 1) route = Discard;
+        break;
+      case Ble:
+        if (bt_state != BT_STATE_CONNECTED || SerialBT.linkEpoch() != epoch ||
+            SerialBT.writeForLink(byte, epoch) != 1) route = Discard;
+        break;
+      case Tcp:
+        if (wr_stream_epoch != epoch || !wifi_host_is_connected() ||
+            connection.write(byte) != 1) route = Discard;
+        break;
+      default: break;
+    }
+  }
+  void end() { route = Normal; }
+} packetOutput;
+#endif
+
 void serial_write(uint8_t byte) {
+	#if defined(BOARD_HELTEC32_V4) && BOARD_MODEL == BOARD_HELTEC32_V4
+		if (packetOutput.route != PacketOutput::Normal) { packetOutput.write(byte); return; }
+	#endif
 	#if HAS_BLUETOOTH || HAS_BLE == true
 		if (bt_state != BT_STATE_CONNECTED) {
 			#if HAS_WIFI
@@ -1046,10 +1097,11 @@ void kiss_indicate_btpin() {
 	#if HAS_BLUETOOTH || HAS_BLE == true
 		serial_write(FEND);
 		serial_write(CMD_BT_PIN);
-		escaped_serial_write(bt_ssp_pin>>24);
-		escaped_serial_write(bt_ssp_pin>>16);
-		escaped_serial_write(bt_ssp_pin>>8);
-		escaped_serial_write(bt_ssp_pin);
+		const uint32_t pin = bt_ssp_pin;
+		escaped_serial_write(pin>>24);
+		escaped_serial_write(pin>>16);
+		escaped_serial_write(pin>>8);
+		escaped_serial_write(pin);
 		serial_write(FEND);
 	#endif
 }

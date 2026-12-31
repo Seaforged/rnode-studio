@@ -1,0 +1,617 @@
+package org.seaforged.rnode.messenger;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.json.JSONObject;
+
+/**
+ * What a sender sees and taps in LeaveMessage, against a delegate that only records. The widgets are stand-ins and
+ * the replies are the shapes deposit() in linux/app.py returns. No engine, node, phone, radio or network.
+ * Synthetic addresses and text. A failure names the check, never the content.
+ */
+public final class LeaveMessageTest implements LeaveMessage.Delegate {
+    static final String OWN = "11".repeat(16), PEER = "22".repeat(16), NODE = "33".repeat(16), MARKER = "ab".repeat(32);
+    static final String CLEAR = "{\"status\":\"review\",\"marker\":null}";
+    static final String EARLIER = "{\"status\":\"review\",\"marker\":\"" + MARKER + "\"}";
+    static final String RETRYABLE = "{\"status\":\"review\",\"marker\":\"" + MARKER + "\",\"retryable\":true}";
+    static final String BODY = "synthetic line one\n  line two é ";
+    static final String HELD = "The original message is still on this phone";
+    static final Check CHECK = new Check("LeaveMessage");
+
+    // ---- the recording delegate ----
+    LeaveMessage.Session session = new LeaveMessage.Session(OWN, 1);
+    final List<String> calls = new ArrayList<>();
+    LeaveMessage.Approval approval;
+    LeaveMessage.Reply reply;
+    String refusal;
+    int seen;
+
+    private String took(String call, LeaveMessage.Approval a, LeaveMessage.Reply r) {
+        if (refusal != null) return refusal;
+        calls.add(call);
+        approval = a;
+        reply = r;
+        return null;
+    }
+    @Override public LeaveMessage.Session session() { return session; }
+    @Override public String inspect(LeaveMessage.Approval a, LeaveMessage.Session s, String to, String node, LeaveMessage.Reply r) {
+        return took("inspect " + s.profile + to + node, a, r);
+    }
+    @Override public String leave(LeaveMessage.Approval a, LeaveMessage.Session s, String to, String node, String text, LeaveMessage.Reply r) {
+        return took("leave " + s.profile + to + node + text, a, r);
+    }
+    @Override public String resolve(LeaveMessage.Approval a, LeaveMessage.Session s, String to, String node, String marker, LeaveMessage.Reply r) {
+        return took("resolve " + s.profile + to + node + marker, a, r);
+    }
+    @Override public String reviewRetry(LeaveMessage.Approval a, LeaveMessage.Session s, String to, String node, String marker, LeaveMessage.Reply r) {
+        return took("review_retry " + s.profile + to + node + marker, a, r);
+    }
+    @Override public String retry(LeaveMessage.Approval a, LeaveMessage.Session s, String to, String node, String marker, LeaveMessage.Reply r) {
+        return took("retry " + s.profile + to + node + marker, a, r);
+    }
+    @Override public void seen() { seen++; }
+    @Override public void keep(LeaveMessage.Session s, String[] values, String why) { typed = new MessengerHost.Typed(s.profile, values, why); }
+    @Override public MessengerHost.Typed kept() { return null; }
+    MessengerHost.Typed typed;
+
+    // ---- a sender ----
+    final LeaveMessage panel = LeaveMessage.open(new Activity(), this);
+
+    static AlertDialog shown() { return AlertDialog.shown; }
+    static boolean at(String title) { return shown() != null && shown().title.equals(title); }
+    void answer(String json) { reply.done(json == null ? null : new JSONObject(json)); }
+    int count(String start) { int n = 0; for (String c : calls) if (c.startsWith(start)) n++; return n; }
+
+    LeaveMessageTest fill(String to, String node, String text) {
+        List<EditText> fields = shown().all(EditText.class);
+        fields.get(0).setText(to);
+        fields.get(1).setText(node);
+        fields.get(2).setText(text);
+        shown().tap("Review");
+        return this;
+    }
+    LeaveMessageTest review() {
+        fill(Ux.grouped(PEER), " " + Ux.grouped(NODE) + "\n", BODY);
+        answer(CLEAR);
+        return this;
+    }
+    LeaveMessageTest submit() {
+        review();
+        shown().all(CheckBox.class).get(0).tick(true);
+        shown().tap("Submit once");
+        return this;
+    }
+    LeaveMessageTest retryable() {
+        fill(PEER, NODE, "Edited replacement");
+        answer(RETRYABLE);
+        return this;
+    }
+    JSONObject original() {
+        return new JSONObject().put("status", "retry_review").put("marker", MARKER).put("text", BODY);
+    }
+    LeaveMessageTest retryReview() {
+        retryable();
+        shown().tap("Review retry");
+        reply.done(original());
+        return this;
+    }
+
+    static void that(boolean ok, String name) { CHECK.that(ok, name, at("Mailbox result") ? "a result" : "see the check"); }
+
+    static void happy() {
+        LeaveMessageTest t = new LeaveMessageTest();
+        that(at("Leave a message") && t.calls.isEmpty() && shown().all(EditText.class).get(2).getText().isEmpty(),
+                "opens an empty editor and asks for nothing");
+        t.fill(Ux.grouped(PEER), NODE, BODY);
+        that(t.calls.equals(List.of("inspect " + OWN + PEER + NODE)), "Review only looks up an earlier attempt");
+        t.answer(CLEAR);
+        String text = shown().words();
+        that(at("Review message") && text.contains(Ux.grouped(PEER)) && text.contains(Ux.grouped(NODE))
+                && text.contains(Ux.grouped(OWN)) && text.contains("(" + (BODY.length() + 1) + " bytes)\n" + BODY),
+                "the review shows all three addresses and the exact text");
+        that(text.contains("operator can see the recipient, the time and the size") && text.contains("can expire")
+                && text.contains("up to three minutes") && text.contains("cannot confirm storage or delivery"),
+                "the review discloses operator visibility, expiry and what an answer proves");
+        shown().tap("Submit once");
+        that(t.count("leave") == 0, "nothing is submitted without the consent tick");
+        shown().all(CheckBox.class).get(0).tick(true);
+        shown().all(CheckBox.class).get(0).tick(false);
+        shown().tap("Submit once");
+        that(t.count("leave") == 0, "a withdrawn tick submits nothing");
+        shown().all(CheckBox.class).get(0).tick(true);
+        AlertDialog review = shown();
+        shown().tap("Submit once");
+        that(t.count("leave") == 1 && t.calls.get(1).equals("leave " + OWN + PEER + NODE + BODY) && t.approval.allowed()
+                && t.approval.seconds() > 170 && t.approval.seconds() <= 180, "one submission carries the reviewed values");
+        review.visible = true;  // the second tap of a double tap, already on its way to the old button
+        review.tap("Submit once");
+        that(t.count("leave") == 1, "a second tap submits nothing");
+        LeaveMessage.Approval used = t.approval;
+        t.answer("{\"status\":\"accepted\",\"handed_over\":true}");
+        text = shown().words();
+        that(at("Mailbox result") && text.startsWith("Accepted:") && text.contains("unconfirmed") && !used.allowed() && t.seen == 0,
+                "accepted claims neither storage nor delivery, and the approval is spent");
+        t.answer("{\"status\":\"cancelled\",\"handed_over\":false}");
+        that(shown().words().equals(text), "a second reply changes nothing");
+        shown().tap("Close");
+        that(!t.panel.isOpen() && shown() == null && t.seen == 1 && t.calls.size() == 2, "Close ends it");
+    }
+
+    static void cancelled() {
+        LeaveMessageTest t = new LeaveMessageTest().review();
+        shown().tap("Cancel");
+        that(!t.panel.isOpen() && shown() == null && t.count("leave") == 0, "Cancel in the review submits nothing");
+
+        t = new LeaveMessageTest().review();
+        shown().all(CheckBox.class).get(0).tick(true);
+        shown().tap("Back");
+        that(at("Leave a message") && shown().all(EditText.class).get(2).getText().equals(BODY), "Back keeps the text");
+        shown().tap("Review");
+        t.answer(CLEAR);
+        shown().tap("Submit once");
+        that(t.count("inspect") == 2 && t.count("leave") == 0, "a new review needs a new tick");
+
+        t = new LeaveMessageTest().submit();
+        shown().tap("Cancel");
+        that(!t.approval.allowed() && at("Cancelling"), "Cancel during a submission revokes the approval at once");
+        t.answer("{\"status\":\"cancelled\",\"handed_over\":true}");
+        that(shown().words().startsWith("Outcome unknown") && shown().words().contains("may hold a copy"),
+                "a cancelled handoff stays uncertain");
+
+        String[] ways = {"pause or Stop", "a changed route", "a changed profile", "a lost session"};
+        for (int way = 0; way < 4; way++) {
+            for (boolean sent : new boolean[]{false, true}) {
+                t = sent ? new LeaveMessageTest().submit() : new LeaveMessageTest().review();
+                LeaveMessage.Session now = t.session;
+                AlertDialog old = shown();
+                if (!sent) old.all(CheckBox.class).get(0).tick(true);
+                if (way > 0) t.session = way == 1 ? new LeaveMessage.Session(OWN, 2) : way == 2 ? new LeaveMessage.Session(NODE, 1) : null;
+                if (way == 0) t.panel.close();
+                else if (sent) t.panel.changed();
+                else shown().tap("Submit once");  // also when the event has not arrived yet
+                t.session = now;
+                boolean over = !t.panel.isOpen() && shown() == null && !t.approval.allowed();
+                if (sent) t.answer("{\"status\":\"accepted\",\"handed_over\":true}");
+                else {
+                    old.visible = true;
+                    old.tap("Submit once");
+                }
+                that(over && shown() == null && t.seen == 0 && t.count("leave") == (sent ? 1 : 0),
+                        ways[way] + (sent ? " ends a submission and leaves its outcome unseen" : " ends the review for good"));
+            }
+        }
+        t = new LeaveMessageTest().fill(PEER, NODE, BODY);
+        t.session = null;
+        t.answer(CLEAR);
+        that(shown() == null && !t.panel.isOpen(), "a late lookup opens no review");
+    }
+
+    static void unresolved() {
+        LeaveMessageTest t = new LeaveMessageTest().fill(PEER, NODE, BODY);
+        t.answer(EARLIER);
+        that(at("Earlier attempt") && !shown().offers("Submit once") && !shown().words().contains(BODY),
+                "an earlier attempt blocks the submission");
+        shown().tap("Clear warning");
+        that(t.count("resolve") == 0, "clearing needs its own tick");
+        shown().all(CheckBox.class).get(0).tick(true);
+        shown().tap("Clear warning");
+        that(t.calls.equals(List.of("inspect " + OWN + PEER + NODE, "resolve " + OWN + PEER + NODE + MARKER)),
+                "clearing names only the marker that was shown");
+        t.answer("{\"status\":\"resolved\"}");
+        that(shown().words().contains("Nothing was sent.") && shown().words().startsWith("Warning cleared"), "clearing sends nothing");
+        shown().tap("Close");
+        that(t.count("leave") == 0 && !t.panel.isOpen(), "clearing leads to no submission");
+
+        t = new LeaveMessageTest().fill(PEER, NODE, "");
+        t.answer(CLEAR);
+        that(at("Leave a message") && shown().all(EditText.class).get(2).error != null, "an empty text only checks");
+        for (String bad : new String[]{null, "{}", "{\"status\":\"review\"}", "{\"status\":\"review\",\"marker\":\"x\"}",
+                "{\"status\":\"unknown\",\"marker\":null}"}) {
+            t = new LeaveMessageTest().fill(PEER, NODE, BODY);
+            t.answer(bad);
+            that(at("Mailbox result") && shown().words().startsWith("Could not check"), "an unreadable lookup opens no review");
+        }
+        that(LeaveMessage.cleared(null).startsWith("Could not confirm"), "an unread clearing is not claimed");
+    }
+
+    static void sameEnvelopeRetry() {
+        LeaveMessageTest t = new LeaveMessageTest().retryable();
+        that(at("Earlier attempt") && shown().offers("Review retry") && shown().offers("Clear warning")
+                && !shown().offers("Submit once") && t.count("leave") == 0 && !shown().words().contains("Edited replacement"),
+                "a stored envelope offers a local retry review without reusing the new editor text");
+        shown().tap("Review retry");
+        that(at("Checking this phone") && t.calls.equals(List.of("inspect " + OWN + PEER + NODE,
+                "review_retry " + OWN + PEER + NODE + MARKER)) && t.count("retry ") == 0,
+                "Review retry reads only the reviewed marker and sends nothing");
+        t.reply.done(t.original());
+        that(at("Review original message") && shown().words().contains(BODY)
+                && !shown().words().contains("Edited replacement") && shown().all(EditText.class).isEmpty()
+                && shown().words().contains("original encrypted envelope and message ID")
+                && shown().words().contains("recipient may already have"),
+                "retry review shows the exact original text as read-only with duplicate guidance");
+        shown().tap("Retry same message");
+        that(t.count("retry ") == 0, "retry needs a fresh consent tick");
+        shown().all(CheckBox.class).get(0).tick(true);
+        shown().all(CheckBox.class).get(0).tick(false);
+        shown().tap("Retry same message");
+        that(t.count("retry ") == 0, "withdrawing retry consent sends nothing");
+        shown().all(CheckBox.class).get(0).tick(true);
+        AlertDialog old = shown();
+        shown().tap("Retry same message");
+        that(at("Retrying original message") && t.count("retry ") == 1 && t.count("leave ") == 0
+                && t.calls.get(2).equals("retry " + OWN + PEER + NODE + MARKER) && t.approval.allowed(),
+                "retry carries the original marker exactly once without an editor text or new submission");
+        old.visible = true;
+        old.tap("Retry same message");
+        that(t.count("retry ") == 1, "an already queued second retry tap sends nothing");
+        t.answer("{\"status\":\"accepted\",\"handed_over\":true}");
+        String words = shown().words();
+        that(at("Mailbox result") && words.startsWith("Retry acknowledged:") && words.contains("without storing it")
+                && words.contains("does not prove storage or delivery") && words.contains(HELD)
+                && !words.contains("Accepted:") && !t.approval.allowed(),
+                "a retry acknowledgment claims neither storage nor delivery and says the original is still here");
+        shown().tap("Close");
+        that(!t.panel.isOpen() && t.seen == 1 && t.count("resolve") == 0, "closing a retry result does not clear a warning itself");
+
+        t = new LeaveMessageTest().retryReview();
+        shown().all(CheckBox.class).get(0).tick(true);
+        shown().tap("Back");
+        that(at("Earlier attempt") && t.count("retry ") == 0, "Back from retry preserves the pending attempt");
+        shown().tap("Review retry");
+        t.reply.done(t.original());
+        shown().tap("Retry same message");
+        that(t.count("review_retry") == 2 && t.count("retry ") == 0, "returning to retry rereads the original and needs new consent");
+        shown().tap("Cancel");
+        that(!t.panel.isOpen() && t.count("resolve") == 0, "Cancel leaves the original pending attempt intact");
+
+        t = new LeaveMessageTest().retryable();
+        shown().tap("Clear warning");
+        that(at("Earlier attempt") && !shown().offers("Review retry") && !shown().offers("Retry same message"),
+                "clearing a retryable attempt opens its separate clearing review");
+        shown().tap("Clear warning");
+        that(t.count("resolve") == 0, "clear still needs consent after the retry menu");
+        shown().tap("Cancel");
+        that(t.count("retry ") == 0 && !t.panel.isOpen(), "the clearing review never queues a retry");
+    }
+
+    static void retryFailures() {
+        for (String way : new String[]{"cancel", "profile", "route", "lost", "pause"}) {
+            LeaveMessageTest t = new LeaveMessageTest().retryReview();
+            AlertDialog old = shown();
+            old.all(CheckBox.class).get(0).tick(true);
+            if (way.equals("cancel")) old.tap("Cancel");
+            else if (way.equals("pause")) t.panel.close();
+            else {
+                t.session = way.equals("profile") ? new LeaveMessage.Session(PEER, 1)
+                        : way.equals("route") ? new LeaveMessage.Session(OWN, 2) : null;
+                old.tap("Retry same message");
+            }
+            old.visible = true;
+            old.tap("Retry same message");
+            that(t.count("retry ") == 0 && t.count("resolve") == 0 && !t.panel.isOpen(),
+                    way + " ends the retry review before anything is sent");
+        }
+
+        LeaveMessageTest t = new LeaveMessageTest().retryable();
+        shown().tap("Review retry");
+        t.session = null;
+        t.reply.done(t.original());
+        that(shown() == null && !t.panel.isOpen() && t.count("retry ") == 0, "a late original read cannot revive a lost session");
+
+        for (JSONObject bad : new JSONObject[]{null, new JSONObject(),
+                new JSONObject().put("status", "retry_review").put("marker", "cd".repeat(32)).put("text", BODY),
+                new JSONObject().put("status", "retry_review").put("marker", MARKER),
+                new JSONObject().put("status", "unknown").put("marker", MARKER).put("text", BODY),
+                new JSONObject().put("status", "retry_review").put("marker", MARKER).put("text", false)}) {
+            t = new LeaveMessageTest().retryable();
+            shown().tap("Review retry");
+            t.reply.done(bad);
+            that(at("Mailbox result") && shown().words().startsWith("Could not read the original") && t.count("retry ") == 0,
+                    "an unbound or missing original cannot offer a retry");
+        }
+        for (String bad : new String[]{" ", "é".repeat(1025), "bad\0", "\ud800"}) {
+            t = new LeaveMessageTest().retryable();
+            shown().tap("Review retry");
+            t.reply.done(t.original().put("text", bad));
+            that(at("Mailbox result") && t.count("retry ") == 0, "an invalid original text fails closed");
+        }
+        t = new LeaveMessageTest().fill(PEER, NODE, BODY);
+        t.answer("{\"status\":\"review\",\"marker\":\"" + MARKER + "\",\"retryable\":\"true\"}");
+        that(!shown().offers("Review retry") && t.count("retry ") == 0, "only an explicit boolean can offer retry");
+
+        t = new LeaveMessageTest().retryReview();
+        shown().all(CheckBox.class).get(0).tick(true);
+        shown().tap("Retry same message");
+        shown().tap("Cancel");
+        that(!t.approval.allowed() && at("Cancelling"), "Cancel during retry revokes its approval");
+        t.answer("{\"status\":\"cancelled\",\"handed_over\":true}");
+        that(shown().words().startsWith("Retry outcome unknown") && shown().words().contains(HELD)
+                        && t.count("retry ") == 1 && t.count("resolve") == 0,
+                "a cancelled retry keeps the possible existing copy uncertain");
+    }
+
+    static void outcomes() {
+        String[][] all = {
+            {"insufficient_time", "false", "Not submitted:"}, {"unresolved", "false", "Not submitted:"},
+            {"expired", "false", "Not submitted:"}, {"unavailable", "false", "Not submitted:"},
+            {"no_receipt", "true", "No receipt:"}, {"transferred", "true", "Transferred:"}, {"accepted", "true", "Accepted:"},
+            {"rejected", "true", "Rejected:"}, {"link_lost", "true", "Outcome unknown"}, {"storage_failed", "true", "Outcome unknown"},
+            {"accepted", "false", "Outcome unknown"}, {"transferred", "false", "Outcome unknown"}, {"no_receipt", "false", "Outcome unknown"},
+            {"unavailable", "\"false\"", "Outcome unknown"}, {"unavailable", "null", "Outcome unknown"}};
+        for (String[] c : all) {
+            String text = LeaveMessage.summary(new JSONObject("{\"status\":\"" + c[0] + "\",\"handed_over\":" + c[1] + "}"));
+            that(text.startsWith(c[2]) && (c[2].startsWith("Not") || c[2].startsWith("Rej") || text.contains("Ask the recipient before")),
+                    c[0] + ", handed over " + c[1] + ": " + c[2]);
+        }
+        that(LeaveMessage.summary(null).startsWith("Outcome unknown")
+                && LeaveMessage.summary(new JSONObject("{\"status\":\"unknown\"}")).startsWith("Outcome unknown"),
+                "no answer is never read as nothing sent");
+    }
+
+    /** The words beside each choice match what the engine keeps: a first acknowledgment ends the record, a retry never does. */
+    static void wording() {
+        new LeaveMessageTest().review();
+        String text = shown().words();
+        that(text.contains("acknowledges this first attempt") && text.contains("until you clear it")
+                && !text.contains("confirmed outcome"), "the first review says when the saved original goes and when it stays");
+        shown().tap("Cancel");
+
+        LeaveMessageTest t = new LeaveMessageTest().retryReview();
+        text = shown().words();
+        that(text.contains(Ux.grouped(PEER)) && text.contains(Ux.grouped(NODE)) && text.contains("without storing it again")
+                && text.contains("stays on this phone") && text.contains("whatever the node answers"),
+                "the retry review says a repeat can be acknowledged unstored and the original stays");
+        shown().tap("Cancel");
+
+        for (boolean readable : new boolean[]{true, false}) {
+            t = new LeaveMessageTest().fill(PEER, NODE, BODY);
+            t.answer(readable ? RETRYABLE : EARLIER.replace("}", ",\"retryable\":false}"));
+            if (readable) shown().tap("Clear warning");
+            text = shown().words();
+            that(text.contains("both the warning and any saved original") && text.contains("offline")
+                    && !text.contains("I checked with the recipient"),
+                    "clearing names both things it removes and asks for no false statement, readable " + readable);
+            that(readable || text.contains("no original it can read") && !shown().offers("Review retry")
+                    && !shown().offers("Retry same message"), "an unreadable original is clearable and never retryable");
+            shown().tap("Clear warning");
+            that(t.count("resolve") == 0, "clearing still needs its tick, readable " + readable);
+            shown().all(CheckBox.class).get(0).tick(true);
+            shown().tap("Clear warning");
+            t.answer("{\"status\":\"resolved\"}");
+            that(t.count("resolve ") == 1 && t.count("leave ") + t.count("retry ") == 0
+                    && shown().words().contains("saved original"), "the clearing result covers the original, readable " + readable);
+            shown().tap("Close");
+        }
+        that(LeaveMessage.cleared(new JSONObject("{\"status\":\"cancelled\",\"handed_over\":false}")).startsWith("Warning not cleared."),
+                "a clearing that never started is known, not uncertain");
+    }
+
+    static String retried(String status, String handed) {
+        LeaveMessageTest t = new LeaveMessageTest().retryReview();
+        shown().all(CheckBox.class).get(0).tick(true);
+        shown().tap("Retry same message");
+        t.answer("{\"status\":\"" + status + "\",\"handed_over\":" + handed + "}");
+        String words = shown().words();
+        shown().tap("Close");
+        return words;
+    }
+    static void retryOutcomes() {
+        for (String[] c : new String[][]{{"accepted", "true", "Retry acknowledged:"}, {"transferred", "true", "Retry transferred:"},
+                {"no_receipt", "true", "No receipt for this retry:"}, {"rejected", "true", "Retry rejected:"},
+                {"link_lost", "true", "Retry outcome unknown:"}, {"expired", "false", "Not retried:"},
+                {"refused", "false", "Not retried:"}, {"busy", "false", "Not retried:"}, {"unresolved", "false", "Not retried:"}}) {
+            String words = retried(c[0], c[1]);
+            that(words.startsWith(c[2]) && words.contains(HELD), "retry " + c[0] + " keeps the original and says so");
+        }
+        // These answers can come from a phone that could not read the record. Do not claim what it holds.
+        for (String[] c : new String[][]{{"unavailable", "false"}, {"storage_failed", "false"}, {"storage_failed", "true"},
+                {"accepted", "false"}, {"unknown", "null"}}) {
+            String words = retried(c[0], c[1]);
+            that(!words.contains(HELD) && words.contains("Open Leave a message to check"), "retry " + c[0] + " " + c[1]
+                    + " claims no saved original");
+        }
+        that(!retried("expired", "false").contains("not handed over. The node may hold"), "a retry not handed over names the earlier attempt apart");
+    }
+
+    static void limits() {
+        LeaveMessageTest off = new LeaveMessageTest();
+        off.panel.close();
+        off.session = null;
+        that(!LeaveMessage.available(null) && LeaveMessage.open(new Activity(), null) == null && !LeaveMessage.available(off)
+                && LeaveMessage.open(new Activity(), off) == null && shown() == null, "unavailable without a delegate or a session");
+        LeaveMessageTest t = new LeaveMessageTest();
+        String[][] wrong = {{PEER + "0", NODE, BODY}, {OWN, NODE, BODY}, {PEER, PEER, BODY}, {PEER, OWN, BODY},
+                {PEER, NODE, "é".repeat(1025)}, {PEER, NODE, "a\0"}, {PEER, NODE, "\ud800"}};
+        for (String[] w : wrong) t.fill(w[0], w[1], w[2]);
+        that(t.calls.isEmpty() && at("Leave a message"), "wrong addresses and unsendable text stay in the form");
+        t.fill(PEER, NODE, "é".repeat(1024));
+        that(t.count("inspect") == 1, "2048 bytes are accepted");
+        t = new LeaveMessageTest().review();
+        t.refusal = "Busy.";
+        shown().all(CheckBox.class).get(0).tick(true);
+        shown().tap("Submit once");
+        that(shown().words().startsWith("Not started. Nothing was submitted.") && t.count("leave") == 0, "a refused start says nothing was submitted");
+        t = new LeaveMessageTest().submit();
+        android.os.SystemClock.offset += 181_000;
+        that(t.approval.seconds() < 0 && t.approval.allowed(), "time running out is reported by seconds, not as a cancellation");
+    }
+
+    static void bodyHeight() {
+        LeaveMessageTest t = new LeaveMessageTest().retryReview();
+        ScrollView body = (ScrollView) shown().view;
+        int width = View.MeasureSpec.makeMeasureSpec(1240, View.MeasureSpec.EXACTLY);
+        View.visibleTop = 100;
+        View.visibleBottom = 3100;
+        body.onMeasure(width, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        that(body.widthSpec == width && View.MeasureSpec.getSize(body.heightSpec) == 1650
+                && View.MeasureSpec.getMode(body.heightSpec) == View.MeasureSpec.AT_MOST,
+                "the production measurement caps the body at 55 percent of the current visible height");
+        body.onMeasure(width, View.MeasureSpec.makeMeasureSpec(1200, View.MeasureSpec.AT_MOST));
+        that(View.MeasureSpec.getSize(body.heightSpec) == 1200, "a smaller parent bound cannot be expanded by the body cap");
+        body.onMeasure(width, View.MeasureSpec.makeMeasureSpec(900, View.MeasureSpec.EXACTLY));
+        that(View.MeasureSpec.getSize(body.heightSpec) == 900 && View.MeasureSpec.getMode(body.heightSpec) == View.MeasureSpec.AT_MOST,
+                "an exact parent height remains an upper bound for the scrollable body");
+        View.visibleBottom = 1100;
+        body.onMeasure(width, View.MeasureSpec.makeMeasureSpec(2000, View.MeasureSpec.AT_MOST));
+        that(View.MeasureSpec.getSize(body.heightSpec) == 550, "a smaller visible window immediately lowers the body bound");
+        View.visibleBottom = View.visibleTop;
+        body.owner.heightPixels = 2400;
+        body.onMeasure(width, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        that(View.MeasureSpec.getSize(body.heightSpec) == 1320, "before attachment the display height supplies the body bound");
+        body.onMeasure(width, View.MeasureSpec.makeMeasureSpec(500, View.MeasureSpec.AT_MOST));
+        that(View.MeasureSpec.getSize(body.heightSpec) == 500, "the pre-attachment fallback still honors a smaller parent");
+        View.visibleTop = View.visibleBottom = 0;
+        shown().tap("Retry same message");
+        that(t.count("retry ") == 0, "measurement changes never grant retry consent");
+        shown().tap("Cancel");
+    }
+
+    public static void main(String[] args) {
+        happy();
+        cancelled();
+        unresolved();
+        sameEnvelopeRetry();
+        retryFailures();
+        outcomes();
+        wording();
+        retryOutcomes();
+        limits();
+        bodyHeight();
+        CHECK.done();
+    }
+}
+
+// ---- stand-ins, only what LeaveMessage calls ----
+class Activity {
+    Activity getResources() { return this; }
+    Activity getDisplayMetrics() { return this; }
+    final float density = 1;
+    int heightPixels = 3000;
+}
+class Rect {
+    int top, bottom;
+    int height() { return bottom - top; }
+}
+class View {
+    static final int IMPORTANT_FOR_AUTOFILL_NO = 2;
+    static int ids;
+    static int visibleTop, visibleBottom;
+    void getWindowVisibleDisplayFrame(Rect out) { out.top = visibleTop; out.bottom = visibleBottom; }
+    static final class MeasureSpec {
+        static final int UNSPECIFIED = 0, EXACTLY = 1 << 30, AT_MOST = 2 << 30;
+        static int makeMeasureSpec(int size, int mode) { return (size & 0x3fffffff) | mode; }
+        static int getMode(int spec) { return spec & 0xc0000000; }
+        static int getSize(int spec) { return spec & 0x3fffffff; }
+    }
+    interface OnClickListener { void onClick(View v); }
+    final List<View> children = new ArrayList<>();
+    boolean enabled = true;
+    int id;
+    static int generateViewId() { return ++ids; }
+    void setId(int value) { id = value; }
+    int getId() { return id; }
+    void addView(View v) { children.add(v); }
+    void setPadding(int l, int t, int r, int b) {}
+    void setEnabled(boolean on) { enabled = on; }
+    void setSaveEnabled(boolean on) {}
+    void setImportantForAutofill(int mode) {}
+    void requestFocus() {}
+}
+class LinearLayout extends View {
+    static final int VERTICAL = 1;
+    LinearLayout(Activity owner) {}
+    void setOrientation(int way) {}
+}
+class ScrollView extends View {
+    final Activity owner;
+    int widthSpec, heightSpec;
+    ScrollView(Activity owner) { this.owner = owner; }
+    protected void onMeasure(int width, int height) { widthSpec = width; heightSpec = height; }
+}
+class TextView extends View {
+    String text = "";
+    TextView(Activity owner) {}
+    void setText(String value) { text = value; }
+    String getText() { return text; }
+    void setTextSize(int size) {}
+    void setLabelFor(int other) {}
+}
+class EditText extends TextView {
+    String error;
+    EditText(Activity owner) { super(owner); }
+    void setError(String why) { error = why; }
+    void setInputType(int type) {}
+    void setImeOptions(int options) {}
+    void setTypeface(Object face) {}
+}
+class Button extends TextView {
+    AlertDialog.OnClick given;
+    OnClickListener own;
+    Button() { super(null); }
+    void setOnClickListener(OnClickListener l) { own = l; }
+}
+class CheckBox extends TextView {
+    interface OnChange { void changed(CheckBox box, boolean on); }
+    boolean checked;
+    OnChange listener;
+    CheckBox(Activity owner) { super(owner); }
+    boolean isChecked() { return checked; }
+    void setOnCheckedChangeListener(OnChange l) { listener = l; }
+    void tick(boolean on) { checked = on; listener.changed(this, on); }
+}
+class Typeface { static final Object MONOSPACE = null; }
+class InputType {
+    static final int TYPE_CLASS_TEXT = 1, TYPE_TEXT_FLAG_NO_SUGGESTIONS = 2, TYPE_TEXT_FLAG_MULTI_LINE = 4, TYPE_TEXT_FLAG_CAP_SENTENCES = 8;
+}
+class EditorInfo { static final int IME_FLAG_NO_PERSONALIZED_LEARNING = 1; }
+class AlertDialog {
+    static final int BUTTON_POSITIVE = -1;
+    static AlertDialog shown;
+    interface OnClick { void click(AlertDialog tapped, int which); }
+    interface OnCancel { void cancelled(AlertDialog closed); }
+    final Button positive = new Button(), negative = new Button(), neutral = new Button();
+    String title;
+    View view;
+    boolean visible;
+    void show() { visible = true; shown = this; }
+    void dismiss() { visible = false; if (shown == this) shown = null; }
+    void setOnCancelListener(OnCancel l) {}
+    void setCanceledOnTouchOutside(boolean cancel) {}
+    Button getButton(int which) { return positive; }
+    boolean offers(String label) { return label.equals(positive.text) || label.equals(negative.text) || label.equals(neutral.text); }
+    /** The platform runs a button's own handler, or the builder's one and then closes the dialog. */
+    void tap(String label) {
+        for (Button b : new Button[]{positive, negative, neutral}) {
+            if (!visible || !label.equals(b.text)) continue;
+            if (!b.enabled) return;
+            if (b.own != null) b.own.onClick(b);
+            else {
+                if (b.given != null) b.given.click(this, 0);
+                dismiss();
+            }
+            return;
+        }
+        throw new AssertionError("no " + label + " in " + title);
+    }
+    <T extends View> List<T> all(Class<T> kind) { List<T> found = new ArrayList<>(); collect(view, kind, found); return found; }
+    private static <T extends View> void collect(View v, Class<T> kind, List<T> found) {
+        if (kind.isInstance(v)) found.add(kind.cast(v));
+        for (View child : v.children) collect(child, kind, found);
+    }
+    String words() {
+        StringBuilder all = new StringBuilder();
+        for (TextView t : all(TextView.class)) all.append(t.text).append('\n');
+        return all.toString();
+    }
+    static class Builder {
+        final AlertDialog made = new AlertDialog();
+        Builder(Activity owner) {}
+        Builder setTitle(String t) { made.title = t; return this; }
+        Builder setView(View v) { made.view = v; return this; }
+        private Builder button(Button b, String label, OnClick act) { b.text = label; b.given = act; return this; }
+        Builder setPositiveButton(String t, OnClick act) { return button(made.positive, t, act); }
+        Builder setNegativeButton(String t, OnClick act) { return button(made.negative, t, act); }
+        Builder setNeutralButton(String t, OnClick act) { return button(made.neutral, t, act); }
+        AlertDialog create() { return made; }
+    }
+}

@@ -8,7 +8,7 @@ The only target is the **Heltec WiFi LoRa 32 V4 PA ESP32-S3 R2** with 2 MiB PSRA
 
 An interrupted write can leave this single-slot device unable to boot. Verify the board, partition layout, trusted image, private per-device backup and independent rollback path before attempting an update. Do not flash the inherited console image or run the upstream stock installer as an R2 update. Selecting the ZIP for Studio's offline check does not authorize or perform an installation.
 
-Location reports require explicit enrollment and a receiver. The relay uses a configured path. General mesh discovery, isolated-route coverage and 64 simultaneous active peers remain unverified. The source's historical examples and review status describe earlier stages. Hardware results on other firmware builds do not qualify this image.
+Location reports require explicit enrollment and a receiver. The relay forwards one configured route in one direction. Over native USB, Studio gives it its own transport ID, one destination hash, an optional next transport ID, a session of 60 to 3,600 s and a budget of 1 to 120 transmissions. It forwards only Reticulum data packets without context that are addressed through that transport ID to that destination, and it cannot authenticate their sender. The [fixed relay contract](docs/fixed-relay-contract.md) lists what the source implements, the host evidence and the missing isolated-hop observation. The [relay and receive contract](docs/relay-contract.md) has the byte tables and the receive interrupt rule. General mesh discovery, isolated-route coverage and 64 simultaneous active peers remain unverified. The source's historical examples and review status describe earlier stages. Hardware results on other firmware builds do not qualify this image.
 
 ## Locate and check the source
 
@@ -30,7 +30,7 @@ Run from this `firmware` directory with Python 3.11 and the downloaded asset pat
 python -IB tools/verify_r2_source.py /path/to/RNode-V4-PA-R2-3c2ec00-local-review.zip
 ```
 
-[RNode_Firmware](RNode_Firmware/) contains 129 unchanged files from the 130-file source archive. The one omission, `Release/console_image.bin`, is a separate prebuilt upstream console filesystem. The application build does not consume it. The exact original file remains in the inner `RNode_Firmware-source.zip` alongside its console sources. Use that archive for a complete historical checkout. The verifier checks the 129 files and the original archive, including the omitted asset. It does not authenticate an untrusted copy of this repository.
+[RNode_Firmware](RNode_Firmware/) is no longer the `3c2ec00` source. It holds 116 files unchanged from the 130-file source archive and 13 changed since, listed in the verifier, plus a new interrupt test. The changes carry the private recovery build's BLE and TCP host-loss handling, [BGD1 diagnostics and SX126x transmit wait](docs/beacon-diagnostics.md), and the receive interrupt rule in the [relay and receive contract](docs/relay-contract.md). A Bluetooth link becomes the host only after it authenticates on a link that is still open, not when it connects, so a nearby unpaired device cannot interrupt a USB or TCP host. Turning Bluetooth off wins over an authentication, failure or disconnect still in progress. The one omission, `Release/console_image.bin`, is a separate prebuilt upstream console filesystem. The application build does not consume it. The exact original file remains in the inner `RNode_Firmware-source.zip` alongside its console sources. Use that archive for a complete historical checkout. The verifier checks the original archive, including the omitted asset, then requires the 116 files to match it and the 13 listed files to differ. It does not authenticate an untrusted copy of this repository or the content of the changed files.
 
 ## Build the application
 
@@ -42,7 +42,43 @@ From `firmware`, keep the sketch directory named `RNode_Firmware`. Use a separat
 arduino-cli compile --clean --jobs 1 --fqbn esp32:esp32:esp32s3:CDCOnBoot=cdc --build-path ../out/r2 --build-property build.partitions=no_ota --build-property upload.maximum_size=2097152 --build-property "compiler.cpp.extra_flags=-DBOARD_MODEL=0x3F -DSTUDIO_GNSS_HELTEC_V4_R2=1 -DSTUDIO_BATTERY_GPS=1 -DSTUDIO_RELAY=1" RNode_Firmware
 ```
 
-The expected application path is `../out/r2/RNode_Firmware.ino.bin`. This compile-only command is derived from the reference profile. An independent build from a clean installation has yet to be verified. Paths and compiler contents can change the embedded ELF digest and thus the entire image hash. Studio's pinned review checker will reject a different archive. Treat a new build as a new unqualified artifact.
+The expected application path is `../out/r2/RNode_Firmware.ino.bin`. It builds the checked-in sketch, not the `3c2ec00` release. Reproduce that release with the reference build below. This compile-only command is derived from the reference profile. An independent build from a clean installation has yet to be verified. Paths and compiler contents can change the embedded ELF digest and thus the entire image hash. Studio's pinned review checker will reject a different archive. Treat a new build as a new unqualified artifact.
+
+## Locked candidate build
+
+[build_candidate.py](tools/build_candidate.py) builds the sketch of one named commit with the reference build's pinned tool bundle, compiler, board options, flags, path maps and image checks. It archives `RNode_Firmware` from that commit, never the working tree. Like the reference build, it runs on Windows with simple absolute paths and stops before compiling unless every pinned tool input matches the lock. It never uploads or installs anything.
+
+```sh
+python -IB tools/build_candidate.py --commit FULL_40_CHARACTER_COMMIT_ID --tools C:/path/to/tool-bundle --compiler C:/path/to/xtensa-esp32s3-gcc --work C:/path/to/new-build-dir
+```
+
+The new work directory receives `candidate-receipt.json` and `RNode-V4-PA-R2-candidate-<first 12 commit characters>.application.bin`. The receipt records the commit, sketch tree, lock digest, application, running, ELF and partition digests, and flash and static RAM use. It always says `"status": "unqualified candidate"` and `"approved": false`. A receipt is not an approval, a release or a hardware result. `build_r2.py` is unchanged and still reproduces only the `3c2ec00` release. `python -IB tests/test_build_candidate.py` checks the entry offline and needs Git.
+
+## Candidate kit
+
+Never hand over a bare application file. [package_candidate.py](tools/package_candidate.py) packs one finished candidate build for offline review. It reads only the work directory's receipt, exported application and the application, ELF and partition files in `out`. It requires them to agree with each other, with the lock and with the sketch of the named commit, and refuses any difference. It never builds, downloads, uploads, installs or opens a port.
+
+```sh
+python -IB tools/package_candidate.py --build C:/path/to/candidate-build-dir --commit FULL_40_CHARACTER_COMMIT_ID --tools C:/path/to/tool-bundle --compiler C:/path/to/xtensa-esp32s3-gcc --out C:/path/to/kit-dir
+```
+
+[kit/inventory.json](tools/kit/inventory.json) is the reviewed component inventory. It names the sketch tree, sketch files and lock it was reviewed for, and the packager refuses any other. Before packaging another sketch or lock, check what its image links and review the inventory again. The inventory also lists:
+
+- the folders of the locked tool bundle that are compiled into the image, with their digests and upstream identities;
+- the notice files in [kit/notices](tools/kit/notices), unchanged copies of upstream license files and of the upstream source files and headers whose own notices apply, at the commits it names, checked by SHA-256 and Git blob ID;
+- the SHA-256 of [kit/OBJECTS.tsv](tools/kit/OBJECTS.tsv), which gives every archive member the linker map selected, and every ESP-IDF header whose code reached the image, with its source file, Git blob ID and the notices that cover it. The packager refuses a table that names a file the kit lacks;
+- each build and relink input as carried, external, withheld or unavailable, with its identity and any open release decision. Only a carried input may name kit paths, and they must be in the kit. Naming an external input does not supply it;
+- the notice gaps that remain.
+
+The result is `RNode-V4-PA-R2-candidate-<commit>-<application>-kit.zip` and its `.sha256`. The same inputs give the same bytes. The ZIP holds:
+
+- the application and its unchanged receipt;
+- the commit's `firmware` directory, root `LICENSE` and candidate guide;
+- `third_party/`: the unchanged source of the Arduino ESP32 core parts and Arduino libraries compiled into the image;
+- `notices/`: the license and source notice files the inventory lists;
+- `READ-FIRST.md`, `NOTICES.md`, `OBJECTS.tsv`, `MANIFEST.json` and `SHA256SUMS.txt`.
+
+It leaves out the ELF, build log, bootloader, partition table, precompiled ESP-IDF and binary-only libraries, toolchain and private files. A rebuild still needs a Git checkout and the locked tools. The receipt keeps `"approved": false` and `"hardware_tested": false`. While `NOTICES.md` lists a gap, the kit is incomplete. A kit without gaps would still not be a legal review, publisher authentication or approval to release. `python -IB tests/test_package_candidate.py` checks the entry offline and needs Git.
 
 ## Reference build and tests
 

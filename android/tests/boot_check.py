@@ -10,6 +10,13 @@ android = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(android / "app/src/main/python"), str(android.parent / "messenger")]
 os.environ["ANDROID_ROOT"] = "/system"
 
+import messenger
+
+folder = Path(sys.argv[1]).resolve()
+profile = folder / "check"
+assert json.loads(messenger.saved_messages(str(profile))) == {"ok": True, "messages": []}
+assert not profile.exists() and "RNS" not in sys.modules and "LXMF" not in sys.modules
+
 import android_runtime
 
 engine = android_runtime.engine()
@@ -25,8 +32,6 @@ assert "RNS.Interfaces.Android.RNodeInterface" in sys.modules
 assert LXMF.LXStamper.job_android is LXMF.LXStamper.job_simple
 assert RNS.Stamps.job_android is RNS.Stamps.job_simple
 
-folder = Path(sys.argv[1]).resolve()
-profile = folder / "check"
 profile.mkdir(mode=0o700)
 config = profile / "reticulum"
 config.mkdir(mode=0o700)
@@ -34,7 +39,7 @@ config.mkdir(mode=0o700)
 
 
 def start():
-    return json.loads(engine.start(str(profile), "", 0, "offline"))
+    return json.loads(radio_runtime.start(str(profile), "", 0, "offline"))
 
 
 # Detect the wrong worker before RNS or LXMF installs Python signal handlers.
@@ -43,9 +48,11 @@ worker = threading.Thread(target=lambda: wrong.append(start()))
 worker.start()
 worker.join(4)
 assert wrong and not wrong[0]["ok"] and "main thread" in wrong[0]["error"]
+assert wrong[0]["restart_required"] is False
 current = start()
 assert current["ok"] and len(current["address"]) == 32
 assert not current["connected"] and not RNS.Transport.interfaces
 assert callable(signal.getsignal(signal.SIGINT)) and callable(signal.getsignal(signal.SIGTERM))
 assert json.loads(radio_runtime.shutdown())["ok"]
+assert start()["restart_required"] is True
 (folder / "result").write_text("ok")

@@ -354,7 +354,44 @@ bool startRadio() {
   }
 }
 
+#if BOARD_MODEL == BOARD_HELTEC32_V4
+// The decoder identifies the source of the current FIFO and queued DATA.
+static WirelessHost decoderHost = {};
+static uint32_t decoderStream = 0;
+
+static bool decoderCurrent() {
+  return decoderHost.present() &&
+      (decoderHost.source != 2 || decoderStream == SerialBT.streamEpoch());
+}
+
+static void checkRadioHost() {
+  if (!radioHost.source) return;
+  if (radioHost.source == 3 && radioHost.present() && !connection.available())
+    wifi_remote_check_active();
+  if (radioHost.present()) return;
+  radioHost.source = 0;
+  #ifdef STUDIO_BATTERY_GPS
+    if (studioBeacon.active()) return;
+  #endif
+  if (radio_online && op_mode == MODE_HOST) host_disconnected();
+}
+
+// Capture the input session before starting. A disconnect can race startup.
+static void startHostRadio() {
+  const WirelessHost host = decoderHost;
+  const bool wasOnline = radio_online;
+  if (!decoderCurrent()) return;
+  if (startRadio() && !wasOnline && radio_online && op_mode == MODE_HOST && host.source >= 2) {
+    radioHost = host;
+    checkRadioHost();
+  }
+}
+#endif
+
 void stopRadio() {
+  #if BOARD_MODEL == BOARD_HELTEC32_V4
+    radioHost.source = 0;
+  #endif
   #ifdef STUDIO_BATTERY_GPS
     if (studioBeacon.active()) studioBeacon.stop();
   #endif
@@ -384,6 +421,17 @@ void drain_queue(bool all) {
   }
   #endif
   do {
+    #if BOARD_MODEL == BOARD_HELTEC32_V4
+      // The link can disappear while the previous blocking transmit runs.
+      // A USB-started radio can also hold packets from a departed BLE client.
+      if (tx_packets.ready() && (radioHost.source == 3 || decoderHost.source == 3) &&
+          wr_state == WR_STATE_CONNECTED && !connection.available())
+        wifi_remote_check_active();
+      if (tx_packets.ready() && (!radioHost.present() || !decoderCurrent())) {
+        tx_packets.reset();
+        break;
+      }
+    #endif
     const uint16_t length = tx_packets.pop(tbuf);
     if (!length) break;
     transmit(length);
@@ -613,7 +661,11 @@ void serial_callback(uint8_t sbyte) {
         stopRadio();
         kiss_indicate_radiostate();
       } else if (sbyte == 0x01) {
-        startRadio();
+        #if BOARD_MODEL == BOARD_HELTEC32_V4
+          startHostRadio();
+        #else
+          startRadio();
+        #endif
         kiss_indicate_radiostate();
       }
     } else if (command == CMD_ST_ALOCK) {
@@ -1349,6 +1401,10 @@ void tx_queue_handler() {
 void work_while_waiting() { loop(); }
 
 void loop() {
+  #if BOARD_MODEL == BOARD_HELTEC32_V4
+    // Before queue delivery, including when a parked USB stream is busy.
+    checkRadioHost();
+  #endif
   #ifdef STUDIO_GNSS_HELTEC_V4_R2
     studioGPS.service();
   #endif
@@ -1364,7 +1420,10 @@ void loop() {
     #endif
 
     tx_queue_handler();
-    check_modem_status();
+    #if BOARD_MODEL == BOARD_HELTEC32_V4
+      checkRadioHost();
+    #endif
+    if (radio_online) check_modem_status();
   
   } else {
     if (hw_ready) {
@@ -1529,6 +1588,12 @@ void serial_poll() {
   #else
   while (!fifo_isempty(&serialFIFO)) {
   #endif
+    #if BOARD_MODEL == BOARD_HELTEC32_V4
+      if (!decoderCurrent()) {
+        fifo_flush(&serialFIFO);
+        break;
+      }
+    #endif
     char sbyte = fifo_pop(&serialFIFO);
     serial_callback(sbyte);
   }
@@ -1578,6 +1643,9 @@ void buffer_serial() {
       uint8_t source = 1; // USB
       uint32_t generation = 0;
       bool ready = false;
+      #if BOARD_MODEL == BOARD_HELTEC32_V4
+        const uint32_t link = SerialBT.linkEpoch();
+      #endif
       if (bluetooth_owner) {
         source = 2;
         #if MCU_VARIANT == MCU_ESP32 && HAS_BLE && !HAS_BLUETOOTH
@@ -1642,6 +1710,10 @@ void buffer_serial() {
       #ifdef STUDIO_GNSS_HELTEC_V4_R2
         if (source != 1) studioGPS.interruptRequest();
       #endif
+      #if BOARD_MODEL == BOARD_HELTEC32_V4
+        decoderHost = {source, source == 2 ? link : generation};
+        decoderStream = generation;
+      #endif
       fifo_push(&serialFIFO, uint8_t(incoming));
     }
     #else
@@ -1657,6 +1729,10 @@ void buffer_serial() {
     }
     #endif
 
+    #if BOARD_MODEL == BOARD_HELTEC32_V4
+      // Release a closed or superseded client before parsing the next FIFO.
+      checkRadioHost();
+    #endif
     serial_buffering = false;
   }
 }

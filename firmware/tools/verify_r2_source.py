@@ -10,6 +10,10 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 CONSOLE = "Release/console_image.bin"
 CONSOLE_SHA = "22600e61dc70d68f9c9985fbb2f52a9edf4816f9a0a979aadcde735146b33219"
+# Sketch files this checkout changed after 3c2ec00. Every other archived file must still match byte for byte.
+CHANGED = frozenset((
+    "BLESerial.cpp", "BLESerial.h", "Bluetooth.h", "Config.h", "Display.h", "PacketIO.h", "RNode_Firmware.ino",
+    "Remote.h", "StudioBeacon.h", "Utilities.h", "sx126x.cpp", "sx126x.h", "tests/transport_test.py"))
 
 
 def check(condition, message):
@@ -40,9 +44,11 @@ def verify(path):
         check(sha256(archive.read(CONSOLE)).hexdigest() == CONSOLE_SHA, "Console mismatch")
         files = [i for i in archive.infolist() if not i.is_dir() and i.filename != CONSOLE]
         check(len(files) == len({i.filename for i in files}) == 129, "Unexpected source list")
+        check(CHANGED <= {i.filename for i in files}, "Changed-file list names a file outside the archive")
         for item in files:
             local = ROOT / "RNode_Firmware" / item.filename
-            check(local.read_bytes() == archive.read(item), f"Source mismatch in {item.filename}")
+            same = local.read_bytes() == archive.read(item)
+            check(same != (item.filename in CHANGED), f"Source {'unchanged' if same else 'mismatch'} in {item.filename}")
     return lock["revision"]
 
 
@@ -53,5 +59,6 @@ if __name__ == "__main__":
         revision = verify(parser.parse_args().archive)
     except (OSError, ValueError, KeyError) as error:
         parser.exit(1, f"Verification failed: {error}\n")
-    print(f"Matched {revision}, 129 repository files, GPL notice and application digests.")
+    print(f"Matched {revision} archive, GPL notice and application digests. "
+          f"{129 - len(CHANGED)} repository files are unchanged and the {len(CHANGED)} listed files changed since.")
     print(f"Archive-only upstream asset: {CONSOLE}. Extra local files are not checked.")

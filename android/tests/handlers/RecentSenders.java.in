@@ -1,0 +1,500 @@
+package org.seaforged.rnode.messenger;
+
+import static org.seaforged.rnode.messenger.MessengerHostTest.poll;
+import static org.seaforged.rnode.messenger.MessengerHostTest.replies;
+import static org.seaforged.rnode.messenger.MessengerHostTest.session;
+import static org.seaforged.rnode.messenger.MessengerHostTest.settle;
+import static org.seaforged.rnode.messenger.MessengerHostTest.status;
+
+import android.os.Build;
+import com.chaquo.python.Python;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+/**
+ * The Recent senders handlers of MainActivity, cut from its source by test_android.py and run against the real
+ * MessengerHost and Ux. The widgets are stand-ins: a tree of views, and a dialog that closes at once and runs its
+ * dismiss listener later, as Android does. This shows what the handlers decide for an order of events. It does not
+ * measure a layout or a touch on a device. Every address and text is synthetic.
+ */
+public final class RecentSenders implements MessengerHost.Listener {
+    static final String A = "aa".repeat(16), B = "bb".repeat(16), C = "cc".repeat(16);
+
+    // ---- stand-ins ----
+    static class TextUtils { static boolean equals(CharSequence a, CharSequence b) { return Objects.equals(a, b); } }
+    interface DialogInterface {}
+    interface OnClick { void click(DialogInterface tapped, int which); }
+    interface OnDismiss { void dismissed(DialogInterface closed); }
+    static class View {
+        static final int GONE = 8, VISIBLE = 0, INVISIBLE = 4, ACCESSIBILITY_LIVE_REGION_POLITE = 1;
+        interface OnClickListener { void onClick(View v); }
+        ViewGroup parent;
+        int visibility, minimum;
+        ViewGroup getParent() { return parent; }
+        void setVisibility(int v) { visibility = v; }
+        void setAccessibilityLiveRegion(int mode) {}
+        void setMinimumHeight(int height) { minimum = height; }
+        View top() { View v = this; while (v.parent != null) v = v.parent; return v; }
+    }
+    static class ViewGroup extends View {
+        final List<View> children = new ArrayList<>();
+        void addView(View v) { v.parent = this; children.add(v); }
+        void addView(View v, Object spec) { addView(v); }
+        void removeAllViews() { for (View v : children) v.parent = null; children.clear(); }
+        void setPadding(int l, int t, int r, int b) {}
+        void setBackgroundColor(int color) {}
+    }
+    static class LinearLayout extends ViewGroup {
+        static class LayoutParams {
+            LayoutParams(int width, int height, float weight) {}
+        }
+    }
+    static class ScrollView extends ViewGroup {
+        int y;
+        ScrollView(Object owner) {}
+        void setScrollbarFadingEnabled(boolean fading) {}
+        void scrollTo(int x, int to) { y = to; }
+    }
+    static class TextView extends View {
+        String label;
+        void setAccessibilityHeading(boolean heading) {}
+    }
+    static class Button extends TextView {
+        OnClickListener handler;
+        void setSingleLine(boolean single) {}
+    }
+    static final List<AlertDialog> closing = new ArrayList<>();
+    static class AlertDialog implements DialogInterface {
+        boolean visible;
+        String title, message;
+        View view;
+        OnClick positive;
+        OnDismiss listener;
+        void show() { visible = true; }
+        void dismiss() { if (visible) { visible = false; closing.add(this); } }
+        void cancel() { dismiss(); }
+        boolean isShowing() { return visible; }
+        void setOnDismissListener(OnDismiss l) { listener = l; }
+        static class Builder {
+            final AlertDialog made = new AlertDialog();
+            Builder(Object owner) {}
+            Builder setTitle(String t) { made.title = t; return this; }
+            Builder setMessage(String m) { made.message = m; return this; }
+            Builder setView(View v) { made.view = v; return this; }
+            Builder setNegativeButton(String t, OnClick no) { return this; }
+            Builder setPositiveButton(String t, OnClick yes) { made.positive = yes; return this; }
+            AlertDialog create() { return made; }
+            AlertDialog show() { made.show(); return made; }
+        }
+    }
+    /** The posted dismiss messages run. */
+    static void delivered() {
+        for (AlertDialog d : new ArrayList<>(closing)) if (d.listener != null) d.listener.dismissed(d);
+        closing.clear();
+    }
+    static final class Metrics { final int heightPixels = 1440; Metrics getDisplayMetrics() { return this; } }
+    Metrics getResources() { return new Metrics(); }
+    LinearLayout column() { return new LinearLayout(); }
+    LinearLayout row() { return new LinearLayout(); }
+    Object weighted() { return null; }
+    int dp(int x) { return x; }
+    TextView text(String s, int size, int color, boolean bold) { TextView t = new TextView(); t.label = s; return t; }
+    Button button(String label, boolean primary, View.OnClickListener handler) {
+        Button b = new Button();
+        b.label = label;
+        b.handler = handler;
+        return b;
+    }
+    void add(ViewGroup parent, View v, int gap) { parent.addView(v); }
+    class Field {
+        void setText(String value) {
+            // The editor's TextWatcher: the typed value, then the draft's destination rule.
+            app.recipient = value;
+            app.draftRecipient.observe(Ux.address(value), app.draft);
+        }
+        int length() { return app.recipient.length(); }
+        void setSelection(int at) {}
+    }
+
+    // ---- the fields of MainActivity the handlers use ----
+    static final int BG = 0, INK = 0, MINT = 0;
+    MessengerHost app;
+    int screen = 2;
+    boolean finishing;
+    long sendShownAt;
+    final List<String> toasts = new ArrayList<>();
+    AlertDialog senderDialog, changeDialog;
+    LinearLayout senderList;
+    TextView sendersChanged;
+    final ArrayList<String> shownSenderIds = new ArrayList<>();
+    final View choose = new View();
+    final Field recipient = new Field();
+    Object review;
+    boolean isFinishing() { return finishing; }
+    void toast(String s) { toasts.add(s); }
+    void reveal(Object v) {}
+    static String when(long seconds) { return "then"; }
+    /** As far as these handlers depend on MainActivity.changed. */
+    @Override public void changed(String action) { if (app.state != null) refreshSenders(); }
+
+    // ---- cut from MainActivity.java, unedited ----
+    EXTRACTED_GUARD
+    EXTRACTED_SENDERS
+    void pause() {
+        EXTRACTED_PAUSE
+        app.listener = null;
+    }
+
+    // ---- fingers ----
+    static void walk(View v, List<TextView> found) {
+        if (v instanceof TextView) found.add((TextView) v);
+        if (v instanceof ViewGroup) for (View child : ((ViewGroup) v).children) walk(child, found);
+    }
+    List<Button> rows() {
+        List<Button> rows = new ArrayList<>();
+        for (View v : senderList.children) if (v instanceof Button) rows.add((Button) v);
+        return rows;
+    }
+    /** The view under a finger that lands on this row now. */
+    Button down(int row) { return rows().get(row); }
+    /** Android cancels a press when its view has left the window. */
+    static void up(Button pressed, AlertDialog in) {
+        if (in.isShowing() && pressed.top() == in.view) pressed.handler.onClick(pressed);
+    }
+    void tap(int row) { up(down(row), senderDialog); }
+    static Button named(AlertDialog in, String label) {
+        List<TextView> found = new ArrayList<>();
+        walk(in.view, found);
+        for (TextView v : found) if (v instanceof Button && label.equals(v.label)) return (Button) v;
+        throw new AssertionError("no " + label + " button");
+    }
+    void refresh() { up(named(senderDialog, "Refresh list"), senderDialog); }
+    boolean notice() { return sendersChanged != null && sendersChanged.visibility == View.VISIBLE; }
+    /** Senders on screen, by the first two characters of each address. */
+    String shown() {
+        StringBuilder out = new StringBuilder();
+        for (Button b : rows()) out.append(b.label, 0, 2).append(' ');
+        return out.toString().trim();
+    }
+
+    // ---- synthetic sessions ----
+    static String row(String id, String peer) {
+        return "{\"id\":\"" + id + "\",\"peer\":\"" + peer + "\",\"outgoing\":false,\"text\":\"Synthetic " + id
+                + "\",\"state\":\"received\",\"timestamp\":1}";
+    }
+    static String list(String... rows) {
+        return status(true, "").replace("\"messages\":[]", "\"messages\":[" + String.join(",", rows) + "]");
+    }
+    static RecentSenders editor(String to, String text, String... rows) throws Exception {
+        RecentSenders s = new RecentSenders();
+        s.app = session(MessengerHost.TCP, list(rows));
+        s.app.listener = s;
+        s.app.composing = true;
+        s.app.recipient = to;
+        s.app.draft = text;
+        s.app.draftRecipient.observe(Ux.address(to), text);
+        closing.clear();
+        Python.calls.clear();
+        open = s;
+        return s;
+    }
+    static RecentSenders opened(String to, String text, String... rows) throws Exception {
+        RecentSenders s = editor(to, text, rows);
+        s.openSenders();
+        return s;
+    }
+    static RecentSenders open;
+
+    interface Case { void run() throws Exception; }
+    static int failures;
+    static void test(String name, Case body) throws Exception {
+        String why = null;
+        try {
+            body.run();
+            for (String call : Python.calls) that(!call.contains(".send") && !call.contains(".announce"), "engine action " + call);
+            that(DRAFT.equals(open.app.draft), "the draft text changed");
+        } catch (AssertionError | RuntimeException failure) {
+            why = failure.toString();
+            failures++;
+        }
+        System.out.println((why == null ? "PASS " : "FAIL ") + "RecentSenders " + name + (why == null ? "" : ": " + why));
+        replies.put("shutdown", "{\"ok\":true}");
+        open.app.stop();
+        settle();
+    }
+    static void that(boolean ok, String seen) { if (!ok) throw new AssertionError(seen); }
+    static String who(RecentSenders s) { return s.app.recipient.isEmpty() ? "nobody" : s.app.recipient.substring(0, 2); }
+    static void filled(RecentSenders s, String peer) { that(peer.equals(s.app.recipient), "filled " + who(s) + ", expected " + (peer.isEmpty() ? "nobody" : peer.substring(0, 2))); }
+
+    static final String DRAFT = "Synthetic draft", A1 = row("m1", A), B1 = row("m2", B), A2 = row("m3", A), B2 = row("m4", B);
+
+    static void all() throws Exception {
+        test("an unchanged list fills the row tapped", () -> {
+            RecentSenders s = opened("", DRAFT, A1, B1);
+            that("bb aa".equals(s.shown()), s.shown());
+            s.tap(0);
+            filled(s, B);
+        });
+        test("another sender's message before the finger lands", () -> {
+            RecentSenders s = opened("", DRAFT, A1, B1);
+            poll(s.app, list(A1, B1, A2));
+            s.tap(0);
+            filled(s, B);
+        });
+        test("another sender's message between finger down and up", () -> {
+            RecentSenders s = opened("", DRAFT, A1, B1);
+            Button pressed = s.down(0);
+            poll(s.app, list(A1, B1, A2));
+            up(pressed, s.senderDialog);
+            filled(s, B);
+        });
+        test("another text from the same address between finger down and up", () -> {
+            RecentSenders s = opened("", DRAFT, A1, B1);
+            Button pressed = s.down(0);
+            poll(s.app, list(A1, B1, B2));
+            boolean told = s.notice();
+            up(pressed, s.senderDialog);
+            filled(s, B);
+            that(told, "no notice of the change");
+        });
+        test("refresh, tapped twice, lists the newest first and selects nobody", () -> {
+            RecentSenders s = opened("", DRAFT, A1, B1);
+            that(!s.notice(), "notice on an unchanged list");
+            poll(s.app, list(A1, B1, A2));
+            that(s.notice() && "bb aa".equals(s.shown()), "rows " + s.shown());
+            s.refresh();
+            s.refresh();
+            that(!s.notice() && "aa bb".equals(s.shown()) && s.senderDialog.isShowing(), "rows " + s.shown());
+            filled(s, "");
+            s.tap(0);
+            filled(s, A);
+        });
+        test("the buttons and the notice are outside the rows, in a body of fixed height", () -> {
+            RecentSenders s = opened("", DRAFT, A1, B1);
+            for (View v : List.of(named(s.senderDialog, "Refresh list"), named(s.senderDialog, "Cancel"), s.sendersChanged)) {
+                for (View up = v; up != null; up = up.parent) that(!(up instanceof ScrollView), "inside the scrolling rows");
+            }
+            that(s.sendersChanged.visibility == View.INVISIBLE, "the notice's space is not reserved");
+            that(s.senderDialog.view.minimum == 1440, "the body can change height");
+        });
+        test("a row held by one finger while another refreshes", () -> {
+            RecentSenders s = opened("", DRAFT, A1, B1);
+            Button pressed = s.down(0);
+            poll(s.app, list(A1, B1, A2));
+            s.refresh();
+            up(pressed, s.senderDialog);
+            pressed.handler.onClick(pressed);  // Even a click already queued for it.
+            filled(s, "");
+        });
+        test("a sender gone from the history is refused with the list still open", () -> {
+            RecentSenders s = opened("", DRAFT, A1, B1);
+            poll(s.app, list(A1, A2));
+            s.tap(0);
+            filled(s, "");
+            that(s.toasts.size() == 1 && s.senderDialog != null && s.senderDialog.isShowing(), "said " + s.toasts);
+            s.refresh();
+            that("aa".equals(s.shown()), "rows " + s.shown());
+            s.tap(0);
+            filled(s, A);
+        });
+        test("a list opened empty can refresh", () -> {
+            RecentSenders s = opened("", DRAFT);
+            that(s.rows().isEmpty() && s.senderDialog != null && s.senderDialog.isShowing(), "not open");
+            s.refresh();
+            that(s.rows().isEmpty() && !s.notice(), "still empty");
+            poll(s.app, list(A1));
+            that(s.rows().isEmpty() && s.notice(), "a row or no notice before Refresh list");
+            s.refresh();
+            s.tap(0);
+            filled(s, A);
+        });
+        test("a history emptied while the list is open", () -> {
+            RecentSenders s = opened("", DRAFT, A1, B1);
+            poll(s.app, list());
+            s.tap(1);
+            filled(s, "");
+            s.refresh();
+            that(s.rows().isEmpty() && s.senderDialog.isShowing(), "rows " + s.shown());
+        });
+        test("a full history: the sender pushed out of the eight is refused, the others hold", () -> {
+            List<String> full = new ArrayList<>();
+            for (int i = 0; i < 200; i++) full.add(row("f" + i, String.format("%02x", 0x10 + i % 8).repeat(16)));
+            RecentSenders s = opened("", DRAFT, full.toArray(new String[0]));
+            that("17 16 15 14 13 12 11 10".equals(s.shown()), "rows " + s.shown());
+            Button first = s.down(0), last = s.down(7);
+            full.remove(0);
+            full.add(row("n1", C));
+            poll(s.app, list(full.toArray(new String[0])));
+            that("17 16 15 14 13 12 11 10".equals(s.shown()) && s.notice(), "rows " + s.shown());
+            up(last, s.senderDialog);
+            filled(s, "");
+            up(first, s.senderDialog);
+            filled(s, "17".repeat(16));
+        });
+        test("a draft with an address asks about the sender tapped, and Cancel keeps it", () -> {
+            RecentSenders s = opened(A, DRAFT, A1, B1);
+            poll(s.app, list(A1, B1, A2));
+            s.tap(0);
+            that(s.changeDialog != null && s.changeDialog.message.contains(Ux.grouped(B)), "no question naming the row tapped");
+            filled(s, A);
+            AlertDialog ask = s.changeDialog;
+            ask.cancel();
+            ask.positive.click(ask, -1);
+            filled(s, A);
+            that(A.equals(s.app.draftRecipient.original()), "the confirmed address changed");
+        });
+        test("Send is guarded again after the list or its question closes, by any way out", () -> {
+            for (String way : new String[]{"Cancel", "outside", "chosen", "question outside", "question confirmed"}) {
+                RecentSenders s = opened(way.startsWith("question") ? A : "", DRAFT, A1, B1);
+                android.os.SystemClock.offset += 5000;
+                if (way.equals("Cancel")) up(named(s.senderDialog, "Cancel"), s.senderDialog);
+                else if (way.equals("outside")) s.senderDialog.cancel();
+                else s.tap(0);
+                if (way.startsWith("question")) {
+                    delivered();
+                    android.os.SystemClock.offset += 5000;
+                    AlertDialog ask = s.changeDialog;
+                    if (way.endsWith("confirmed")) ask.positive.click(ask, -1);
+                    ask.dismiss();
+                }
+                // Our own buttons renew it at once. Back and an outside tap only tell the dismiss listener.
+                if (way.endsWith("outside")) delivered();
+                that(Ux.justShown(s.sendShownAt, android.os.SystemClock.elapsedRealtime()), way + " leaves Send open to a second tap");
+                delivered();
+                s.pause();
+            }
+        });
+        test("the second tap of a double tap on a row cannot change the recipient", () -> {
+            RecentSenders s = opened(A, DRAFT, A1, B1);
+            s.tap(0);
+            AlertDialog ask = s.changeDialog;
+            ask.positive.click(ask, -1);
+            ask.dismiss();
+            filled(s, A);
+            that(s.toasts.size() == 1 && A.equals(s.app.draftRecipient.original()), "said " + s.toasts);
+            delivered();
+            android.os.SystemClock.offset += 1000;
+            ask.positive.click(ask, -1);
+            filled(s, A);
+        });
+        test("Change recipient applies once confirmed", () -> {
+            RecentSenders s = opened(A, DRAFT, A1, B1);
+            s.tap(0);
+            android.os.SystemClock.offset += 1000;
+            s.changeDialog.positive.click(s.changeDialog, -1);
+            filled(s, B);
+            that(B.equals(s.app.draftRecipient.original()), "not confirmed");
+        });
+        test("the address the draft already has needs no question", () -> {
+            RecentSenders s = opened(A, DRAFT, A1, B1);
+            s.tap(1);
+            that(s.changeDialog == null, "asked");
+            filled(s, A);
+        });
+        test("Change recipient after the address, the draft or the history changed", () -> {
+            RecentSenders s = opened(A, DRAFT, A1, B1);
+            s.tap(0);
+            android.os.SystemClock.offset += 1000;
+            s.recipient.setText(C);
+            s.changeDialog.positive.click(s.changeDialog, -1);
+            filled(s, C);
+            s.recipient.setText(A);
+            s.app.draft = "Synthetic edit";
+            s.changeDialog.positive.click(s.changeDialog, -1);
+            filled(s, A);
+            s.app.draft = DRAFT;
+            poll(s.app, list(A1));
+            s.changeDialog.positive.click(s.changeDialog, -1);
+            filled(s, A);
+            that(s.toasts.size() == 1, "said " + s.toasts);
+        });
+        test("a sender gone before the tap is refused before any question", () -> {
+            RecentSenders s = opened(A, DRAFT, A1, B1);
+            poll(s.app, list(A1));
+            s.tap(0);
+            that(s.changeDialog == null && s.toasts.size() == 1, "question " + (s.changeDialog != null) + ", said " + s.toasts);
+            filled(s, A);
+        });
+        test("Cancel releases the list and its notice when dismissal arrives", () -> {
+            RecentSenders s = opened("", DRAFT, A1, B1);
+            up(named(s.senderDialog, "Cancel"), s.senderDialog);
+            delivered();
+            that(s.senderDialog == null && s.senderList == null && s.sendersChanged == null
+                    && s.shownSenderIds.isEmpty(), "dismissed sender views retained");
+        });
+        test("pause releases the notice and a delayed dismissal respects a reopened list", () -> {
+            RecentSenders s = opened("", DRAFT, A1, B1);
+            s.pause();
+            that(s.sendersChanged == null, "paused sender notice retained");
+            s.app.listener = s;
+            s.openSenders();
+            TextView current = s.sendersChanged;
+            delivered();
+            poll(s.app, list(A1, B1, A2));
+            that(s.sendersChanged == current && s.notice() && "bb aa".equals(s.shown()),
+                    "old dismissal changed the reopened list");
+        });
+        test("taps queued behind Cancel and from an earlier list", () -> {
+            RecentSenders s = opened("", DRAFT, A1, B1);
+            AlertDialog first = s.senderDialog;
+            Button row = s.down(0), again = named(first, "Refresh list");
+            up(named(first, "Cancel"), first);
+            row.handler.onClick(row);
+            again.handler.onClick(again);
+            delivered();
+            s.openSenders();
+            poll(s.app, list(A1, B1, A2));
+            row.handler.onClick(row);
+            again.handler.onClick(again);
+            filled(s, "");
+            that("bb aa".equals(s.shown()) && s.notice(), "an earlier list's Refresh list changed this one");
+        });
+        test("rotation: the closed list and the closed question do nothing afterwards", () -> {
+            RecentSenders s = opened("", DRAFT, A1, B1);
+            AlertDialog list = s.senderDialog;
+            Button row = s.down(0), again = named(list, "Refresh list");
+            s.pause();
+            RecentSenders next = new RecentSenders();  // The recreated Activity, on the same host.
+            next.app = s.app;
+            next.app.listener = next;
+            open = next;
+            row.handler.onClick(row);
+            again.handler.onClick(again);
+            delivered();
+            row.handler.onClick(row);
+            filled(next, "");
+            next.recipient.setText(A);
+            next.openSenders();
+            that("bb aa".equals(next.shown()), "rows " + next.shown());
+            next.tap(0);
+            AlertDialog ask = next.changeDialog;
+            next.pause();
+            ask.positive.click(ask, -1);
+            filled(next, A);
+        });
+        test("a list left open after the editor is gone", () -> {
+            RecentSenders s = opened("", DRAFT, A1, B1);
+            s.screen = 1;
+            s.tap(0);
+            filled(s, "");
+            s.screen = 2;
+            s.finishing = true;
+            s.tap(0);
+            filled(s, "");
+        });
+    }
+
+    public static void main(String[] args) {
+        try {
+            Python.reply = action -> replies.getOrDefault(action, "{\"ok\":true}");
+            all();
+            System.exit(failures == 0 ? 0 : 1);
+        } catch (Throwable failure) {
+            failure.printStackTrace();
+            System.exit(2);
+        }
+    }
+}

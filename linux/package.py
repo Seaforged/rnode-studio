@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""Build both Linux packages from the same immutable payload. No root or network required."""
+"""Build both Linux packages of one mode from the same immutable payload. No root or network required.
+
+Direct is the attended preview and ships no mailbox module. Private includes explicit mailbox
+submission and retrieval. The mode is fixed here, in build_mode.py inside the payload, and is never chosen at run time."""
 
 import argparse
 import hashlib
 import io
 import lzma
 import os
+import re
 from pathlib import Path, PurePosixPath
 import subprocess
 import tarfile
@@ -14,8 +18,13 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parent
 APP = "rnode-messenger"
-VERSION = "0.1.0~alpha6"
+MODES = {"direct": "0.1.0~alpha67.2", "private": "0.1.0~alpha69.2"}  # one version for each mode
 RELEASE = "1"
+# Every module beside app.py is named here. Nothing is picked up because it happens to exist.
+HELPERS = ("usb_profile",)
+ENGINE = {"direct": ("messenger",),
+          "private": ("messenger", "mailbox_api", "mailbox_sync", "mailbox_receive", "mailbox_store",
+                      "mailbox_journal", "mailbox_submit")}
 SUMMARY = "Direct LXMF messaging over Reticulum"
 PREFIX = "usr/share/" + APP
 DOC = "usr/share/doc/" + APP
@@ -42,7 +51,18 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def contents(wheels):
+def mode_file(mode):
+    """build_mode.py as this mode ships it: the source file with its two constants set."""
+    text, done = (ROOT / "build_mode.py").read_text(encoding="utf-8"), 0
+    for name, value in (("MODE", mode), ("VERSION", f"{MODES[mode]}-{RELEASE}")):
+        text, count = re.subn(rf'(?m)^{name} = "[^"\n]*"$', f'{name} = "{value}"', text)
+        done += count
+    if done != 2:
+        raise ValueError("linux/build_mode.py must set MODE and VERSION once each")
+    return text.encode()
+
+
+def contents(wheels, mode):
     license_text = (ROOT.parent / "LICENSE").read_text(encoding="utf-8")
     notices = ["RNode Messenger original code\n\n" + license_text.strip()]
     for name, url, stem in NOTICE_FILES:
@@ -51,11 +71,16 @@ def contents(wheels):
     files = {
         f"usr/bin/{APP}": f'#!/bin/sh\nexec /usr/bin/python3 -IB /{PREFIX}/app.py "$@"\n'.encode(),
         f"{PREFIX}/app.py": (ROOT / "app.py").read_bytes(),
-        f"{PREFIX}/messenger.py": (ROOT.parent / "messenger" / "messenger.py").read_bytes(),
+        f"{PREFIX}/build_mode.py": mode_file(mode),
+        **{f"{PREFIX}/{name}.py": (ROOT / f"{name}.py").read_bytes() for name in HELPERS},
+        # The engine. Only Private includes the sender, journal and manual receiver.
+        **{f"{PREFIX}/{name}.py": (ROOT.parent / "messenger" / f"{name}.py").read_bytes() for name in ENGINE[mode]},
         f"usr/share/applications/{APP}.desktop": (ROOT / (APP + ".desktop")).read_bytes(),
         f"usr/share/icons/hicolor/scalable/apps/{APP}.svg": (ROOT / (APP + ".svg")).read_bytes(),
         f"{DOC}/copyright": ("\n\n\n".join(notices) + "\n").encode(),
         f"{DOC}/README.md": (ROOT / "README.md").read_bytes(),
+        # Again beside app.py, where usb_profile.py names it: installations without documentation keep this copy.
+        f"{PREFIX}/README.md": (ROOT / "README.md").read_bytes(),
     }
     for name, sha, packages in WHEELS:
         data = (wheels / name).read_bytes()
@@ -89,10 +114,10 @@ def archive(files):
     return buf.getvalue()
 
 
-def deb(files, data, work):
+def deb(files, data, work, version):
     size = sum((len(blob) + 1023) // 1024 for blob in files.values())
     control = f"""Package: {APP}
-Version: {VERSION}-{RELEASE}
+Version: {version}-{RELEASE}
 Architecture: all
 Maintainer: Seaforged contributors <noreply@github.com>
 Section: net
@@ -106,17 +131,17 @@ Description: {SUMMARY}
     (work / "debian-binary").write_bytes(b"2.0\n")
     (work / "control.tar.xz").write_bytes(lzma.compress(archive({"control": control.encode()})))
     (work / "data.tar.xz").write_bytes(lzma.compress(data))
-    out = work / f"{APP}_{VERSION}-{RELEASE}_all.deb"
+    out = work / f"{APP}_{version}-{RELEASE}_all.deb"
     subprocess.run(["ar", "rcD", str(out), "debian-binary", "control.tar.xz", "data.tar.xz"],
                    cwd=work, check=True)
     subprocess.run(["dpkg-deb", "--info", str(out)], check=True, stdout=subprocess.DEVNULL)
     return out
 
 
-def rpm(data, work):
+def rpm(data, work, version):
     # Explicit modes also work on shared filesystems without Unix permission bits.
     spec = f"""Name: {APP}
-Version: {VERSION}
+Version: {version}
 Release: {RELEASE}
 Summary: {SUMMARY}
 License: MIT AND LicenseRef-Reticulum AND BSD-3-Clause
@@ -164,12 +189,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("wheels", type=Path)
     parser.add_argument("output", type=Path, help="new directory for packages")
+    parser.add_argument("--mode", choices=sorted(MODES), default="direct", help="default: direct")
     args = parser.parse_args()
-    files = contents(args.wheels)
+    files, version = contents(args.wheels, args.mode), MODES[args.mode]
     data = archive(files)
     with tempfile.TemporaryDirectory(prefix="rnode-") as temp:
         work = Path(temp).resolve()
-        debpath, rpmpath = deb(files, data, work), rpm(data, work)
+        debpath, rpmpath = deb(files, data, work, version), rpm(data, work, version)
         args.output.mkdir(parents=True, exist_ok=False)
         for src in (debpath, rpmpath):
             raw = src.read_bytes()
@@ -179,6 +205,7 @@ def main():
             line = f"{digest(raw)}  {name}\n"
             (args.output / (name + ".sha256")).write_bytes(line.encode())
             print(line.strip())
+    print("mode", args.mode, "version", f"{version}-{RELEASE}")
 
 
 if __name__ == "__main__":

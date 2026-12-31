@@ -141,6 +141,20 @@ def test_withdrawal_sampled_before_expiry_arrives_late(screen):
     assert '12.000000' not in row.inner_text()
 
 
+def test_slow_reply_that_still_lists_the_fix_is_not_a_withdrawal(screen):
+    row=begin(screen)
+    screen.clock.run_for(3500)
+    # Sampled at four seconds with the fix still listed, delivered after it expires here.
+    screen.evaluate("window.delay=1300")
+    screen.clock.run_for(1800)
+    assert row.is_disabled() and 'Last known' in row.inner_text() and '12.000000' in row.inner_text()
+    assert '0 current' in screen.inner_text('#map-total') and '1 last known' in screen.inner_text('#map-total')
+    screen.clock.run_for(84000)
+    assert 'Last known' in row.inner_text()
+    screen.clock.run_for(2000)
+    assert '12.000000' not in row.inner_text()
+
+
 def test_last_known_includes_receiver_clock_jump(screen):
     row=begin(screen)
     screen.clock.run_for(5010)

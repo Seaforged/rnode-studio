@@ -4,26 +4,43 @@ Initialize from the Python main thread. Both libraries install signal handlers
 and Reticulum cannot be restarted inside a process. All responses are JSON.
 Messenger announces on request. Reticulum can answer path requests independently.
 """
+from contextlib import nullcontext
+import hashlib
+import io
 import ipaddress
 import json
 import os
 import re
 import secrets
+import stat
 import threading
 import time
+import weakref
 from pathlib import Path
 
 MAX_TEXT = 2048  # UTF-8 bytes
 MAX_HISTORY = 200
 MAX_PENDING = 16
+PATH_WATCH_SECONDS = 30
+PATH_TAP_GUARD_SECONDS = 2
 MAX_UNVERIFIED = 32
 MAX_PER_SOURCE = 8
 MAX_ENVELOPE = 8192
 VERIFY_SECONDS = 15 * 60
+MAX_PEERS = 32
+PEER_SECONDS = 600
+PEER_DROP_SECONDS = 5
 _lock = threading.RLock()
+# The list of recently heard peers only. Never held during an RNS call, a wait or a save.
+_peers = threading.Lock()
 _actions = threading.RLock()
+# One transport operation per worker. An explicit action never queues behind
+# another on the link. Stop signals cancellation first, then drains the owner.
+_operations = threading.Lock()
 _session = None
 _started = False
+_UNVERIFIED = "History could not be verified. Check storage and reopen Messenger."
+_UNSAVED = "Cannot save history. Check free space and profile permissions."
 
 
 class UserError(Exception):
@@ -89,8 +106,8 @@ def _write(path, data):
         tmp.unlink(missing_ok=True)
 
 
-def _exclusive(folder):
-    handle = (folder / ".instance").open("a+b")
+def _exclusive(folder, *, create=True):
+    handle = (folder / ".instance").open("a+b" if create else "rb")
     try:
         if os.name == "nt":
             import msvcrt
@@ -111,6 +128,73 @@ def _address(value):
     return bytes.fromhex(value.strip())
 
 
+def _peer_name(parse, data):
+    # Optional and untrusted. The pinned LXMF 0.9.4 parser can raise or return
+    # no text. A name never decides whether an address is listed.
+    try:
+        name = parse(data) if type(data) is bytes and len(data) <= 512 else None
+        if not isinstance(name, str):
+            return None
+        shown = "".join(c if c.isprintable() else " " for c in name)
+        return " ".join(shown.split())[:48].strip() or None
+    except Exception:
+        return None
+
+
+class _Heard:
+    """One listening period. Pinned RNS 1.6.2 passes these five arguments by keyword."""
+    aspect_filter = "lxmf.delivery"
+    receive_path_responses = True
+
+    def __init__(self, inbox):
+        self.inbox = inbox
+
+    def received_announce(self, destination_hash, announced_identity, app_data,
+                          announce_packet_hash, is_path_response):
+        self.inbox._heard(self, destination_hash, announced_identity, app_data, is_path_response)
+
+
+_HISTORY_BYTES = 4_000_000
+
+
+def _unique_fields(pairs):
+    values = dict(pairs)
+    if len(values) != len(pairs):
+        raise ValueError("Duplicate history field.")
+    return values
+
+
+def _decode_history(raw):
+    """Validate the persisted state verbatim, before restart normalizes queued sends."""
+    if len(raw) > _HISTORY_BYTES:
+        raise ValueError()
+    data = json.loads(raw, object_pairs_hook=_unique_fields)
+    if (type(data["version"]) is not int or data["version"] != 1
+            or not isinstance(data["rows"], list) or not isinstance(data["seen"], list)):
+        raise ValueError()
+    if (len(data["rows"]) > MAX_HISTORY or len(data["seen"]) > 1024
+            or any(not re.fullmatch("[0-9a-f]{64}", ref) for ref in data["seen"])
+            or len(set(data["seen"])) != len(data["seen"])):
+        raise ValueError()
+    ids = set()
+    for item in data["rows"]:
+        if _address(item["peer"]).hex() != item["peer"]:
+            raise ValueError()
+        _text(item["text"], MAX_TEXT, "message")
+        if not re.fullmatch("[0-9a-f]{64}", item["id"]) or type(item["timestamp"]) is not int:
+            raise ValueError()
+        if item["id"] in ids or not 0 <= item["timestamp"] <= 253402300799:
+            raise ValueError()
+        ids.add(item["id"])
+        allowed = ("queued", "delivered", "failed", "unconfirmed") if item["outgoing"] else ("received",)
+        if type(item["outgoing"]) is not bool or item["state"] not in allowed:
+            raise ValueError()
+        if "retry_ts" in item and (not item["outgoing"] or type(item["retry_ts"]) is not float
+                                   or not 0 < item["retry_ts"] <= 253402300799):
+            raise ValueError()
+    return data
+
+
 class _Inbox:
     def __init__(self, folder, name):
         self.folder = folder
@@ -121,35 +205,28 @@ class _Inbox:
         self.arrival_number = 0
         self.order = {}
         self.storage_error = False
+        self.history_blocked = False
         self.stopped = False
         self.held = {}
+        self.path_watch = None  # One in-memory (destination, start), never a message.
+        self.listener = None  # Set only while recently heard peers are listed. Off at every start.
+        self.peers = {}  # RAM only. Destination to (heard, name, path response), oldest first.
+        self.lookup = None  # One in-memory route observation for a chosen peer, never a message.
         self.expired_unverified = 0
         self.verifying = False
         self.closing = threading.Event()
-        if self.file.exists():
+        self.pinned_rows = set()  # Keep verified copies while a remote removal is handed off.
+        if self.file.is_symlink():
+            raise UserError("Cannot open a linked message history.")
+        self._history_present = self.file.exists()
+        if self._history_present:
             try:
-                if self.file.stat().st_size > 4_000_000:
+                if not self.file.is_file() or self.file.stat().st_size > _HISTORY_BYTES:
                     raise ValueError()
-                data = json.loads(self.file.read_bytes())
-                if data["version"] != 1 or not isinstance(data["rows"], list) or not isinstance(data["seen"], list):
-                    raise ValueError()
-                if (len(data["rows"]) > MAX_HISTORY or len(data["seen"]) > 1024
-                        or any(not re.fullmatch("[0-9a-f]{64}", ref) for ref in data["seen"])
-                        or len(set(data["seen"])) != len(data["seen"])):
-                    raise ValueError()
-                ids = set()
+                with self.file.open("rb") as source:
+                    raw = source.read(_HISTORY_BYTES + 1)
+                data = _decode_history(raw)
                 for item in data["rows"]:
-                    if _address(item["peer"]).hex() != item["peer"]:
-                        raise ValueError()
-                    _text(item["text"], MAX_TEXT, "message")
-                    if not re.fullmatch("[0-9a-f]{64}", item["id"]) or type(item["timestamp"]) is not int:
-                        raise ValueError()
-                    if item["id"] in ids or not 0 <= item["timestamp"] <= 253402300799:
-                        raise ValueError()
-                    ids.add(item["id"])
-                    allowed = ("queued", "delivered", "failed", "unconfirmed") if item["outgoing"] else ("received",)
-                    if type(item["outgoing"]) is not bool or item["state"] not in allowed:
-                        raise ValueError()
                     if item["state"] == "queued":
                         item["state"] = "unconfirmed"
                 self.rows = data["rows"][-MAX_HISTORY:]
@@ -158,6 +235,11 @@ class _Inbox:
                 raise UserError("Cannot read history. Preserve the profile and restore a valid backup.") from None
 
     def save(self):
+        # A mailbox replace may have committed a row absent from this snapshot.
+        # Never let a direct callback, retry or shutdown overwrite it.
+        if self.history_blocked:
+            self.storage_error = True
+            return False
         # Receipts and incoming messages have already happened. Keep them
         # in memory during a storage outage and retry on the next snapshot.
         try:
@@ -165,8 +247,72 @@ class _Inbox:
         except OSError:
             self.storage_error = True
             return False
+        self._history_present = True
         self.storage_error = False
         return True
+
+    def _history_folder(self):
+        folder = self.folder.lstat()
+        if not stat.S_ISDIR(folder.st_mode) or self.file != self.folder / "history.json":
+            raise ValueError()
+        if hasattr(self, "handle"):
+            marker = self.folder / ".instance"
+            if marker.is_symlink() or not os.path.samefile(self.handle.fileno(), marker):
+                raise ValueError()
+        return folder
+
+    def _stored_rows(self):
+        """One bounded, read-only sample. A failed replace can still have written the file."""
+        folder = self._history_folder()
+        try:
+            before = self.file.lstat()
+        except FileNotFoundError:
+            # Only an intact, fresh profile can establish absence without a file.
+            if self._history_present or not os.path.samestat(folder, self._history_folder()):
+                raise
+            return {}
+        # Never interpret a later disappearance as a fresh profile, even if
+        # this read is denied or the snapshot proves unreadable.
+        self._history_present = True
+        if not stat.S_ISREG(before.st_mode) or before.st_size > _HISTORY_BYTES:
+            raise ValueError()
+        flags = (os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+                 | getattr(os, "O_NONBLOCK", 0))
+        with os.fdopen(os.open(self.file, flags), "rb") as source:
+            opened = os.fstat(source.fileno())
+            if not stat.S_ISREG(opened.st_mode) or not os.path.samestat(before, opened):
+                raise ValueError()
+            raw = source.read(_HISTORY_BYTES + 1)
+            after = self.file.lstat()
+            if (not os.path.samestat(opened, after) or before.st_size != len(raw)
+                    or after.st_size != len(raw) or before.st_mtime_ns != after.st_mtime_ns):
+                raise ValueError()
+        # The file alone could be stable in a replacement profile. Check that
+        # the sampled directory and active lock still belong to this session.
+        if not os.path.samestat(folder, self._history_folder()):
+            raise ValueError()
+        rows = _decode_history(raw)["rows"]
+        return {row["id"]: row for row in rows}
+
+    def _history_rows(self, rows):
+        """Bind evidence to this response under _lock. Never change the storage barrier."""
+        by_id = {row["id"]: dict(state=row["state"], storage="unknown") for row in rows}
+        if rows:
+            try:
+                stored = self._stored_rows()
+            except Exception:
+                # Diagnostics cannot turn an accepted handoff into a refusal.
+                stored = None
+            if stored is not None:
+                for row in rows:
+                    found = stored.get(row["id"])
+                    if found is None:
+                        by_id[row["id"]]["storage"] = "absent"
+                    elif found == row:
+                        by_id[row["id"]]["storage"] = "matched"
+                    elif dict(found, state=row["state"]) == row:
+                        by_id[row["id"]]["storage"] = "different"
+        return dict(version=1, by_id=by_id)
 
     def _arrival(self):
         # Local receipt order survives equal timestamps and wall-clock steps.
@@ -174,24 +320,36 @@ class _Inbox:
         self.arrival_number += 1
         return self.arrival_number, int(time.time())
 
-    def add(self, ident, peer, body, outgoing, arrival=None):
+    def add(self, ident, peer, body, outgoing, arrival=None, *, dispatch=False, retry_ts=None):
         if ident in self.seen or any(row["id"] == ident for row in self.rows):
             return
-        before = self.rows.copy(), self.seen, self.storage_error, self.order.copy()
+        before = self.rows.copy(), self.seen, self.order.copy()
         number, timestamp = arrival or self._arrival()
         self.order[ident] = number
         self.seen = (self.seen + [ident])[-1024:]
         self.rows.append(dict(id=ident, peer=peer.hex(), text=body, outgoing=outgoing,
                               state="queued" if outgoing else "received", timestamp=timestamp))
+        if outgoing and type(retry_ts) is float and 0 < retry_ts <= 253402300799:
+            # Keep the exact LXMF timestamp separate from the integer display time.
+            self.rows[-1]["retry_ts"] = retry_ts
         if arrival is not None:
             self.rows.sort(key=lambda row: self.order.get(row["id"], 0))
         if len(self.rows) > MAX_HISTORY:
-            oldest = next(i for i, row in enumerate(self.rows) if row["state"] != "queued")
+            oldest = next(i for i, row in enumerate(self.rows)
+                          if row["state"] != "queued" and row["id"] not in self.pinned_rows)
             self.order.pop(self.rows.pop(oldest)["id"], None)
-        if not self.save() and outgoing:
+        saved = self.save()
+        # A durable write can outlast the connection. The caller holds _lock
+        # so no receipt or incoming row can interleave with this rollback.
+        if outgoing and (not saved or (dispatch and not self._online())):
             # The router has not been called yet. Roll back eviction and
-            # deduplication as well as the unsent message itself.
-            self.rows, self.seen, self.storage_error, self.order = before
+            # deduplication as well as the unsent message itself. Keep the
+            # last save's storage_error: a failed write stays reported.
+            self.rows, self.seen, self.order = before
+            if saved:
+                if not self.save():
+                    raise UserError("Message not sent. Interface offline. Could not restore history. Check storage.")
+                raise UserError("Message not sent. Reticulum interface offline.")
             raise UserError("Message not sent. Could not save history. Check storage and retry.")
 
     def incoming(self, message):
@@ -287,34 +445,382 @@ class _Inbox:
                         pass
                 self.add(ident, peer, text, False, arrival)
 
-    def mark(self, ident, value):
+    def retry_target(self, dest, content, retry_id):
+        # Called under _lock. An old client cannot silently mint a second ID.
+        matches = [row for row in self.rows if row["outgoing"] and row["peer"] == dest.hex()
+                   and row["text"] == content and row["state"] in ("queued", "unconfirmed")]
+        if any(row["state"] == "queued" for row in matches):
+            raise UserError("This message is still queued. Wait for its status.")
+        if retry_id is None:
+            if matches:
+                raise UserError("Delivery unconfirmed. Check with your contact before retrying this message.")
+            return None
+        if len(matches) != 1 or matches[0]["id"] != retry_id or "retry_ts" not in matches[0]:
+            raise UserError("Cannot safely retry this message. Check its status and ask your contact.")
+        return matches[0]
+
+    def requeue(self, row):
+        # Swap the object so an earlier failure callback cannot end this attempt.
+        # A positive receipt still applies to every attempt of the same ID.
+        position = self.rows.index(row)
+        current = dict(row, state="queued")
+        self.rows[position] = current
+        saved = self.save()
+        if not saved or not self._online():
+            # Restore the original object for late receipts. Keep the last
+            # failed write visible until a successful save, as on first Send.
+            self.rows[position] = row
+            if saved:
+                self.save()  # Undo the durable queue entry after losing the link.
+            raise UserError("Could not queue a retry. Check storage and the connection.")
+        return current
+
+    def mark(self, ident, value, *, attempt=None):
         with _lock:
             for row in self.rows:
-                if row["id"] == ident and row["outgoing"] and row["state"] == "queued":
+                # An exception during handoff can precede the actual receipt.
+                if row["id"] == ident and row["outgoing"] and row["state"] in ("queued", "unconfirmed"):
+                    if attempt is not None and attempt is not row and value != "delivered":
+                        return
                     row["state"] = value
                     self.save()
                     break
 
-    def snapshot(self):
+    def _online(self):
+        # Local availability only. A cached destination path is not a live
+        # interface, and a profile can have more than one usable interface.
+        return any(getattr(it, "online", False) and not getattr(it, "detached", False)
+                   for it in list(self.R.Transport.interfaces))
+
+    def _require_online(self):
+        if self.history_blocked:
+            raise UserError(_UNVERIFIED)
+        if not self._online():
+            raise UserError("Reticulum interface offline. Check the connection and try again.")
+
+    def _state(self):
+        # Called under _lock. Sample only, without waiting for stamps or writing history.
+        stamp = None
+        if self.R.Transport.STAMP_DESTINATIONS:
+            stamp = "ready" if self.dest.stamp is not None else "pending"
+        return dict(ok=True, address=self.dest.hash.hex(), name=self.name,
+                    connected=self._online(), destination_stamp=stamp, messages=self.rows,
+                    pending_verification=len(self.held), expired_unverified=self.expired_unverified)
+
+    def _path_state(self, dest, key):
+        if key is None:
+            return "missing_identity"
+        if self.R.Destination.hash(key, "lxmf", "delivery") != dest:
+            return "invalid"
+        return "known" if self.R.Transport.has_path(dest) else "missing_path"
+
+    def _require_drained(self, dest):
+        # LXMF can queue a message before raising during handoff. History
+        # then says unconfirmed, but discovery could wake that live send.
+        # _actions excludes new submissions. Follow the stamp-to-outbound
+        # transition without blocking callbacks or holding the history lock.
+        router = self.router
+        busy = "Delivery is being checked. Wait before looking up a path."
+        if not router.stamp_gen_lock.acquire(False):
+            raise UserError(busy)
+        try:
+            if not router.outbound_processing_lock.acquire(False):
+                raise UserError(busy)
+            try:
+                if (any(msg.destination_hash == dest for msg in router.pending_outbound)
+                        or any(msg.destination_hash == dest for msg in router.pending_deferred_stamps.values())):
+                    raise UserError("A message for this recipient is still pending. Check delivery before retrying.")
+            finally:
+                router.outbound_processing_lock.release()
+        finally:
+            router.stamp_gen_lock.release()
+
+    def _request_path(self, dest, state):
+        # Only an explicit lookup or Send calls here, under _actions. A path
+        # response can unblock a prior queued delivery. Never probe for it.
+        if state == "invalid":
+            raise UserError("The address must be an LXMF delivery destination.")
+        now = time.monotonic()
         with _lock:
+            if any(row["outgoing"] and row["peer"] == dest.hex() and row["state"] == "queued"
+                   for row in self.rows):
+                raise UserError("A message for this recipient is still queued. Check delivery before retrying.")
+            prior = self.path_watch
+            repeat = prior and prior[0] == dest and 0 <= now - prior[1] < PATH_TAP_GUARD_SECONDS
+        self._require_online()
+        if state == "known":
+            with _lock:
+                self.path_watch = None
+            return dict(path_peer=dest.hex(), path_state=state)
+        if not repeat:
+            self._require_drained(dest)
+            self._require_online()
+            self.R.Transport.request_path(dest)
+            with _lock:
+                self.path_watch = (dest, now)
+        # Same-host IPC only. The client cannot infer the repeat guard from when it receives replies.
+        start = prior[1] if repeat else now
+        return dict(path_peer=dest.hex(), path_state=state, path_until_monotonic=start + PATH_WATCH_SECONDS)
+
+    def _watch_status(self, online):
+        # Snapshot only. Do not generate traffic, retain a draft or infer
+        # delivery from a cached route. A new Send rechecks all evidence.
+        if self.path_watch is None:
+            return {}
+        dest, start = self.path_watch
+        until = start + PATH_WATCH_SECONDS
+        if not start <= time.monotonic() < until:
+            self.path_watch = None
+            return {}
+        return dict(path_peer=dest.hex(), path_state=self._observe(dest, online), path_until_monotonic=until)
+
+    def _observe(self, dest, online):
+        if not online:
+            return "offline"
+        try:
+            # Pinned RNS 1.6.2 supports read-only cache observation.
+            return self._path_state(dest, self.R.Identity.recall(dest, _no_use=True))
+        except Exception:
+            # A cache change must not hide an otherwise valid inbox.
+            return "unknown"
+
+    def _listen(self, enabled):
+        # Callers hold _actions, so periods never overlap. RNS takes its own
+        # handler lock: register outside ours and outside the history lock.
+        # Off empties this list. It cannot undo routes RNS has already cached.
+        with _peers:
+            old = self.listener
+            if enabled and old is not None:
+                return
+            self.listener = new = _Heard(self) if enabled else None
+            self.peers = {}
+        if old is not None:
+            self.R.Transport.deregister_announce_handler(old)
+        if new is not None:
+            self.R.Transport.register_announce_handler(new)
+            # Pinned RNS logs a refused handler and returns normally.
+            if getattr(new, "_rns_transport_cb_signature_len", None) != 5:
+                with _peers:
+                    if self.listener is new:
+                        self.listener = None
+                raise UserError("Could not start listening for announcements.")
+
+    def _heard(self, listener, dest, identity, data, response):
+        # An RNS callback thread, possibly long after Off or Stop. RNS has
+        # validated the announce. Recheck that this key yields this LXMF
+        # delivery address, so another aspect or a mismatch is never listed.
+        try:
+            key = identity.get_public_key()
+            if (type(dest) is not bytes or type(key) is not bytes
+                    or len(key) != self.R.Identity.KEYSIZE // 8 or dest == self.dest.hash
+                    or self.R.Destination.hash(self.R.Identity.truncated_hash(key), "lxmf", "delivery") != dest):
+                return
+        except Exception:
+            return
+        name = _peer_name(self.L.display_name_from_app_data, data)
+        with _peers:
+            if self.listener is not listener:
+                return
+            self.peers.pop(dest, None)
+            self.peers[dest] = (time.monotonic(), name, response is True)
+            if len(self.peers) > MAX_PEERS:
+                del self.peers[next(iter(self.peers))]
+
+    def _nearby(self):
+        # Read only, outside the history lock. No request, announce or file,
+        # however often it is polled. Hearing a peer is not trust or delivery.
+        now = time.monotonic()
+        with _peers:
+            for dest in [d for d, item in self.peers.items() if not 0 <= now - item[0] < PEER_SECONDS]:
+                del self.peers[dest]
+            heard = list(self.peers.items())
+            enabled, lookup = self.listener is not None, self.lookup
+        online = bool(heard or lookup) and self._online()
+        rows = []
+        for dest, (at, name, response) in reversed(heard):
+            state, hops = self._observe(dest, online), None
+            if state == "known":
+                try:
+                    hops = self.R.Transport.hops_to(dest)
+                except Exception:
+                    pass
+                if type(hops) is not int or not 0 <= hops < self.R.Transport.PATHFINDER_M:
+                    hops = None
+            rows.append(dict(address=dest.hex(), display_name=name, age_seconds=int(now - at),
+                             path_state=state, hops=hops, is_path_response=response))
+        return dict(discovery_enabled=enabled, discovery_ttl_seconds=PEER_SECONDS, nearby_peers=rows,
+                    peer_lookup=self._lookup_status(lookup, now, online))
+
+    def _lookup_status(self, lookup, now, online):
+        # One window per explicit action. A route seen inside it is reported
+        # until the window ends, never afterwards from a cache. A window that
+        # ends without one stays expired until the next request.
+        if lookup is None:
+            return None
+        status, left = lookup["status"], lookup["start"] + PATH_WATCH_SECONDS - now
+        if status not in ("blocked", "expired"):
+            if 0 < left <= PATH_WATCH_SECONDS:
+                state = self._observe(lookup["dest"], online)
+                status = state if state in ("known", "offline") else "waiting"
+            else:
+                status = None if status == "known" else "expired"
+            with _peers:
+                if self.lookup is lookup:
+                    if status is None:
+                        self.lookup = None
+                    else:
+                        lookup["status"] = status
+            if status is None:
+                return None
+        waiting = status not in ("blocked", "expired")
+        return dict(address=lookup["dest"].hex(), status=status,
+                    remaining_seconds=min(PATH_WATCH_SECONDS, int(left) + 1) if waiting else 0,
+                    request_sent=lookup["sent"], refreshed=lookup["refreshed"])
+
+    def _peer_lookup(self, dest, refresh):
+        # Under _actions and the operation, like any other action. One chosen
+        # address, at most one drop and one request, and never a text.
+        R = self.R
+        now = time.monotonic()
+        with _peers:
+            prior = self.lookup
+        watch = self.path_watch
+        if prior and 0 <= now - prior["start"] < PATH_TAP_GUARD_SECONDS:
+            if prior["dest"] == dest and prior["refresh"] == refresh:
+                return
+            raise UserError("Wait a moment before another route request. Nothing sent.")
+        if watch and 0 <= now - watch[1] < PATH_TAP_GUARD_SECONDS:
+            raise UserError("Wait a moment before another route request. Nothing sent.")
+        if refresh and getattr(self.rns, "is_connected_to_shared_instance", False):
+            # Its routes belong to another program. Dropping one there would
+            # not remove ours, so nothing could be established here.
+            raise UserError("This profile shares another program's Reticulum. Routes cannot be refreshed here.")
+        self._require_idle(dest)
+        dropped = False
+        if refresh and R.Transport.has_path(dest):
+            # Pinned RNS only marks the route expired. Its own worker removes
+            # it later, and has_path reports membership alone. Wait for the
+            # real removal, without the history lock, and never delete it here.
+            self._require_drained(dest)
+            self._require_peer_online()
+            self.rns.drop_path(dest)
+            dropped = True
+            deadline = time.monotonic() + PEER_DROP_SECONDS
+            while R.Transport.has_path(dest):
+                if self.closing.wait(0.05):
+                    raise UserError("Session is closing. No route request sent.")
+                if time.monotonic() >= deadline:
+                    self._record(dest, refresh, "blocked")
+                    return
+        try:
+            if dropped:
+                # Anything may have changed while waiting.
+                if _session is not self or self.stopped:
+                    raise UserError("Start a profile first.")
+                self._require_idle(dest)
+            if self._path_state(dest, R.Identity.recall(dest)) == "known":
+                # Without a refresh this is only a cache hit. After one, the
+                # old route was seen to go, so this one was learned since.
+                self._record(dest, refresh, "known")
+                return
+            self._require_drained(dest)
+            self._require_peer_online()
+            R.Transport.request_path(dest)
+        except UserError as exc:
+            if dropped:
+                raise UserError("Old route dropped. No request sent. " + str(exc)) from None
+            raise
+        self._record(dest, refresh, "waiting", sent=True)
+
+    def _require_peer_online(self):
+        self._require_online()
+        if self.closing.is_set():
+            raise UserError("Session is closing. No route request sent.")
+
+    def _require_idle(self, dest):
+        # A path response can release a queued delivery. Never look one up
+        # while a message for this recipient is still queued.
+        self._require_peer_online()
+        if self._path_state(dest, self.R.Identity.recall(dest)) == "invalid":
+            raise UserError("The address must be an LXMF delivery destination.")
+        with _lock:
+            if any(row["outgoing"] and row["peer"] == dest.hex() and row["state"] == "queued"
+                   for row in self.rows):
+                raise UserError("A message for this recipient is still queued. Check delivery before retrying.")
+
+    def _record(self, dest, refresh, status, sent=False):
+        with _peers:
+            self.lookup = dict(dest=dest, start=time.monotonic(), refresh=refresh, status=status, sent=sent,
+                               refreshed=refresh and status != "blocked")
+
+    def snapshot(self, *, report_storage=False, nearby=None):
+        if nearby is None:
+            nearby = self._nearby()
+        with _lock:
+            # Only status polls may expose a read-only view during a failed save.
+            # A send already handed to LXMF must keep its uncertain-send fallback.
+            if self.history_blocked:
+                if report_storage:
+                    return _reply(ok=False, history="unverified", error=_UNVERIFIED)
+                raise UserError(_UNVERIFIED)
             if self.storage_error and not self.save():
-                raise UserError("Cannot save history. Check free space and profile permissions.")
-            online = any(getattr(it, "online", False) for it in list(self.R.Transport.interfaces))
-            # Sample only. Waiting for a stamp here would block the inbox and shutdown.
-            # A local destination stamp cannot establish that a peer heard the announce.
-            stamp = None
-            if self.R.Transport.STAMP_DESTINATIONS:
-                stamp = "ready" if self.dest.stamp is not None else "pending"
-            return _reply(ok=True, address=self.dest.hash.hex(), name=self.name,
-                          connected=online, destination_stamp=stamp, messages=self.rows,
-                          pending_verification=len(self.held),
-                          expired_unverified=self.expired_unverified)
+                if report_storage:
+                    return _reply(ok=False, history="unsaved", error=_UNSAVED,
+                                  address=self.dest.hash.hex(), messages=self.rows,
+                                  history_rows=self._history_rows(self.rows))
+                raise UserError(_UNSAVED)
+            state = self._state()
+            return _reply(**state, **self._watch_status(state["connected"]), **nearby)
+
+
+def saved_messages(storageDir):
+    """Read the persisted conversation before startup. No engine, identity load or profile writes."""
+    def read():
+        if _started or _session is not None:
+            raise UserError("Use the open session to view messages.")
+        folder = Path(storageDir)
+        if not folder.is_absolute() or folder.is_symlink():
+            raise UserError("Choose an absolute, private profile directory.")
+        if not folder.exists():
+            return _reply(ok=True, messages=[])
+        if not folder.is_dir() or (os.name != "nt" and folder.stat().st_mode & 0o077):
+            raise UserError("Cannot open the private profile. Check its permissions.")
+        marker = folder / ".instance"
+        if marker.is_symlink() or (marker.exists() and not marker.is_file()):
+            raise UserError("Cannot check whether this profile is open.")
+        # A restored profile can lack the runtime lock file. Never create it to read a snapshot.
+        with _exclusive(folder, create=False) if marker.exists() else nullcontext():
+            history = _Inbox(folder, "")
+            if history.rows or history.file.exists():
+                key = folder / "identity"
+                if key.is_symlink() or not key.is_file() or key.stat().st_size != 64:
+                    raise UserError("Restore the original profile before viewing saved messages.")
+            fields = ("peer", "text", "outgoing", "state", "timestamp")
+            return _reply(ok=True, messages=[{k: row[k] for k in fields} for row in history.rows])
+
+    with _actions:
+        return _call(read)
 
 
 def _active():
     if _session is None or _session.stopped:
         raise UserError("Start a profile first.")
     return _session
+
+
+class _LinkSweep:
+    """Run LXMF's cleaner on an isolated direct map, forwarding all other state."""
+
+    def __init__(self, router, links):
+        object.__setattr__(self, "_router", router)
+        object.__setattr__(self, "direct_links", links)
+
+    def __getattr__(self, name):
+        return getattr(self._router, name)
+
+    def __setattr__(self, name, value):
+        # LXMF 0.9.4 clears outbound_propagation_link on the router.
+        setattr(self._router, name, value)
 
 
 def _router_class(L, R):
@@ -339,23 +845,135 @@ def _router_class(L, R):
         # 1970 while RNS is still preparing its request. Each new link
         # needs its own grace period, including a replacement for a peer.
         _preparing = None
+        _sweeping = threading.Lock()
 
         def clean_links(self):
-            preparing = [link for link in self.direct_links.copy().values()
-                         if link.status == R.Link.PENDING and link.last_data == 0]
-            if preparing:
+            if not self._sweeping.acquire(blocking=False):
+                return
+            try:
+                snapshot = self.direct_links.copy()
                 now = time.monotonic()
                 previous = self._preparing or {}
-                self._preparing = {id(link): previous.get(id(link), (link, now + 20)) for link in preparing}
-                if any(now < deadline for _, deadline in self._preparing.values()):
-                    return
-            self._preparing = None
-            return super().clean_links()
+                self._preparing = {}
+                eligible = {}
+                for key, link in snapshot.items():
+                    if link.status == R.Link.PENDING and link.last_data == 0:
+                        # Keep expired entries while still pending. Otherwise a
+                        # failed teardown could renew grace on every other pass.
+                        record = previous.get(id(link), (link, now + 20))
+                        self._preparing[id(link)] = record
+                        if now < record[1]:
+                            continue
+                    eligible[key] = link
+
+                # The pinned parent iterates and later pops by destination.
+                # Never swap the live map or block outbound work during I/O.
+                remaining = eligible.copy()
+                try:
+                    return L.LXMRouter.clean_links(_LinkSweep(self, remaining))
+                finally:
+                    if len(remaining) != len(eligible):
+                        # LXMF's process_outbound uses this same lock to install
+                        # replacements. A callback may have replaced a closed link.
+                        with self.outbound_processing_lock:
+                            for key, link in eligible.items():
+                                if key not in remaining and self.direct_links.get(key) is link:
+                                    self.direct_links.pop(key)
+            finally:
+                self._sweeping.release()
 
     return DirectRouter
 
 
+def _check_usb_config(data):
+    # The Linux worker owns the settings review. Check the transport boundary
+    # independently with the same parser as the pinned RNS, before any startup.
+    if type(data) is not bytes or not 0 < len(data) <= 16384 or b"\0" in data:
+        raise UserError("Review the USB configuration again.")
+    from RNS.vendor.configobj import ConfigObj
+    try:
+        data.decode("utf-8")
+        # Match ConfigObj(path)'s binary line splitting. Its file-like branch
+        # splits decoded Unicode and can mistake part of a comment for a key.
+        cfg = ConfigObj(io.BytesIO(data).readlines(), raise_errors=True, interpolation=False)
+        options = cfg["reticulum"]
+        interfaces = cfg["interfaces"]
+        if (set(cfg) != {"reticulum", "interfaces"}
+                or set(options) != {"share_instance", "enable_transport"}
+                or options.as_bool("share_instance") or options.as_bool("enable_transport")
+                or len(interfaces) != 1 or len(interfaces.sections) != 1):
+            raise ValueError()
+        radio = interfaces[interfaces.sections[0]]
+        settings = {"frequency", "bandwidth", "txpower", "spreadingfactor", "codingrate"}
+        limits = {"airtime_limit_short", "airtime_limit_long"}
+        port = radio["port"]
+        if (set(radio) - limits != settings | {"type", "enabled", "port"}
+                or radio["type"] != "RNodeInterface" or not radio.as_bool("enabled")
+                or not re.fullmatch(r"/dev/[A-Za-z0-9._:+/-]{1,200}", port)
+                or any(part in ("", ".", "..") for part in port.split("/")[2:])
+                or any(not re.fullmatch("[0-9]{1,9}", radio[k]) for k in settings)):
+            raise ValueError()
+        for key in limits.intersection(radio):
+            if not re.fullmatch(r"[0-9]{1,3}(\.[0-9]{1,3})?", radio[key]):
+                raise ValueError()
+            value = float(radio[key])
+            # RNS 1.6.2 truncates to hundredths. A small positive cap
+            # must never become a command to disable the limit.
+            if value > 100 or int(value * 100) / 100 != value:
+                raise ValueError()
+        hz = int(radio["frequency"])
+        if (not (863000000 <= hz <= 870000000 or 902000000 <= hz <= 928000000)
+                or int(radio["bandwidth"]) not in (125000, 250000, 500000)
+                or not 13 <= int(radio["txpower"]) <= 14
+                or not 7 <= int(radio["spreadingfactor"]) <= 12
+                or not 5 <= int(radio["codingrate"]) <= 8):
+            raise ValueError()
+    except Exception:
+        raise UserError("Review one dedicated USB radio configuration before connecting.") from None
+
+
+def _private_usb_dir(path):
+    path.mkdir(mode=0o700, exist_ok=True)
+    info = path.lstat()
+    if not stat.S_ISDIR(info.st_mode) or (os.name != "nt" and
+            (info.st_uid != os.geteuid() or info.st_mode & 0o077)):
+        raise UserError("Use a private USB directory owned by this user.")
+
+
+def _usb_snapshot(folder, data):
+    # RNS requires a pathname and can silently generate defaults if it is
+    # missing. Keep its entire working directory separate from the editable
+    # input. Only identical approvals reuse the same RNS caches across restarts.
+    root = folder / "usb"
+    _private_usb_dir(root)
+    config = root / hashlib.sha256(data).hexdigest()
+    _private_usb_dir(config)
+    _private_usb_dir(config / "storage")
+    _private_usb_dir(config / "interfaces")
+    target = config / "config"
+    if target.is_symlink() or (target.exists() and not target.is_file()):
+        raise UserError("Cannot use the private USB configuration.")
+    # Reinstall even identical bytes with private permissions. A cached copy
+    # must not allow startup if the profile can no longer be written.
+    _write(target, data)
+    if (target.is_symlink() or not target.is_file() or target.stat().st_size != len(data)
+            or target.read_bytes() != data):
+        raise UserError("Could not verify the private USB configuration.")
+    return config
+
+
+def start_linux_usb(storageDir, displayName, approvedConfig):
+    """Start one reviewed Linux USB session. Never reopen the user input."""
+    if approvedConfig is None:
+        return _reply(ok=False, error="Review the USB configuration again.")
+    return _start(storageDir, "", 0, displayName, approvedConfig)
+
+
 def start(storageDir, host, port, displayName):
+    return _start(storageDir, host, port, displayName, None)
+
+
+def _start(storageDir, host, port, displayName, usb):
     def init():
         global _session, _started
         if threading.current_thread() is not threading.main_thread():
@@ -370,15 +988,27 @@ def start(storageDir, host, port, displayName):
             raise UserError("Choose an absolute, private profile directory.")
         custom = host == "" and type(port) is int and port == 0
         cfg = None if custom else _tcp(host, port)
+        if usb is not None:
+            if ".." in folder.parts or any(parent.is_symlink() for parent in folder.parents):
+                raise UserError("Choose a private profile path without links.")
+            _check_usb_config(usb)
         folder.mkdir(mode=0o700, parents=True, exist_ok=True)
         if os.name != "nt" and folder.stat().st_mode & 0o077:
             raise UserError("The profile must be accessible only to the current user (mode 0700).")
+        if usb is not None:
+            _private_usb_dir(folder)
+            marker = folder / ".instance"
+            if marker.is_symlink() or (marker.exists() and not marker.is_file()):
+                raise UserError("Cannot verify the profile lock.")
         lock = _exclusive(folder)
         try:
             inbox = _Inbox(folder, name)
             inbox.handle = lock
             config = folder / ("reticulum" if custom else "tcp")
-            if custom:
+            if usb is not None:
+                # Install the approved bytes immediately before RNS construction.
+                config = None
+            elif custom:
                 if not (config / "config").is_file():
                     raise UserError("Create reticulum/config in the profile before selecting custom mode.")
             else:
@@ -399,8 +1029,12 @@ def start(storageDir, host, port, displayName):
                     raise UserError("Identity missing. Restore the original profile instead of replacing it.")
                 identity = RNS.Identity()
                 _write(key, identity.get_private_key())
+            if usb is not None:
+                config = _usb_snapshot(folder, usb)
             _started = True
-            inbox.rns = RNS.Reticulum(configdir=str(config), loglevel=RNS.LOG_ERROR)
+            # RNS logs local identity and delivery hashes on ratchet failures.
+            # Discard these diagnostics before they reach the process log.
+            inbox.rns = RNS.Reticulum(configdir=str(config), loglevel=RNS.LOG_ERROR, logdest=lambda _: None)
             inbox.router = _router_class(LXMF, RNS)(storagepath=str(folder / "lxmf"), autopeer=False,
                                                    delivery_limit=8, enforce_stamps=False)
             # Keep the name for explicit LXMF announces only. Supplying it to
@@ -414,19 +1048,83 @@ def start(storageDir, host, port, displayName):
             if not _started:
                 lock.close()
             raise
-    return _call(init)
+
+    def usb_init():
+        try:
+            return init()
+        except (UserError, OSError) as exc:
+            # Even a failing RNS constructor may have issued radio commands.
+            if _started:
+                raise
+            message = (str(exc) if isinstance(exc, UserError) else
+                       "Cannot prepare the USB profile. Check free space and profile permissions.")
+            return _reply(ok=False, started=False, error=message)
+
+    return _call(usb_init if usb is not None else init)
+
+
+def _dispatch(action):
+    with _actions:
+        if not _operations.acquire(blocking=False):
+            return _reply(ok=False, error="Another operation is in progress. Nothing submitted.")
+        try:
+            if _session is not None and _session.closing.is_set():
+                return _reply(ok=False, error="Session is closing. Nothing submitted.")
+            return _call(action)
+        finally:
+            _operations.release()
 
 
 def announce():
     def action():
         inbox = _active()
+        inbox._require_online()
         inbox.router.announce(inbox.dest.hash)
         return inbox.snapshot()
-    with _actions:
-        return _call(action)
+    return _dispatch(action)
 
 
-def send(destinationHex, body):
+def request_path(destinationHex):
+    """Check a cached LXMF route or request discovery once. No text handoff."""
+    def action():
+        inbox = _active()
+        dest = _address(destinationHex)
+        if dest == inbox.dest.hash:
+            raise UserError("Enter another person's LXMF address.")
+        inbox._require_online()
+        state = inbox._path_state(dest, inbox.R.Identity.recall(dest))
+        return _reply(ok=True, **inbox._request_path(dest, state))
+    return _dispatch(action)
+
+
+def set_discovery(enabled):
+    """List recently heard LXMF delivery announces, or stop. Sends, requests and saves nothing."""
+    def action():
+        inbox = _active()
+        if type(enabled) is not bool:
+            raise UserError("Choose listening on or off.")
+        if enabled:
+            inbox.snapshot()  # Never start listening while history cannot be reported.
+        inbox._listen(enabled)
+        return inbox.snapshot()
+    return _dispatch(action)
+
+
+def request_peer_path(destinationHex, refresh=False):
+    """Request one chosen peer's route once, or first drop its cached route. No text handoff."""
+    def action():
+        inbox = _active()
+        dest = _address(destinationHex)
+        if type(refresh) is not bool:
+            raise UserError("Choose a route request or a refresh.")
+        if dest == inbox.dest.hash:
+            raise UserError("Enter another person's LXMF address.")
+        inbox._peer_lookup(dest, refresh)
+        return inbox.snapshot()
+    return _dispatch(action)
+
+
+def send(destinationHex, body, retry_id=None, *, radio_attempt=None):
     def action():
         inbox = _active()
         dest = _address(destinationHex)
@@ -434,43 +1132,123 @@ def send(destinationHex, body):
         if dest == inbox.dest.hash:
             raise UserError("Enter another person's LXMF address.")
         with _lock:
+            inbox._require_online()
+            # A first-contact tap can already be pending when saving fails.
+            # Preserve its rate-limited path-only refusal. Never retry an ID
+            # or enqueue any text on the strength of an unsaved snapshot.
+            if inbox.storage_error and retry_id is not None:
+                raise UserError(_UNSAVED)
             if sum(x["state"] == "queued" for x in inbox.rows) >= MAX_PENDING:
                 raise UserError("Too many pending deliveries. Wait before sending more.")
+            original = inbox.retry_target(dest, content, retry_id)
+        if original is not None:
+            # A link interruption may have changed only the display copy. Never
+            # let a manual retry compete with the router or its stamp worker.
+            inbox._require_drained(dest)
         R, L = inbox.R, inbox.L
         key = R.Identity.recall(dest)
-        if key is None or not R.Transport.has_path(dest):
-            R.Transport.request_path(dest)
-            raise UserError("Path requested. Ask the recipient to announce, then retry.")
+        path = inbox._path_state(dest, key)
+        if path != "known":
+            lookup = inbox._request_path(dest, path)
+            return _reply(ok=False, error="Path requested. Ask the recipient to announce, then retry.", **lookup)
+        with _lock:
+            if inbox.storage_error:
+                raise UserError(_UNSAVED)
+            inbox.path_watch = None
         endpoint = R.Destination(key, R.Destination.OUT, R.Destination.SINGLE, "lxmf", "delivery")
         if endpoint.hash != dest:
             raise UserError("The address must be an LXMF delivery destination.")
         msg = L.LXMessage(endpoint, inbox.dest, content, desired_method=L.LXMessage.DIRECT)
+        if original is not None:
+            msg.timestamp = original["retry_ts"]
         msg.pack()
         ident = msg.hash.hex()
+        if original is not None and (ident != retry_id or msg.include_ticket):
+            raise UserError("The original message ID could not be verified. Retry stopped.")
         # LXMF computes the stable ID from the timestamp and plaintext. Let
         # the router do the final pack after it has applied a reply ticket.
         msg.packed = None
+        transmissions = 0
+        sent = weakref.ref(msg)  # retain no message beyond LXMF's own references
+        def transmit():
+            # LXMF 0.9.4 hands DIRECT content to RNS only in send(), which its
+            # router calls on an active link. Only count it. Never call it here.
+            nonlocal transmissions
+            transmissions += 1
+            L.LXMessage.send(sent())
+        msg.send = transmit
+        def finish(delivered, rejected=False):
+            # A lost return path can hide a successful delivery. Preserve
+            # uncertainty across restarts, and let a late proof supersede it.
+            state = "delivered" if delivered else "failed"
+            with _lock:
+                if not delivered and radio_attempt is not None and radio_attempt.interrupted():
+                    state = "unconfirmed"
+                elif not delivered and (original is not None or transmissions > int(rejected)):
+                    # A copy that left without a proof may have arrived. A
+                    # refusal rules out only the transfer that was refused.
+                    state = "unconfirmed"
+                inbox.mark(ident, state, attempt=attempt)
+                if radio_attempt is not None:
+                    radio_attempt.settled = True
+
+        msg.register_delivery_callback(lambda m: finish(True) if m.state == L.LXMessage.DELIVERED else None)
+        msg.register_failed_callback(lambda m: finish(False, m.state == L.LXMessage.REJECTED))
         with _lock:
-            if ident in inbox.seen or any(row["id"] == ident for row in inbox.rows):
+            if original is None and (ident in inbox.seen or any(row["id"] == ident for row in inbox.rows)):
                 raise UserError("Duplicate message. Try again.")
-            inbox.add(ident, dest, content, True)
-        msg.register_delivery_callback(lambda m: inbox.mark(ident, "delivered")
-                                       if m.state == L.LXMessage.DELIVERED else None)
-        msg.register_failed_callback(lambda m: inbox.mark(ident, "failed"))
+            inbox._require_online()
+            # An inbound row or receipt may have failed to save while packing.
+            if inbox.storage_error:
+                raise UserError(_UNSAVED)
+            fallback = inbox._state()
+            if original is not None:
+                if inbox.retry_target(dest, content, retry_id) is not original:
+                    raise UserError("Message status changed. Check delivery before retrying.")
+                attempt = inbox.requeue(original)
+            else:
+                inbox.add(ident, dest, content, True, dispatch=True, retry_ts=msg.timestamp)
+                attempt = inbox.rows[-1]
+            # Retain this bounded view even if history rotates during dispatch.
+            # Share the row objects so a concurrent receipt still wins.
+            fallback["messages"] = inbox.rows.copy()
         try:
-            inbox.router.handle_outbound(msg)
+            try:
+                inbox.router.handle_outbound(msg)
+            except Exception:
+                inbox.mark(ident, "unconfirmed", attempt=attempt)
+                raise
+            if radio_attempt is not None:
+                radio_attempt.submitted(inbox, msg, ident)
+            return inbox.snapshot()
         except Exception:
-            inbox.mark(ident, "unconfirmed")
-            raise
-        return inbox.snapshot()
+            # LXMF may already have accepted this message. Never prompt a retry
+            # just because the handoff or subsequent history refresh failed.
+            try:
+                fallback.update(inbox._nearby())
+            except Exception:
+                pass  # The uncertain-send report matters more than the peer list.
+            with _lock:
+                # The rows are shared with memory. Say when a receipt in them may not be saved.
+                if inbox.history_blocked:
+                    fallback["history"] = "unverified"
+                    fallback.pop("messages")
+                elif inbox.storage_error:
+                    fallback["history"] = "unsaved"
+                    fallback["history_rows"] = inbox._history_rows(fallback["messages"])
+                return _reply(**fallback, warning="Send status may be incomplete. Check the conversation before resending.")
     # Serialize public dispatch and shutdown without holding the callback
     # lock while the router waits for its own outbound processing lock.
-    with _actions:
-        return _call(action)
+    return _dispatch(action)
 
 
 def status():
-    return _call(lambda: _active().snapshot())
+    def read():
+        # Sample the peer list before taking the history lock.
+        nearby = _active()._nearby()
+        with _lock:
+            return _active().snapshot(report_storage=True, nearby=nearby)
+    return _call(read)
 
 
 def shutdown():
@@ -480,14 +1258,44 @@ def shutdown():
             inbox.stopped = True
             inbox.closing.set()
             inbox.held.clear()
+        with _peers:
+            inbox.lookup = None
+        # A transport shutdown error must not skip the other handler, the
+        # final save, or the warning about rows that exist only in memory.
+        cleanup_failed = False
         try:
-            inbox.router.exit_handler()
-        finally:
-            inbox.R.Reticulum.exit_handler()
+            try:
+                try:
+                    inbox._listen(False)  # Late announce callbacks find no listener.
+                finally:
+                    inbox.router.exit_handler()
+            finally:
+                inbox.R.Reticulum.exit_handler()
+        except Exception:
+            cleanup_failed = True
+        cleanup = dict(cleanup="failed") if cleanup_failed else {}
         with _lock:
+            if inbox.history_blocked:
+                return _reply(ok=False, history="unverified", **cleanup,
+                              error="Stopped with unverified history. Check storage before restarting.")
             if inbox.storage_error and not inbox.save():
-                raise UserError("Stopped with unsaved history. Check storage before restarting.")
+                return _reply(ok=False, history="unsaved", **cleanup,
+                              error="Stopped with unsaved history. Check storage before restarting.")
+        if cleanup_failed:
+            return _reply(ok=False, **cleanup, error="Shutdown incomplete. Check message history after reopening.")
         # Keep the profile lock until process exit. Reticulum is a singleton.
         return _reply(ok=True)
+    session = _session
+    if session is not None:
+        # Signal before queueing behind an action. A route refresh waits on this.
+        session.closing.set()
     with _actions:
-        return _call(stop)
+        if _session is not None:
+            _session.closing.set()
+        if not _operations.acquire(timeout=5):
+            return _reply(ok=False, cleanup="failed",
+                          error="An operation is still stopping. Wait and try Stop again.")
+        try:
+            return _call(stop)
+        finally:
+            _operations.release()
